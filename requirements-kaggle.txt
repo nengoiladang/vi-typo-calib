@@ -1,0 +1,2 @@
+# Keep Kaggle's CUDA-enabled PyTorch. TV3 must freeze the full GPU environment after the pilot.
+transformers==4.57.1

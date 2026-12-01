@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vi-typo-calib"
+version = "0.1.0"
+description = "Reproducible typo-sensitivity scoring and calibration selection for Vietnamese LLMs"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+model = ["torch>=2.2,<3", "transformers>=4.45,<5", "safetensors>=0.4"]
+
+[project.scripts]
+vi-typo-calib = "vi_typo_calib.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["vi_typo_calib*"]

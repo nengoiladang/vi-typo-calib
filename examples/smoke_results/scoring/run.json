@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "config": {
+    "protocol_version": "tv1-week1-v1",
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "max_sequence_tokens": 512,
+    "continuation_tokens": 64,
+    "batch_size": 1,
+    "token_budget": 65536,
+    "top_fraction": 0.25,
+    "seeds": [
+      17,
+      42,
+      2026
+    ]
+  },
+  "model": {
+    "model_id": "SYNTHETIC-untrained-causal-smoke",
+    "revision": "toy-v1-seed-2026",
+    "tokenizer_revision": "b6ad0331265a99be47779483348d0444a48cddfd5069e62043a516ed794cb196",
+    "dtype": "float16",
+    "loss_dtype": "float32",
+    "synthetic": true,
+    "device_name": "CPU",
+    "warning": "Character tokens and random weights: not Qwen scores or a calibration corpus"
+  },
+  "input_sha256": "5baf2a6f175ebf755df776b4e0e54ede9643ad39b271611492531bb5658da5a6",
+  "exclusion_sha256": null,
+  "candidate_ids": [
+    "synthetic-01",
+    "synthetic-02",
+    "synthetic-03",
+    "synthetic-04",
+    "synthetic-05",
+    "synthetic-06",
+    "synthetic-07",
+    "synthetic-08",
+    "synthetic-09",
+    "synthetic-10",
+    "synthetic-11",
+    "synthetic-12",
+    "synthetic-13",
+    "synthetic-14",
+    "synthetic-15",
+    "synthetic-16",
+    "synthetic-17",
+    "synthetic-18",
+    "synthetic-19",
+    "synthetic-20"
+  ],
+  "runtime": {
+    "python": "3.13.7",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "libraries": {
+      "torch": "2.14.0+cpu",
+      "transformers": null,
+      "tokenizers": null,
+      "safetensors": null
+    }
+  },
+  "device": "cpu",
+  "scoring_code_sha256": "1f797ee5673e85cb57b75c433ad4346deabe38372644f01ae48d358336ddda26",
+  "run_id": "a5ac5227beea25a41cbedd7ba6dd3f3ac6b12060f7f24828901f3dfd2037ae99",
+  "status": "complete",
+  "sessions": [
+    {
+      "started_at_utc": "2026-12-01T08:24:45.116232+00:00",
+      "scoring_seconds": 0.036010400002851384,
+      "new_candidates": 20,
+      "finished": true,
+      "peak_allocated_bytes": null
+    }
+  ],
+  "synthetic_run": true,
+  "scored_candidates": 20,
+  "scores_sha256": "069ce1cff4ff302d41a217741bd894b0f7a1e046e8420941271a489637088d89"
+}

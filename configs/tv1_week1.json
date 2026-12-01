@@ -1,0 +1,10 @@
+{
+  "protocol_version": "tv1-week1-v1",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "max_sequence_tokens": 512,
+  "continuation_tokens": 64,
+  "batch_size": 1,
+  "token_budget": 65536,
+  "top_fraction": 0.25,
+  "seeds": [17, 42, 2026]
+}
