@@ -1,0 +1,45 @@
+{
+  "status": "pending_independent_review",
+  "seed": 17,
+  "sources": {
+    "wiki.parquet": [
+      "datasets/wikimedia/wikipedia/resolve/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.vi/train-00000-of-00004.parquet",
+      "ec53cc9899be9287b10785c794745eeef94b2df52970ba2ebd1808bfa8d1599a"
+    ],
+    "belebele.jsonl": [
+      "datasets/facebook/belebele/resolve/c8e56b6fb6e58e7000e648ffb8828375ac7c059b/data/vie_Latn.jsonl",
+      "7c93436c0551a0a66f38e2c7ab7386accb23cced283f77300e50164105dbf88c"
+    ],
+    "tokenizer.json": [
+      "Qwen/Qwen2.5-1.5B-Instruct/resolve/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/tokenizer.json",
+      "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    ]
+  },
+  "initial_collection_date": "2026-12-06",
+  "calibration": 1000,
+  "sequence_tokens_min_max": [
+    231,
+    457
+  ],
+  "questions": {
+    "dev": 180,
+    "test": 720
+  },
+  "rejected": {
+    "short": 221,
+    "near": 2
+  },
+  "missing_pairs": 10,
+  "sha256": {
+    "calibration_manifest.jsonl": "7f6a3e237b6f025bbf95235e8154dff6b35129a21e28a49fcfe55e1a5000f41b",
+    "candidates.jsonl": "8d8ae69b7609d2d8ce5aebfa670b2e6e2c1f838b16d0798ed979ae1d3fb84d65",
+    "dedup.jsonl": "2dfc0a8565ff98c20a3d917d0339e2d097274a396be1903e54f203c1407137b6",
+    "dev.jsonl": "1bfcbe1d0478565b764efd6dc61285e09a2f6feec097809f680038b3053047c5",
+    "dev_manifest.jsonl": "99939ef95bd3a92f14cf403515c863e2b0543f230275692e997577b93c146c5b",
+    "exclude_documents.json": "c24c30655468582f5ce5804d596aa5688bf69fafbb98294b752c2924dbf97bab",
+    "missing_pairs.json": "ea7fee2e5459dd4fff36178823046aa2692d038a94b7ef6a4a15e0d4a9b3fe6f",
+    "pilot20.jsonl": "d66bcac59713a31858a6e4ca1ceb6405a8f0175fa0eeebbf9579d876bca7282b",
+    "test.jsonl": "1811fac343057686d99680f91447a38ae17ddf537fb3637b56bdd8cfe4df92ae",
+    "test_manifest.jsonl": "9f4d20bbc195bf02874388ae82cacbb633493222e0890ec8ddf55b7a43496025"
+  }
+}

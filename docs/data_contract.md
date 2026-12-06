@@ -30,7 +30,7 @@ Với dữ liệu đánh giá, chỉ làm lỗi trên câu hỏi; không đổi 
 
 `pair_id, question_id, document_id, noise_type, clean_question, noisy_question, reviewer, decision, reason, reviewed_at, adjudication`.
 
-`decision` nhận `keep`, `revise`, `exclude`; `adjudication` ghi quyết định chung sau khi giải quyết bất đồng. Loại/sửa các trường hợp mơ hồ, thay đổi ý hoặc đụng số/tên riêng được bảo vệ. Áp dụng quyết định chung cho mọi mô hình. Chưa có dữ liệu nên chưa có lượt đọc độc lập nào được ghi; fixture không thay thế bước này.
+`decision` nhận `keep`, `revise`, `exclude`; `adjudication` ghi quyết định chung sau khi giải quyết bất đồng. Loại/sửa các trường hợp mơ hồ, thay đổi ý hoặc đụng số/tên riêng được bảo vệ. Áp dụng quyết định chung cho mọi mô hình. Hai phiếu đọc độc lập nằm trong `data/tv2/review_tv1.csv` và `data/tv2/review_tv2.csv`.
 
 ## Đầu ra chấm điểm
 
