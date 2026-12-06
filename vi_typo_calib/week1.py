@@ -15,7 +15,7 @@ import pyarrow.parquet as pq
 from tokenizers import Tokenizer
 
 from .data import (NOISE_TYPES, digest, file_digest, load_config, prepare_candidate,
-                   read_jsonl, validate_candidates, write_json)
+                   read_jsonl, validate_candidates)
 from .noise import variants
 
 WIKI = "b04c8d1ceb2f5cd4588862100d08de323dccfbaa"
@@ -45,6 +45,12 @@ def fetch():
             tmp.replace(path)
         elif file_digest(path) != expected:
             raise ValueError(f"Checksum sai: {path}")
+
+
+def write_json(path, value):
+    # Giữ checksum giống nhau khi chạy trên Windows và Linux.
+    text = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)
+    path.write_text(text + "\n", encoding="utf-8", newline="\n")
 
 
 def save(path, rows):
@@ -171,7 +177,7 @@ def review(rows, out, seed):
                           row["question"], row["noisy_questions"][kind]])
     for person in ("tv1", "tv2"):
         with (out / f"review_{person}.csv").open("x", encoding="utf-8-sig", newline="") as f:
-            writer = csv.writer(f)
+            writer = csv.writer(f, lineterminator="\n")
             writer.writerow("pair_id question_id document_id noise_type clean_question noisy_question "
                             "reviewer decision reason reviewed_at adjudication".split())
             for pair in pairs:

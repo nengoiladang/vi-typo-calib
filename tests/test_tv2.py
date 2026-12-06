@@ -30,12 +30,18 @@ class TestWeekOne(unittest.TestCase):
             self.assertEqual(file_digest(self.root / name), expected, name)
         pool = read_jsonl(self.root / "candidates.jsonl")
         self.assertEqual(len({r["document_id"] for r in pool}), 1000)
+        calibration = read_jsonl(self.root / "calibration_manifest.jsonl")
+        self.assertEqual(calibration, [
+            {k: row[k] for k in ("id", "document_id", "source", "split")} for row in pool
+        ])
         self.assertEqual(pool[:20], read_jsonl(self.root / "pilot20.jsonl"))
         docs = set()
         questions = {}
         missing = set()
         for split in ("dev", "test"):
             rows = read_jsonl(self.root / f"{split}.jsonl")
+            self.assertEqual(len(rows), version["questions"][split])
+            self.assertTrue(all(row["split"] == split for row in rows))
             manifest = read_jsonl(self.root / f"{split}_manifest.jsonl")
             self.assertEqual(manifest, [{k: row[k] for k in manifest[0]} for row in rows])
             ids = {row["document_id"] for row in rows}
@@ -53,12 +59,18 @@ class TestWeekOne(unittest.TestCase):
         validate_candidates(pool, docs)
         excluded = json.loads((self.root / "missing_pairs.json").read_text())
         self.assertEqual(missing, {(qid, kind) for qid, kind, reason in excluded})
+        pair_sets = []
         for person in ("tv1", "tv2"):
             with (self.root / f"review_{person}.csv").open(encoding="utf-8-sig") as f:
                 pairs = list(csv.DictReader(f))
             self.assertEqual(len({p["question_id"] for p in pairs}), 100)
             self.assertEqual(Counter(p["noise_type"] for p in pairs), dict.fromkeys(NOISE_TYPES, 50))
+            pair_sets.append({p["pair_id"] for p in pairs})
             for pair in pairs:
+                self.assertEqual(pair["reviewer"], person)
+                self.assertEqual(pair["pair_id"], pair["question_id"] + "/" + pair["noise_type"])
                 row = questions[pair["question_id"]]
+                self.assertEqual(pair["document_id"], row["document_id"])
                 self.assertEqual(pair["clean_question"], row["question"])
                 self.assertEqual(pair["noisy_question"], row["noisy_questions"][pair["noise_type"]])
+        self.assertEqual(pair_sets[0], pair_sets[1])
