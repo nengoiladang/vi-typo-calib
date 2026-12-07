@@ -1,0 +1,32 @@
+{
+  "protocol_version": "tv3-awq-w4a16-v1",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "dtype": "bfloat16",
+  "attn_implementation": "sdpa",
+  "max_sequence_tokens": 512,
+  "expected_token_budget": 65536,
+  "methods": ["clean_random", "mixed_random", "mixed_sensitive"],
+  "seeds": [17, 42, 2026],
+  "quantization": {
+    "backend": "llmcompressor",
+    "method": "awq",
+    "scheme": "W4A16",
+    "group_size": 128,
+    "symmetric": true,
+    "targets": ["Linear"],
+    "ignore": ["lm_head"],
+    "duo_scaling": "both",
+    "offload_to_cpu": false
+  },
+  "trial": {
+    "min_sequences": 8,
+    "max_sequences": 16
+  },
+  "benchmark": {
+    "num_prompts": 20,
+    "warmup_prompts": 3,
+    "num_runs": 3,
+    "max_new_tokens": 64
+  }
+}

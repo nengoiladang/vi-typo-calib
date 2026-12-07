@@ -1,0 +1,5 @@
+# Keep Kaggle's CUDA-enabled PyTorch. TV3 freezes the full pip environment after the Week 1 trial.
+transformers==4.57.1
+llmcompressor>=0.5.0
+datasets>=2.19.0
+accelerate>=0.34.0
