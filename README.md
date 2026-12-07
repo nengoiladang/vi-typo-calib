@@ -15,6 +15,10 @@ Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho l�
 Dùng [20 đoạn Wikipedia](data/tv2/pilot20.jsonl) để chạy thử trước khi chấm [kho 1.000 đoạn](data/tv2/candidates.jsonl).
 Bộ Belebele có 180 câu dev và 720 câu test. Xem [cách tạo dữ liệu và rà câu hỏi](docs/tv2_week1.md) trước khi dùng các biến thể.
 
+## TV4 — tuần 1
+
+Bộ đánh giá Belebele tiếng Việt, cấu hình prompt cố định, bộ kiểm tra QA và notebook Kaggle nằm tại [eval/README.md](eval/README.md) (nghiệm thu tại [eval/qa/week1_acceptance.md](eval/qa/week1_acceptance.md)).
+
 ## Chạy trên Kaggle
 
 1. Tạo gói mã bằng `python scripts/build_kaggle_bundle.py`, hoặc dùng ZIP đã tạo trong `dist/`.
