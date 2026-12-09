@@ -17,7 +17,9 @@ Bộ Belebele có 180 câu dev và 720 câu test. Xem [cách tạo dữ liệu v
 
 ## TV4 — tuần 1
 
-Bộ đánh giá Belebele tiếng Việt, cấu hình prompt cố định, bộ kiểm tra QA và notebook Kaggle nằm tại [eval/README.md](eval/README.md) (nghiệm thu tại [eval/qa/week1_acceptance.md](eval/qa/week1_acceptance.md)).
+- [Bàn giao tuần 1, kết quả FP16 trên dev và benchmark](docs/tv4_week1.md)
+- [Hướng dẫn chạy và cấu trúc bộ chấm](eval/README.md)
+- [Checklist nghiệm thu ngày 7](eval/qa/week1_acceptance.md) và [nhật ký kiểm tra chéo](eval/qa/cross_check_log.md)
 
 ## Chạy trên Kaggle
 
