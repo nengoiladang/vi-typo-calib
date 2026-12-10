@@ -1,0 +1,143 @@
+{
+  "config_id": "fp16",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "checkpoint_path": "Qwen/Qwen2.5-1.5B-Instruct",
+  "backend": "transformers",
+  "dtype": "float16",
+  "quantization_config": null,
+  "device": "cuda:0",
+  "gpu": "Tesla T4",
+  "synthetic_run": false,
+  "prompt_hash": "2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d",
+  "num_prompts": 20,
+  "item_ids": [
+    "bele-013aa67401b5daa9-1",
+    "bele-06c09c461e5cb423-1",
+    "bele-06c09c461e5cb423-2",
+    "bele-086c5fae7b388e7a-1",
+    "bele-086c5fae7b388e7a-2",
+    "bele-0e3f53de0cd33ec7-1",
+    "bele-0e3f53de0cd33ec7-2",
+    "bele-0ed6b83d6507a694-1",
+    "bele-0ed6b83d6507a694-2",
+    "bele-1023724d28bbcb1e-1",
+    "bele-1023724d28bbcb1e-2",
+    "bele-1044bd5010314c15-1",
+    "bele-1044bd5010314c15-2",
+    "bele-1056f6b76569672f-1",
+    "bele-1056f6b76569672f-2",
+    "bele-117aca849f173d55-1",
+    "bele-117aca849f173d55-2",
+    "bele-1495bc1db73ea11e-1",
+    "bele-1495bc1db73ea11e-2",
+    "bele-1bd1322e178e46a9-1"
+  ],
+  "warmup": 3,
+  "num_runs": 3,
+  "vram_after_load_mb": 2945.3,
+  "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.1",
+    "tokenizers": "0.22.2",
+    "safetensors": "0.8.0",
+    "accelerate": "1.15.0",
+    "autoawq": null,
+    "llmcompressor": null,
+    "compressed-tensors": null,
+    "pandas": "2.3.3",
+    "pyarrow": "23.0.1",
+    "PyYAML": "6.0.3"
+  },
+  "modes": {
+    "natural": {
+      "min_new_tokens": 0,
+      "max_new_tokens": 16,
+      "runs": [
+        {
+          "run": 1,
+          "ttft_ms_mean": 67.78578119999565,
+          "ttft_ms_median": 67.4736920000214,
+          "generated_tokens_total": 40,
+          "generated_tokens_mean": 2,
+          "generated_tokens_min": 2,
+          "generated_tokens_max": 2,
+          "decode_tok_per_s": 16.837923513385725,
+          "throughput_tok_per_s": 15.724779839861908,
+          "wall_s": 2.5437558050002735
+        },
+        {
+          "run": 2,
+          "ttft_ms_mean": 67.84631215000445,
+          "ttft_ms_median": 67.2960269998839,
+          "generated_tokens_total": 40,
+          "generated_tokens_mean": 2,
+          "generated_tokens_min": 2,
+          "generated_tokens_max": 2,
+          "decode_tok_per_s": 16.50512320296577,
+          "throughput_tok_per_s": 15.52481741927854,
+          "wall_s": 2.5765198340000097
+        },
+        {
+          "run": 3,
+          "ttft_ms_mean": 67.86535775003131,
+          "ttft_ms_median": 67.49452350004503,
+          "generated_tokens_total": 40,
+          "generated_tokens_mean": 2,
+          "generated_tokens_min": 2,
+          "generated_tokens_max": 2,
+          "decode_tok_per_s": 16.683302090867993,
+          "throughput_tok_per_s": 15.640863874486037,
+          "wall_s": 2.5574034990004293
+        }
+      ],
+      "peak_allocated_mb": 3018.81298828125,
+      "peak_reserved_mb": 3214.0
+    },
+    "forced": {
+      "min_new_tokens": 64,
+      "max_new_tokens": 64,
+      "runs": [
+        {
+          "run": 1,
+          "ttft_ms_mean": 68.57149950001258,
+          "ttft_ms_median": 67.68214999988231,
+          "generated_tokens_total": 1280,
+          "generated_tokens_mean": 64,
+          "generated_tokens_min": 64,
+          "generated_tokens_max": 64,
+          "decode_tok_per_s": 16.939918481563133,
+          "throughput_tok_per_s": 16.8962349344488,
+          "wall_s": 75.75652238300017
+        },
+        {
+          "run": 2,
+          "ttft_ms_mean": 69.56133314999988,
+          "ttft_ms_median": 69.11798000010094,
+          "generated_tokens_total": 1280,
+          "generated_tokens_mean": 64,
+          "generated_tokens_min": 64,
+          "generated_tokens_max": 64,
+          "decode_tok_per_s": 16.85690293240638,
+          "throughput_tok_per_s": 16.809819244507253,
+          "wall_s": 76.14597048199971
+        },
+        {
+          "run": 3,
+          "ttft_ms_mean": 70.36416014998395,
+          "ttft_ms_median": 69.74771699992743,
+          "generated_tokens_total": 1280,
+          "generated_tokens_mean": 64,
+          "generated_tokens_min": 64,
+          "generated_tokens_max": 64,
+          "decode_tok_per_s": 16.837858197807286,
+          "throughput_tok_per_s": 16.787873106442806,
+          "wall_s": 76.24551316800012
+        }
+      ],
+      "peak_allocated_mb": 3018.81298828125,
+      "peak_reserved_mb": 3214.0
+    }
+  },
+  "timestamp_utc": "2026-12-07T01:05:36.031352+00:00"
+}

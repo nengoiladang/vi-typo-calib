@@ -1,0 +1,29 @@
+{
+  "batch_sizes": [
+    1,
+    8
+  ],
+  "n_items": 50,
+  "batch_1_vs_8_left": {
+    "max_abs_dlogp": 0.07735633850097656,
+    "mean_abs_dlogp": 0.01294506753276437,
+    "pred_changed": 0,
+    "n_items": 50
+  },
+  "left_vs_right_padding_batch8": {
+    "max_abs_dlogp": 0.0928797721862793,
+    "mean_abs_dlogp": 0.010378994802940723,
+    "pred_changed": 0,
+    "n_items": 50
+  },
+  "padding_side_main": "left",
+  "prompt_hash": "2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d",
+  "accuracy_batch1": 0.78,
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "dtype": "float16",
+  "device": "cuda:0",
+  "gpu": "Tesla T4",
+  "synthetic_run": false,
+  "torch": "2.11.0+cu130"
+}

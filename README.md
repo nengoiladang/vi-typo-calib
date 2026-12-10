@@ -8,13 +8,24 @@ Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho l�
 - [Notebook Kaggle](notebooks/tv1_week1_kaggle.ipynb) và [hướng dẫn](docs/kaggle.md)
 - [Kết quả kiểm tra](docs/verification.md)
 
-Đã có mã tính điểm với cùng continuation, mask loss, bảng điểm theo ID, resume và bộ chọn mẫu cho ba phương pháp × seed 17/42/2026. **TV2 chưa có kho ứng viên; chưa chạy Qwen FP16 trên dữ liệu thật.** Ví dụ đi kèm dùng văn bản tự soạn, tokenizer ký tự và mô hình nhỏ ngẫu nhiên, được đánh dấu `synthetic_run=true`.
+Đã có mã tính điểm với cùng continuation, mask loss, bảng điểm theo ID, resume và bộ chọn mẫu cho ba phương pháp × seed 17/42/2026. Chưa chạy Qwen FP16 trên dữ liệu thật. Ví dụ đi kèm dùng văn bản tự soạn, tokenizer ký tự và mô hình nhỏ ngẫu nhiên, được đánh dấu `synthetic_run=true`.
+
+## TV2 — tuần 1
+
+Dùng [20 đoạn Wikipedia](data/tv2/pilot20.jsonl) để chạy thử trước khi chấm [kho 1.000 đoạn](data/tv2/candidates.jsonl).
+Bộ Belebele có 180 câu dev và 720 câu test. Xem [cách tạo dữ liệu và rà câu hỏi](docs/tv2_week1.md) trước khi dùng các biến thể.
+
+## TV4 — tuần 1
+
+- [Bàn giao tuần 1, kết quả FP16 trên dev và benchmark](docs/tv4_week1.md)
+- [Hướng dẫn chạy và cấu trúc bộ chấm](eval/README.md)
+- [Checklist nghiệm thu ngày 7](eval/qa/week1_acceptance.md) và [nhật ký kiểm tra chéo](eval/qa/cross_check_log.md)
 
 ## Chạy trên Kaggle
 
 1. Tạo gói mã bằng `python scripts/build_kaggle_bundle.py`, hoặc dùng ZIP đã tạo trong `dist/`.
 2. Import `notebooks/tv1_week1_kaggle.ipynb`; thêm `dist/vi-typo-calib-tv1.zip` dưới dạng Kaggle Dataset.
-3. Chạy smoke test. Khi TV2 bàn giao dữ liệu, thêm Dataset đó và đặt `CANDIDATES` trong notebook.
+3. Chạy smoke test. Thêm dữ liệu TV2 dưới dạng Kaggle Dataset và đặt `CANDIDATES` trong notebook.
 4. Bật GPU, chạy pilot 20 đoạn, xem audit rồi bật `RUN_FULL_CORPUS=True` để chấm toàn kho và xuất 9 manifest.
 
 Lưu output notebook/ZIP để tiếp tục ở phiên sau. Notebook không thực hiện AWQ hay chấm Belebele; đó là phần việc TV3/TV4.

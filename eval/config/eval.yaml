@@ -1,0 +1,90 @@
+# TV4 eval protocol (week 1). One fixed prompt, one scoring rule, shared by every config.
+# NOTE: TV1's continuation-NLL scoring (configs/tv1_week1.json) uses raw text WITHOUT chat template.
+#       This file is a different protocol: multiple-choice Belebele WITH Qwen chat template.
+protocol_version: "tv4-week1-v1"
+
+model:
+  model_id: "Qwen/Qwen2.5-1.5B-Instruct"
+  # Same commit TV2 pinned for the tokenizer (data/tv2/version.json). TV1/TV3 must confirm for the model weights.
+  revision: "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  dtype: "float16"            # fp16, not bf16 (Kaggle T4/P100)
+  # Verified on Kaggle Tesla T4 (torch 2.11.0+cu130, transformers 4.57.1):
+  # eager + fp16 overflows to NaN logits on Qwen2.5-1.5B-Instruct; sdpa + fp16 is finite and matches fp32.
+  attn_implementation: "sdpa"
+  padding_side: "left"
+  # Belebele passages are <=1314 chars; any truncation is flagged per row and fails qa_checks.
+  max_input_tokens: 2048
+
+data:
+  tv2_dir: "data/tv2"
+  parquet: "eval/data/belebele_vie.parquet"
+  summary: "eval/data/split_summary.json"
+  label_check_seed: 42
+  label_check_count: 20
+
+prompt:
+  prompt_version: "belebele-vi-mc-v1"
+  use_chat_template: true
+  add_generation_prompt: true
+  system_prompt: >-
+    Bạn là trợ lý đọc hiểu tiếng Việt. Hãy đọc đoạn văn và câu hỏi, rồi chọn đáp án đúng nhất.
+    Chỉ trả lời bằng đúng một chữ cái: A, B, C hoặc D. Không giải thích.
+  user_template: |
+    Đoạn văn:
+    {passage}
+
+    Câu hỏi: {question}
+
+    A. {choice_A}
+    B. {choice_B}
+    C. {choice_C}
+    D. {choice_D}
+
+    Chỉ trả lời bằng một chữ cái (A, B, C hoặc D).
+
+scoring:
+  labels: ["A", "B", "C", "D"]
+  # Next-token position right after the generation prompt "<|im_start|>assistant\n".
+  # "" = label tokenised without leading space. Confirm with qa/label_token_check.md (Kaggle) before
+  # trusting any number; change ONLY on dev evidence.
+  label_prefix: ""
+  # If a label has several tokens: sum of conditional log-probs, same rule for all 4 labels.
+  multi_token_rule: "sum_log_prob"
+  logprob_dtype: "float32"
+  batch_size: 8
+  deterministic: true         # no sampling; argmax of log-prob
+
+evaluation:
+  # Aligned with TV1 selection.py method IDs. Plan wording std_random/mix_random/mix_sensitivity
+  # are aliases (see qa/cross_check_log.md) - TV1/TV3 to confirm.
+  config_ids: ["fp16", "clean_random", "mixed_random", "mixed_sensitive"]
+  config_aliases:
+    clean_random: "std_random"
+    mixed_random: "mix_random"
+    mixed_sensitive: "mix_sensitivity"
+  seeds: [17, 42, 2026]
+  fp16_reference_seed: 0      # fp16 has no sampling seed: ONE shared reference run
+  conditions: ["clean", "strip_diacritics", "swap_adjacent"]
+  active_split: "dev"
+  allow_test_eval: false      # stays false until the day-14 protocol freeze (week 3)
+  sanity_min_accuracy: 0.35
+  batch_invariance_items: 50
+  batch_invariance_sizes: [1, 8]
+
+checkpoints:
+  fp16: "Qwen/Qwen2.5-1.5B-Instruct"
+  trial_4bit: null            # TODO: chờ TV3 bàn giao checkpoint AWQ W4A16 thử
+
+benchmark:
+  num_prompts: 20
+  warmup_prompts: 3
+  num_runs: 3
+  # "natural": the real task (model stops after the letter + EOS, so very few tokens).
+  # "forced": min=max new tokens, a stable decode-speed measurement (answer text is irrelevant).
+  natural_max_new_tokens: 16
+  forced_new_tokens: 64
+
+paths:
+  per_item: "eval/results/per_item"
+  bench: "eval/results/bench"
+  qa: "eval/qa"
