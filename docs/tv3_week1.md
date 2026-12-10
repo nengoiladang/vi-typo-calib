@@ -2,6 +2,8 @@
 
 Tài liệu hướng dẫn cho Thành viên 3 (TV3), thiết kế để **toàn bộ phần GPU chạy trên Kaggle (T4 / P100 ~16 GB VRAM)** — máy cá nhân không cần GPU mạnh.
 
+**Kiểm tra sau merge 10/12/2026:** báo cáo chạy thử bên dưới là thông tin bàn giao trước đây; repo chưa chứa checkpoint, `run_meta.json` và dự đoán từ checkpoint để xác minh. Recipe, kiểm tra checkpoint và resume đã được sửa; cần chạy lại [notebook chung](../notebooks/week1_acceptance_kaggle.ipynb). Chi tiết ở [báo cáo nghiệm thu](week1_audit.md).
+
 ## 1. Cấu trúc mã TV3 (`quant/`)
 
 - `quant/config/awq_w4a16.json`: Cấu hình cố định (`Qwen/Qwen2.5-1.5B-Instruct` tại commit SHA `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, `dtype=bfloat16`, `attn_implementation=sdpa`, `scheme=W4A16`, `group_size=128`, `ignore=["lm_head"]`).
@@ -14,7 +16,7 @@ Tài liệu hướng dẫn cho Thành viên 3 (TV3), thiết kế để **toàn 
 
 ## 2. Kiểm tra cục bộ trên máy không có GPU
 
-Trên máy cá nhân (chỉ cần Python >= 3.10, không cần `torch` hay GPU):
+Trên máy cá nhân dùng Python >= 3.10, PyTorch CPU và `requirements-kaggle.txt` cho bộ kiểm tra; không chạy lượng tử hóa hoặc mô hình thật ở local:
 
 ```powershell
 # 1. Chạy unit test phần TV3 (và toàn bộ bộ test khi đủ thư viện)
@@ -60,7 +62,7 @@ Nếu gần hết 16 GB VRAM khi chạy calibration 512 token, bật `--offload-
 - **Cấu hình lượng tử hóa đã tạo:** `quant_method="compressed-tensors"`, `format="pack-quantized"`, `quantization_status="compressed"`, `weights` 4-bit `int` đối xứng `group_size=128`, `input_activations=null`, `output_activations=null`, `ignore=["lm_head"]`.
 - **Thời gian & dự toán giờ GPU Tuần 2 (`gpu_estimate.json`):**
   - Chạy thử 16 chuỗi: `72.28 s` (`4.517 s/chuỗi`).
-  - Ước tính cho 9 lượt 65.536 token (~187.2 chuỗi/lượt, ~15.1 phút/lượt): `2.265` giờ lượng tử hóa + `0.75` giờ đánh giá; tổng có dự phòng 25% là **`3.768` giờ GPU** (nằm gọn trong hạn mức 30 giờ/tuần của Kaggle).
+  - Ước tính cũ cho 9 lượt 65.536 token: `2.265` giờ lượng tử hóa + `0.75` giờ đánh giá, có dự phòng 25% là `3.768` giờ. **Chưa đủ để chốt ngân sách** vì thiếu chấm độ nhạy và benchmark; thời gian đánh giá/overhead là giả định. Notebook chung tính lại từ log các giai đoạn. Kiểm tra quota thực tế của tài khoản Kaggle trước tuần 2.
 - **Benchmark 4-bit thử trên 20 prompt cố định (`bench_trial_4bit.json`, 3 warm-up, 3 lượt đo, `max_new_tokens=64`):**
   - VRAM sau nạp: `1097.3 MB`; Peak allocated / reserved: `3005.3 MB / 3494.0 MB`.
   - TTFT trung bình / trung vị: `116.46–117.18 ms` / `108.13–110.42 ms`.

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from vi_typo_calib.data import digest, read_jsonl, write_json
+from .manifest_adapter import load_and_validate_manifest, load_quant_config
 
 BUILTIN_TRIAL_PASSAGES = [
     "Hà Nội là thủ đô của nước Cộng hòa xã hội chủ nghĩa Việt Nam, nằm ở vùng đồng bằng sông Hồng với lịch sử hơn một nghìn năm văn hiến.",
@@ -139,9 +140,39 @@ def build_trial_manifest(
     }
 
 
+def trial_from_selection(selection, output_path, *, limit=16, config_path=None):
+    """Day-7 handoff: subset TV1 token IDs, never decode and re-tokenize x+t."""
+    if limit not in (8, 12, 16):
+        raise ValueError("Use 8, 12 or 16 sequences for a balanced trial subset")
+    cfg = load_quant_config(config_path)
+    parent, _ = load_and_validate_manifest(selection, cfg)
+    counts = ({"clean": limit} if parent["method"] == "clean_random" else
+              {"clean": limit // 2, "strip_diacritics": limit // 4, "swap_adjacent": limit // 4})
+    entries = []
+    for variant, count in counts.items():
+        chosen = [e for e in parent["entries"] if e["variant"] == variant][:count]
+        if len(chosen) != count:
+            raise ValueError(f"Parent selection has too few {variant} entries for the trial")
+        entries.extend(chosen)
+    totals = {v: sum(e["useful_tokens"] for e in entries if e["variant"] == v)
+              for v in ("clean", "strip_diacritics", "swap_adjacent")}
+    manifest = {k: parent[k] for k in ("schema_version", "method", "seed", "model", "protocol_version",
+                                      "score_run_id", "scores_sha256", "max_sequence_tokens")}
+    manifest.update(trial_run=True, synthetic_run=False, trial_source="tv1_selection",
+                    parent_manifest_sha256=parent["manifest_sha256"],
+                    note="Small integration trial: sequence counts 50/25/25; actual token totals below. Not a 65,536-token production run.",
+                    entries=entries, token_budget=sum(totals.values()), token_totals=totals)
+    manifest["manifest_sha256"] = digest(manifest)
+    write_json(output_path, manifest)
+    return {"output": str(output_path), "sequences": len(entries), "total_tokens": sum(totals.values()),
+            "manifest_sha256": manifest["manifest_sha256"]}
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Create an 8-16 sequence Week 1 AWQ trial manifest")
     ap.add_argument("--input", help="Optional JSONL (e.g. data/tv2/pilot20.jsonl); uses built-in Vietnamese texts if omitted")
+    ap.add_argument("--selection", help="Day-7 trial from a real TV1 production selection, preserving exact token IDs")
+    ap.add_argument("--config", default=None)
     ap.add_argument("--output", required=True)
     ap.add_argument("--limit", type=int, default=16)
     ap.add_argument("--model-id", default="Qwen/Qwen2.5-1.5B-Instruct")
@@ -150,6 +181,11 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--cache-dir", default=None)
     ap.add_argument("--local-files-only", action="store_true")
     args = ap.parse_args(argv)
+    if args.selection:
+        if args.input:
+            ap.error("--selection and --input are mutually exclusive")
+        print(json.dumps(trial_from_selection(args.selection, args.output, limit=args.limit, config_path=args.config), indent=2))
+        return
     summary = build_trial_manifest(
         model_id=args.model_id,
         revision=args.revision,

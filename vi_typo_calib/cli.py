@@ -79,9 +79,12 @@ def run(args):
         device = "cpu"
     else:
         from .models import load_huggingface
+        if config.get("model_revision") != args.revision.lower():
+            raise ValueError("--revision must match model_revision in the shared protocol config")
         tokenizer, model, model_metadata = load_huggingface(config["model_id"], args.revision, args.device,
                                                           cache_dir=args.cache_dir,
-                                                          local_files_only=args.local_files_only)
+                                                          local_files_only=args.local_files_only,
+                                                          attn_implementation=config.get("attn_implementation", "sdpa"))
         device = args.device
     metadata = score_to_directory(rows, tokenizer, model, model_metadata, config, args.output,
                                   input_sha256=file_digest(args.input), exclusion_sha256=exclusion_sha,

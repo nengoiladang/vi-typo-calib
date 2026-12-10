@@ -56,10 +56,10 @@ def render_prompt(item: dict, tokenizer: Any, cfg: dict[str, Any]) -> str:
 
 
 def encode_prompt(text: str, tokenizer: Any, max_tokens: int) -> tuple[list[int], bool]:
-    """Encode WITHOUT extra special tokens (the template already carries them). Flags truncation."""
+    """Encode without extra special tokens; never silently remove passage or prompt text."""
     ids = list(tokenizer.encode(text, add_special_tokens=False))
     if len(ids) > max_tokens:
-        return ids[-max_tokens:], True   # last resort; flagged per row and rejected by qa_checks
+        raise ValueError(f"Prompt has {len(ids)} tokens > max_input_tokens={max_tokens}; review the protocol before running")
     return ids, False
 
 

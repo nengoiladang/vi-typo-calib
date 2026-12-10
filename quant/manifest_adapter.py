@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,16 @@ def load_quant_config(path: str | Path | None = None) -> dict[str, Any]:
     q = cfg.get("quantization")
     if not isinstance(q, dict) or not q.get("backend") or not q.get("scheme"):
         raise ValueError("quantization block must specify backend and scheme")
+    if not re.fullmatch(r"[0-9a-f]{40}", cfg["model_revision"]):
+        raise ValueError("model_revision must be a pinned 40-character commit SHA")
+    if cfg["dtype"] not in ("float16", "bfloat16"):
+        raise ValueError("AWQ W4A16 requires 16-bit floating point activations")
+    if q.get("backend") != "llmcompressor" or q.get("method") != "awq" or q.get("scheme") != "W4A16":
+        raise ValueError("This runner requires llmcompressor AWQ W4A16")
+    if type(q.get("group_size")) is not int or q["group_size"] <= 0 or type(q.get("symmetric")) is not bool:
+        raise ValueError("Explicit positive group_size and boolean symmetric are required")
+    if q.get("targets") != ["Linear"] or q.get("ignore") != ["lm_head"]:
+        raise ValueError("Protocol quantizes Linear layers and excludes lm_head")
     return cfg
 
 
@@ -62,7 +73,7 @@ def load_and_validate_manifest(
 
     max_seq = int(cfg["max_sequence_tokens"])
     manifest_max = manifest.get("max_sequence_tokens")
-    if type(manifest_max) is not int or manifest_max > max_seq:
+    if type(manifest_max) is not int or not 1 <= manifest_max <= max_seq:
         raise ValueError(f"{path}: max_sequence_tokens={manifest_max} exceeds protocol limit {max_seq}")
 
     if not is_synthetic:
@@ -71,11 +82,13 @@ def load_and_validate_manifest(
             raise ValueError(
                 f"{path}: model_id {model_info.get('model_id')!r} != config {cfg['model_id']!r}"
             )
-        rev = model_info.get("revision") or model_info.get("tokenizer_revision")
-        if rev and rev.lower() != cfg["model_revision"].lower():
-            raise ValueError(
-                f"{path}: model revision {rev!r} != config {cfg['model_revision']!r}"
-            )
+        for key in ("revision", "tokenizer_revision"):
+            if model_info.get(key) != cfg["model_revision"]:
+                raise ValueError(f"{path}: {key} must equal pinned revision {cfg['model_revision']}")
+    if not is_trial and manifest.get("method") not in cfg["methods"]:
+        raise ValueError(f"{path}: unknown calibration method")
+    if type(manifest.get("seed")) is not int or manifest["seed"] not in cfg["seeds"]:
+        raise ValueError(f"{path}: seed must be one of {cfg['seeds']}")
 
     entries = manifest.get("entries")
     if not isinstance(entries, list) or not entries:
@@ -104,7 +117,7 @@ def load_and_validate_manifest(
             raise ValueError(f"{path}: entry {entry_id}/{variant} has empty token_ids")
         if any(type(t) is not int or t < 0 for t in token_ids):
             raise ValueError(f"{path}: entry {entry_id}/{variant} contains invalid token ID")
-        if len(token_ids) > max_seq:
+        if len(token_ids) > manifest_max:
             raise ValueError(f"{path}: entry {entry_id}/{variant} length {len(token_ids)} > {max_seq}")
 
         useful = entry.get("useful_tokens")
@@ -129,7 +142,18 @@ def load_and_validate_manifest(
             "useful_tokens": useful,
         })
 
-    if not is_trial and not allow_synthetic:
+    if manifest.get("token_totals") != variant_totals:
+        raise ValueError(f"{path}: token_totals mismatch {variant_totals} vs {manifest.get('token_totals')}")
+    if manifest.get("token_budget") != sum(variant_totals.values()):
+        raise ValueError(f"{path}: token_budget does not match actual useful tokens")
+    if not is_trial:
+        budget = manifest["token_budget"]
+        expected_totals = ({"clean": budget, "strip_diacritics": 0, "swap_adjacent": 0}
+                           if manifest["method"] == "clean_random" else
+                           {"clean": budget // 2, "strip_diacritics": budget // 4, "swap_adjacent": budget // 4})
+        if variant_totals != expected_totals:
+            raise ValueError(f"{path}: method token ratios must be 100/0/0 or 50/25/25")
+    if not is_trial and not is_synthetic:
         expected_budget = int(cfg["expected_token_budget"])
         if manifest.get("token_budget") != expected_budget:
             raise ValueError(
@@ -146,6 +170,8 @@ def load_and_validate_manifest(
             raise ValueError(f"{path}: token_totals mismatch {variant_totals} vs {manifest.get('token_totals')}")
 
     if limit_sequences is not None:
+        if not (is_trial or is_synthetic):
+            raise ValueError("Cannot limit a production manifest; create an explicit trial subset instead")
         if type(limit_sequences) is not int or limit_sequences < 1:
             raise ValueError("limit_sequences must be a positive integer")
         if limit_sequences > len(records):

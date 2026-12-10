@@ -5,7 +5,8 @@ from __future__ import annotations
 import re
 
 
-def load_huggingface(model_id: str, revision: str, device: str, *, cache_dir=None, local_files_only=False):
+def load_huggingface(model_id: str, revision: str, device: str, *, cache_dir=None,
+                     local_files_only=False, attn_implementation="sdpa"):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -23,7 +24,7 @@ def load_huggingface(model_id: str, revision: str, device: str, *, cache_dir=Non
             raise ValueError("Tokenizer has neither padding nor EOS token")
         tokenizer.pad_token = tokenizer.eos_token
     model = AutoModelForCausalLM.from_pretrained(
-        model_id, torch_dtype=torch.float16, attn_implementation="eager", use_safetensors=True, **common
+        model_id, torch_dtype=torch.float16, attn_implementation=attn_implementation, use_safetensors=True, **common
     ).to(device)
     model.eval()
     model.requires_grad_(False)
@@ -33,7 +34,7 @@ def load_huggingface(model_id: str, revision: str, device: str, *, cache_dir=Non
     if resolved and resolved.lower() != revision.lower():
         raise ValueError("Loaded model revision differs from requested revision")
     metadata = {"model_id": model_id, "revision": revision.lower(), "tokenizer_revision": revision.lower(),
-                "dtype": "float16", "loss_dtype": "float32", "attention_backend": "eager",
+                "dtype": "float16", "loss_dtype": "float32", "attention_backend": attn_implementation,
                 "synthetic": False, "chat_template": None, "add_special_tokens": False,
                 "device_name": torch.cuda.get_device_name(device) if device.startswith("cuda") else "CPU"}
     return tokenizer, model, metadata

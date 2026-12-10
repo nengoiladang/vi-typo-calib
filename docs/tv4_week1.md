@@ -1,5 +1,7 @@
 # TV4 — Bàn giao tuần 1
 
+**Cập nhật kiểm tra sau merge 10/12/2026:** đây là báo cáo lượt Kaggle cũ. Đã khôi phục checksum của 6 file dự đoán do xuống dòng Windows; checksum Parquet đầu vào của lượt cũ vẫn không trùng file trong repo. Chưa có lượt checkpoint AWQ → đánh giá, còn một nhãn `Sai` chưa có phân xử. Không coi báo cáo cũ là nghiệm thu hoàn tất; xem [đối chiếu PLAN.md](week1_audit.md) và [hướng dẫn chạy lại](week1_kaggle.md). TV1 hiện đã chuyển sang SDPA và dùng revision chung.
+
 Ngày cập nhật: **09/12/2026**. Phạm vi theo kế hoạch 3 tuần (chỉ Tuần 1, ngày 1–7); môi trường chạy thật: **Kaggle GPU Tesla T4** (`torch 2.11.0+cu130`, `transformers 4.57.1`), kiểm thử logic cục bộ trên Windows Python 3.13.7. Mã nguồn, cấu hình và kết quả nằm trong [eval/](../eval/README.md).
 
 ## Trạng thái và giới hạn nghiệm thu

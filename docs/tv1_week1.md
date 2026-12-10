@@ -1,6 +1,6 @@
 # TV1 — Bàn giao tuần 1
 
-Ngày cập nhật: **01/12/2026**. Phạm vi theo `PLAN.md`; môi trường chạy dữ liệu thật: **Kaggle**, theo lựa chọn của người dùng.
+Ngày cập nhật: **10/12/2026**. Phạm vi theo `PLAN.md`; môi trường chạy dữ liệu thật: **Kaggle**, theo lựa chọn của người dùng. Xem [kiểm tra sau merge](week1_audit.md) và [notebook nghiệm thu chung](../notebooks/week1_acceptance_kaggle.ipynb).
 
 ## Trạng thái và giới hạn nghiệm thu
 
@@ -8,11 +8,11 @@ Ngày cập nhật: **01/12/2026**. Phạm vi theo `PLAN.md`; môi trường ch�
 | --- | --- | --- |
 | Ngày 1–2: đọc tài liệu, ba câu hỏi nghiên cứu | Câu hỏi, bảng đối chiếu và phương pháp bên dưới | Đã viết, có nguồn gốc chính thức |
 | Ngày 3–5: điểm nhạy, cùng continuation, kiểm tra mask | `vi_typo_calib/scoring.py`, bộ kiểm tra và 20 đoạn minh họa | Đã triển khai; kết quả chạy thật ghi trong `docs/verification.md` |
-| Ngày 6–7: chấm kho ứng viên | CLI `score`, bảng CSV/JSONL, lưu tiến độ theo ID, notebook Kaggle | **Chưa chấm Qwen trên kho thật: TV2 chưa cung cấp dữ liệu** |
+| Ngày 6–7: chấm kho ứng viên | CLI `score`, bảng CSV/JSONL, lưu tiến độ theo ID, notebook Kaggle | **TV2 đã có 1.000 đoạn; chưa có bảng điểm Qwen thật trong repo** |
 | Ngày 6–7: chọn mẫu theo seed | Ba phương pháp × seed 17/42/2026 | Đã triển khai; kiểm tra ngân sách 65.536 token bằng fixture và chạy minh họa nhỏ |
-| Kiểm tra ý nghĩa cùng TV2 | Tiêu chí và mẫu nhật ký trong `docs/data_contract.md` | Chờ dữ liệu và hai người đọc độc lập |
+| Kiểm tra ý nghĩa cùng TV2 | `data/tv2/review_tv1.csv`, `review_tv2.csv` | Đã có 100 cặp, mỗi loại 50; cả hai phiếu chưa được điền |
 
-Các điểm trong `examples/smoke_results/` do mô hình nhỏ **khởi tạo ngẫu nhiên**, tokenizer ký tự và 20 đoạn tự soạn tạo ra. Chúng chỉ chứng minh đường đi của chương trình; không phải điểm của Qwen, không phải kho Wikipedia, không dùng cho lượng tử hóa chính và không cho phép kết luận chất lượng. Chưa có accuracy, checkpoint AWQ hay chi phí GPU đo thực tế.
+Các điểm trong `examples/smoke_results/` do mô hình nhỏ **khởi tạo ngẫu nhiên**, tokenizer ký tự và 20 đoạn tự soạn tạo ra. Chúng chỉ chứng minh đường đi của chương trình; không phải điểm của Qwen, không phải kho Wikipedia, không dùng cho lượng tử hóa chính và không cho phép kết luận chất lượng. Thư mục này không cung cấp accuracy, checkpoint AWQ hay chi phí GPU thật. Kết quả FP16 lịch sử của TV4 và giới hạn truy vết được ghi trong [báo cáo sau merge](week1_audit.md).
 
 ## Động cơ và ba câu hỏi nghiên cứu
 

@@ -1,1 +1,5 @@
 data/tv2/** -text
+# These files carry byte-level checksums in run metadata. Preserve uploaded bytes on Windows.
+eval/results/** -text
+eval/data/** -text
+examples/smoke_results/** -text

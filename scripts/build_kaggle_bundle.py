@@ -1,26 +1,10 @@
-"""Bundle an explicit allowlist; never include local caches or private datasets."""
-
+"""Compatibility entry point using the complete merged Week 1 bundle."""
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
-
-
-def main():
-    root = Path(__file__).resolve().parents[1]
-    destination = root / "dist" / "vi-typo-calib-tv1.zip"
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    files = [root / name for name in ("README.md", "pyproject.toml", "requirements-kaggle.txt")]
-    for name in ("vi_typo_calib", "configs", "docs", "examples", "notebooks", "scripts", "tests"):
-        files.extend(path for path in (root / name).rglob("*") if path.is_file()
-                     and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo"))
-    with ZipFile(destination, "w", compression=ZIP_DEFLATED) as archive:
-        for path in sorted(files):
-            archive.write(path, "vi-typo-calib/" + path.relative_to(root).as_posix())
-    with ZipFile(destination) as archive:
-        broken = archive.testzip()
-        if broken:
-            raise RuntimeError(f"ZIP CRC check failed: {broken}")
-    print(f"Created {destination} ({destination.stat().st_size:,} bytes, {len(files)} files)")
-
+import sys
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from scripts.build_week1_bundle import build_bundle
 
 if __name__ == "__main__":
-    main()
+    build_bundle(ROOT / "dist" / "vi-typo-calib-tv1.zip")

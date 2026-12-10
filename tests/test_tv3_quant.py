@@ -11,7 +11,8 @@ from pathlib import Path
 
 from unittest import mock
 
-from quant.awq_runner import build_awq_recipe
+from quant.awq_runner import build_awq_recipe, calibration_loader, quantize_manifest
+from quant.trial_manifest import trial_from_selection
 from quant.batch_runner import estimate_gpu_budget, run_batch
 from quant.cli import main as quant_main
 from quant.manifest_adapter import (
@@ -218,21 +219,118 @@ class TV3QuantTests(unittest.TestCase):
         )
         self.assertGreater(est["recommended_gpu_hours_with_reserve"], est["estimated_quant_total_hours_9_runs"])
         self.assertEqual(est["reserve_fraction"], 0.25)
+        self.assertFalse(est["estimate_complete"])
+        full = estimate_gpu_budget(trial_quant_seconds=20, trial_sequences=16,
+                                   scoring_minutes_total=10, benchmark_minutes_total=20)
+        self.assertTrue(full["estimate_complete"])
+        self.assertAlmostEqual(full["recommended_gpu_hours_with_reserve"] - est["recommended_gpu_hours_with_reserve"], .625, places=3)
 
-    def test_pydantic_awq_modifier_fields_detected(self):
+    def test_adapter_rejects_protocol_bypass_even_with_allow_synthetic(self):
+        cfg = load_quant_config()
+        cases = [(_make_manifest(token_budget=2048), "token_budget")]
+        for field in ("revision", "tokenizer_revision"):
+            m = _make_manifest()
+            m["model"].pop(field)
+            cases.append((m, field))
+        wrong = _make_manifest(method="clean_random")
+        wrong["method"] = "mixed_random"
+        cases.append((wrong, "ratios"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "manifest.json"
+            for m, message in cases:
+                m.pop("manifest_sha256", None)
+                m["manifest_sha256"] = digest(m)
+                write_json(path, m)
+                with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                    load_and_validate_manifest(path, cfg, allow_synthetic=True)
+            write_json(path, _make_manifest())
+            with self.assertRaisesRegex(ValueError, "Cannot limit"):
+                load_and_validate_manifest(path, cfg, limit_sequences=16)
+
+    def test_dry_run_cannot_skip_real_run_or_reuse_changed_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "manifests/clean_random.seed-17.json"
+            write_json(path, _make_manifest(method="clean_random"))
+            opts = dict(seeds=[17], methods=["clean_random"])
+            run_batch(path.parent, root / "out", dry_run=True, **opts)
+            with mock.patch("quant.batch_runner.quantize_manifest", side_effect=RuntimeError("real run reached")) as real:
+                with self.assertRaisesRegex(RuntimeError, "real run reached"):
+                    run_batch(path.parent, root / "out", resume=True, **opts)
+                real.assert_called_once()
+            run_batch(path.parent, root / "out2", dry_run=True, **opts)
+            m = _make_manifest(method="clean_random")
+            m["entries"][0]["token_ids"][0] += 1
+            m.pop("manifest_sha256")
+            m["manifest_sha256"] = digest(m)
+            write_json(path, m)
+            with self.assertRaisesRegex(ValueError, "identity changed"):
+                run_batch(path.parent, root / "out2", dry_run=True, resume=True, **opts)
+
+    def test_mixtures_must_share_clean_tokens(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for method in ("mixed_random", "mixed_sensitive"):
+                m = _make_manifest(method=method)
+                if method == "mixed_sensitive":
+                    m["entries"][0]["token_ids"][0] += 1
+                m.pop("manifest_sha256")
+                m["manifest_sha256"] = digest(m)
+                write_json(root / f"{method}.seed-17.json", m)
+            with self.assertRaisesRegex(ValueError, "clean portion"):
+                run_batch(root, root / "out", seeds=[17], methods=["mixed_random", "mixed_sensitive"], dry_run=True)
+
+    def test_trial_subset_and_loader_preserve_parent_tokens(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            parent = _make_manifest()
+            write_json(root / "parent.json", parent)
+            trial_from_selection(root / "parent.json", root / "trial.json")
+            trial, records = load_and_validate_manifest(root / "trial.json", load_quant_config(), allow_trial=True)
+            self.assertEqual(len(records), 16)
+            self.assertEqual(trial["parent_manifest_sha256"], parent["manifest_sha256"])
+            source = {(e["id"], e["variant"]): e["token_ids"] for e in parent["entries"]}
+            for rec, batch in zip(records, calibration_loader(records)):
+                self.assertEqual(batch["input_ids"].tolist()[0], source[(rec["id"], rec["variant"])])
+            # Different lengths are not packed or padded into a new effective token budget.
+            short = [{"input_ids": [1, 2], "attention_mask": [1, 1]},
+                     {"input_ids": [3, 4, 5], "attention_mask": [1, 1, 1]}]
+            self.assertEqual([x["input_ids"].numel() for x in calibration_loader(short)], [2, 3])
+
+    def test_existing_quant_artifacts_are_preserved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_json(root / "m.json", _make_manifest())
+            quantize_manifest(root / "m.json", root / "out", dry_run=True)
+            previous = (root / "out/run_meta.json").read_bytes()
+            with self.assertRaises(FileExistsError):
+                quantize_manifest(root / "m.json", root / "out", dry_run=True)
+            self.assertEqual(previous, (root / "out/run_meta.json").read_bytes())
+
+    def test_awq_and_quantization_apply_explicit_group_settings(self):
         class FakePydanticAWQ:
-            model_fields = {"scheme": None, "targets": None, "ignore": None, "duo_scaling": None}
+            model_fields = {"duo_scaling": None}
 
             def __init__(self, **data):
                 self.data = data
-                self.scheme = data.get("scheme")
+        class FakeQuant:
+            model_fields = {"config_groups": None, "ignore": None}
+
+            def __init__(self, **data):
+                self.data = data
 
         cfg = load_quant_config()["quantization"]
-        with mock.patch("quant.awq_runner._import_awq_modifier", return_value=(FakePydanticAWQ, "fake.awq")):
+        cfg["group_size"] = 64
+        cfg["symmetric"] = False
+        with mock.patch("quant.awq_runner._import_awq_modifier", return_value=(FakePydanticAWQ, "fake.awq")), mock.patch("quant.awq_runner._import_quant_modifier", return_value=FakeQuant):
             recipe, desc = build_awq_recipe(cfg)
-        self.assertEqual(len(recipe), 1)
-        self.assertEqual(recipe[0].data["scheme"], "W4A16")
-        self.assertEqual(recipe[0].data["ignore"], ["lm_head"])
+        self.assertEqual(len(recipe), 2)
+        group = recipe[1].data["config_groups"]["group_0"]
+        self.assertEqual(group["weights"]["num_bits"], 4)
+        self.assertEqual(group["weights"]["group_size"], 64)
+        self.assertFalse(group["weights"]["symmetric"])
+        self.assertIsNone(group["input_activations"])
+        self.assertEqual(recipe[1].data["ignore"], ["lm_head"])
         self.assertEqual(desc["modifiers"][0]["kwargs"]["duo_scaling"], "both")
 
     def test_kaggle_notebook_valid_syntax(self):

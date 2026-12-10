@@ -16,7 +16,7 @@ import yaml
 
 from eval.src import batch_invariance, bench, qa_checks, run_eval
 from eval.src.data_belebele import (CONDITIONS, export_label_check, load_split, load_tv2_dir, map_answer)
-from eval.src.prompt import LABELS, compute_prompt_hash, load_config, render_prompt
+from eval.src.prompt import LABELS, compute_prompt_hash, encode_prompt, load_config, render_prompt
 from eval.src.scoring import score_items, score_prompts
 from eval.src.smoke_backend import make_smoke_backend
 
@@ -91,6 +91,24 @@ class DataTests(unittest.TestCase):
             again = export_label_check(self.df, Path(t) / "again.csv")
             self.assertEqual(path.read_bytes(), again.read_bytes())   # fixed seed => reproducible
 
+    def test_export_preserves_human_review_and_refuses_changed_sample(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = export_label_check(self.df, Path(t) / "labels.csv")
+            with path.open(encoding="utf-8-sig", newline="") as f:
+                reader = csv.DictReader(f)
+                fields, rows = reader.fieldnames, list(reader)
+            rows[0]["kết luận người kiểm (đúng/sai)"] = "Sai"
+            rows[0]["ghi chú"] = "Cần phân xử nhãn nguồn"
+            with path.open("w", encoding="utf-8-sig", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=fields)
+                writer.writeheader()
+                writer.writerows(rows)
+            before = path.read_bytes()
+            export_label_check(self.df, path)
+            self.assertEqual(before, path.read_bytes())
+            with self.assertRaises(FileExistsError):
+                export_label_check(self.df, path, seed=17)
+
 
 class ScoringTests(unittest.TestCase):
     @classmethod
@@ -112,6 +130,11 @@ class ScoringTests(unittest.TestCase):
         self.assertNotEqual(h, compute_prompt_hash(other))
         text = render_prompt(self.items[0], self.tok, self.cfg)
         self.assertTrue(text.endswith("<|im_start|>assistant\n"))
+
+    def test_overlong_prompt_is_rejected_before_inference(self):
+        text = render_prompt(self.items[0], self.tok, self.cfg)
+        with self.assertRaisesRegex(ValueError, "max_input_tokens"):
+            encode_prompt(text, self.tok, 10)
 
     def _prompts(self, n=5):
         return [self.tok.encode(render_prompt(i, self.tok, self.cfg)) for i in self.items[:n]]
@@ -218,6 +241,25 @@ class RunEvalAndQATests(unittest.TestCase):
         jsonl.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
         bad = qa_checks.run(self.out, self.parquet, self.cfg, "dev", include_smoke=True)
         self.assertFalse(bad["ok"])
+
+    def test_completed_resume_checks_checksums_and_runtime_config(self):
+        self.run_cli("--limit", "12")
+        with self.assertRaisesRegex(ValueError, "execution_sha256"):
+            self.run_cli("--limit", "12", "--resume", "--batch_size", "2")
+        jsonl = next(self.out.glob("*.jsonl"))
+        rows = [json.loads(l) for l in jsonl.read_text(encoding="utf-8").splitlines()]
+        rows[0]["logp_A"] -= .1
+        jsonl.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+            self.run_cli("--limit", "12", "--resume")
+
+    def test_read_done_recovers_interrupted_utf8_and_keeps_backup(self):
+        path = self.tmp / "partial.jsonl"
+        path.write_bytes(b'{"item_id":"ok"}\n' + '{"text":"Việt'.encode("utf-8")[:-2])
+        rows, recovered = run_eval.read_done(path)
+        self.assertTrue(recovered)
+        self.assertEqual(rows, [{"item_id": "ok"}])
+        self.assertTrue(path.with_suffix(".partial.bak").exists())
 
     def test_bench_measure_smoke(self):
         items = load_split(self.parquet, "dev", "clean", 20)

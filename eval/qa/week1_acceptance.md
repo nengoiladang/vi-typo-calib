@@ -1,5 +1,7 @@
 # Nghiệm thu Tuần 1 (Ngày 7) — TV4
 
+> Kiểm tra sau merge **10/12/2026**: checklist dưới đây ghi lại lượt cũ, chưa phải nghiệm thu chung. Đầu vào Parquet không khớp checksum trong metadata FP16; checkpoint AWQ chưa được đánh giá; còn một nhãn cần phân xử và hai phiếu review trống. Xem [báo cáo hiện tại](../../docs/week1_audit.md). TV1 đã được sửa sang SDPA/revision chung.
+
 - **Nhánh**: `tv4` (đã fast-forward đồng bộ đầy đủ TV1 + TV2 tại commit `2d7fefa`)
 - **Mô hình tham chiếu**: `Qwen/Qwen2.5-1.5B-Instruct` (`989aa7980e4cf806f80c7fef2b1adb7bc71aa306`), `float16 + sdpa` trên Kaggle **Tesla T4** (`torch 2.11.0+cu130`, `transformers 4.57.1`)
 - **Prompt hash cố định**: `2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d`

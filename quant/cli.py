@@ -13,7 +13,7 @@ from .awq_runner import quantize_manifest, verify_reload_and_infer
 from .batch_runner import estimate_gpu_budget, run_batch
 from .bench import benchmark_checkpoint
 from .manifest_adapter import load_and_validate_manifest, load_quant_config, summarize_records
-from .trial_manifest import build_trial_manifest
+from .trial_manifest import build_trial_manifest, trial_from_selection
 
 
 def parser() -> argparse.ArgumentParser:
@@ -29,6 +29,7 @@ def parser() -> argparse.ArgumentParser:
 
     trial = sub.add_parser("make-trial-manifest", help="Build an 8-16 sequence Week 1 trial manifest")
     trial.add_argument("--input", help="Optional JSONL (e.g. data/tv2/pilot20.jsonl)")
+    trial.add_argument("--selection", help="TV1 selection manifest for the Day-7 token-exact integration trial")
     trial.add_argument("--output", required=True)
     trial.add_argument("--limit", type=int, default=16)
     trial.add_argument("--config", default=None)
@@ -76,6 +77,9 @@ def parser() -> argparse.ArgumentParser:
     est.add_argument("--avg-tokens", type=float, default=350.0)
     est.add_argument("--eval-minutes", type=float, default=45.0)
     est.add_argument("--reserve", type=float, default=0.25)
+    est.add_argument("--scoring-minutes", type=float, default=None)
+    est.add_argument("--benchmark-minutes", type=float, default=None)
+    est.add_argument("--overhead-seconds", type=float, default=60.0)
 
     bm = sub.add_parser("bench", help="Benchmark VRAM and latency on >=20 fixed Vietnamese prompts")
     bm.add_argument("--checkpoint", default=None, help="4-bit checkpoint dir; omit for FP16 reference")
@@ -100,6 +104,10 @@ def run(args: argparse.Namespace) -> dict:
         )
         return summarize_records(manifest, records)
     if args.command == "make-trial-manifest":
+        if args.selection:
+            if args.input:
+                raise ValueError("--selection and --input are mutually exclusive")
+            return trial_from_selection(args.selection, args.output, limit=args.limit, config_path=args.config)
         return build_trial_manifest(
             model_id=cfg["model_id"],
             revision=cfg["model_revision"],
@@ -133,6 +141,8 @@ def run(args: argparse.Namespace) -> dict:
             device=args.device,
             cache_dir=args.cache_dir,
             local_files_only=args.local_files_only,
+            quant_cfg=cfg["quantization"],
+            attn_implementation=cfg["attn_implementation"],
         )
     if args.command == "batch":
         return run_batch(
@@ -159,6 +169,9 @@ def run(args: argparse.Namespace) -> dict:
             n_quant_runs=len(cfg["methods"]) * len(cfg["seeds"]),
             eval_minutes_total=args.eval_minutes,
             reserve_fraction=args.reserve,
+            scoring_minutes_total=args.scoring_minutes,
+            benchmark_minutes_total=args.benchmark_minutes,
+            overhead_seconds_per_run=args.overhead_seconds,
         )
         if args.output:
             write_json(args.output, report)

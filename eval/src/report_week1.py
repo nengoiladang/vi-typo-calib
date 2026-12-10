@@ -157,11 +157,18 @@ def main() -> None:
     ap.add_argument("--results-dir", default=None)
     ap.add_argument("--diag-dir", default=str(ROOT / "eval" / "results" / "diagnostics"))
     ap.add_argument("--qa-dir", default=None)
+    ap.add_argument("--dataset", default=None)
     args = ap.parse_args()
     cfg = load_config(args.config)
     res_dir = Path(args.results_dir or ROOT / cfg["paths"]["per_item"])
     diag_dir = Path(args.diag_dir)
     qa_dir = Path(args.qa_dir or ROOT / cfg["paths"]["qa"])
+    if any(res_dir.glob("*.meta.json")):
+        from eval.src.qa_checks import run
+        checked = run(res_dir, Path(args.dataset or ROOT / cfg["data"]["parquet"]), cfg, "dev")
+        if not checked["ok"]:
+            failed = [c["check"] for c in checked["checks"] if not c["ok"]]
+            raise ValueError(f"Refusing to publish a passing report from invalid evidence: {failed}")
     qa_dir.mkdir(parents=True, exist_ok=True)
 
     (qa_dir / "fp16_dev_sanity.md").write_text(render_fp16_sanity(res_dir, cfg), encoding="utf-8")

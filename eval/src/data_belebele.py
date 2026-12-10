@@ -86,6 +86,9 @@ def load_tv2_dir(tv2_dir: str | Path) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Normalise TV2's dev/test (+manifests, missing_pairs, version) and assert every contract rule."""
     tv2 = Path(tv2_dir)
     version = json.loads((tv2 / "version.json").read_text(encoding="utf-8"))
+    for name, expected in version["sha256"].items():
+        if not (tv2 / name).is_file() or file_digest(tv2 / name) != expected:
+            raise ValueError(f"TV2 source checksum mismatch: {name}")
     missing_pairs = json.loads((tv2 / "missing_pairs.json").read_text(encoding="utf-8"))
     if any(len(m) != 3 or m[1] != "swap_adjacent" for m in missing_pairs):
         raise ValueError("missing_pairs.json: unexpected entry; only swap_adjacent gaps are handled")
@@ -194,14 +197,24 @@ def export_label_check(df: pd.DataFrame, path: str | Path, *, seed: int = 42, co
     out.parent.mkdir(parents=True, exist_ok=True)
     fields = ["item_id", "passage_id", "đoạn văn", "câu hỏi", "A", "B", "C", "D",
               "nhãn trong dữ liệu", "kết luận người kiểm (đúng/sai)", "ghi chú"]
+    rows = []
+    for r in dev.iloc[idx].itertuples():
+        rows.append({"item_id": r.item_id, "passage_id": r.passage_id, "đoạn văn": r.passage,
+                     "câu hỏi": r.question, "A": r.choice_A, "B": r.choice_B, "C": r.choice_C,
+                     "D": r.choice_D, "nhãn trong dữ liệu": r.answer,
+                     "kết luận người kiểm (đúng/sai)": "", "ghi chú": ""})
+    if out.exists():
+        with out.open(encoding="utf-8-sig", newline="") as stream:
+            existing = list(csv.DictReader(stream))
+        content_fields = fields[:-2]
+        if len(existing) != len(rows) or any(any(a.get(k) != b[k] for k in content_fields)
+                                             for a, b in zip(existing, rows)):
+            raise FileExistsError(f"{out}: sample changed; choose a new review file to preserve human verdicts")
+        return out
     with out.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
-        for r in dev.iloc[idx].itertuples():
-            writer.writerow({"item_id": r.item_id, "passage_id": r.passage_id, "đoạn văn": r.passage,
-                             "câu hỏi": r.question, "A": r.choice_A, "B": r.choice_B, "C": r.choice_C,
-                             "D": r.choice_D, "nhãn trong dữ liệu": r.answer,
-                             "kết luận người kiểm (đúng/sai)": "", "ghi chú": ""})
+        writer.writerows(rows)
     return out
 
 
@@ -212,6 +225,8 @@ def load_split(parquet_path: str | Path, split: str, condition: str, limit: int 
     """
     if condition not in CONDITIONS:
         raise ValueError(f"Unknown condition {condition!r}")
+    if limit is not None and (type(limit) is not int or limit <= 0):
+        raise ValueError("limit must be a positive integer")
     df = pd.read_parquet(parquet_path)
     sub = df[df["split"] == split].sort_values("item_id").reset_index(drop=True)
     if sub.empty:

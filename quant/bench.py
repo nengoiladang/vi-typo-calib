@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import statistics
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from vi_typo_calib.data import write_json
+from vi_typo_calib.data import digest, write_json
 
 from .awq_runner import runtime_metadata
 from .manifest_adapter import load_quant_config
@@ -56,6 +55,8 @@ def benchmark_checkpoint(
     n_warmup = int(warmup_prompts if warmup_prompts is not None else bcfg["warmup_prompts"])
     n_runs = int(num_runs if num_runs is not None else bcfg["num_runs"])
     gen_tokens = int(max_new_tokens if max_new_tokens is not None else bcfg["max_new_tokens"])
+    if n_warmup < 1 or n_runs < 3 or gen_tokens < 2:
+        raise ValueError("Benchmark requires warm-up, at least 3 runs and at least 2 generated tokens")
 
     use_cuda = device.startswith("cuda") and torch.cuda.is_available()
     if device.startswith("cuda") and not use_cuda:
@@ -74,20 +75,20 @@ def benchmark_checkpoint(
         model = AutoModelForCausalLM.from_pretrained(
             target,
             revision=cfg["model_revision"],
-            torch_dtype=getattr(torch, cfg["dtype"]),
+            torch_dtype=torch.float16,
             attn_implementation=cfg["attn_implementation"],
             use_safetensors=True,
             device_map=device if use_cuda else None,
             **hf_kwargs,
         )
     else:
-        try:
-            tokenizer = AutoTokenizer.from_pretrained(target, trust_remote_code=False)
-        except Exception:
-            tokenizer = AutoTokenizer.from_pretrained(cfg["model_id"], revision=cfg["model_revision"], **hf_kwargs)
+        from .checkpoint import validate_handoff
+        validate_handoff(target, cfg["model_id"], cfg["model_revision"])
+        tokenizer = AutoTokenizer.from_pretrained(target, trust_remote_code=False)
         model = AutoModelForCausalLM.from_pretrained(
             target,
             torch_dtype="auto",
+            attn_implementation=cfg["attn_implementation"],
             trust_remote_code=False,
             device_map=device if use_cuda else None,
         )
@@ -105,35 +106,15 @@ def benchmark_checkpoint(
     else:
         loaded_vram_mb = None
 
+    from eval.src.bench import hf_generate_fn
+    generate = hf_generate_fn(model, tokenizer, device)
+
     def measure_one(prompt_text: str) -> tuple[float, float, int]:
-        inputs = tokenizer(prompt_text, return_tensors="pt").to(device if use_cuda else "cpu")
-        with torch.inference_mode():
-            _sync(device, torch)
-            t0 = time.perf_counter()
-            out_first = model.generate(
-                **inputs,
-                max_new_tokens=1,
-                min_new_tokens=1,
-                do_sample=False,
-                use_cache=True,
-            )
-            _sync(device, torch)
-            ttft_ms = (time.perf_counter() - t0) * 1000.0
-
-            _sync(device, torch)
-            t1 = time.perf_counter()
-            out_full = model.generate(
-                **inputs,
-                max_new_tokens=gen_tokens,
-                do_sample=False,
-                use_cache=True,
-            )
-            _sync(device, torch)
-            total_s = time.perf_counter() - t1
-
-        n_generated = int(out_full.shape[1] - inputs["input_ids"].shape[1])
-        del out_first, out_full
-        return ttft_ms, total_s, n_generated
+        ids = list(tokenizer.encode(prompt_text, add_special_tokens=False))
+        first, total, count = generate(ids, gen_tokens, gen_tokens)
+        if total <= first or count < 2:
+            raise ValueError("Invalid decode timing or generated token count")
+        return first * 1000, total, count
 
     for idx in range(n_warmup):
         measure_one(prompts_list[idx % len(prompts_list)])
@@ -151,7 +132,7 @@ def benchmark_checkpoint(
             ttft_ms, total_s, n_gen = measure_one(prompt_text)
             ttfts.append(ttft_ms)
             # Approximate decode duration excluding first-token prefill when n_gen > 1
-            decode_s = max(1e-6, total_s - (ttft_ms / 1000.0))
+            decode_s = total_s - (ttft_ms / 1000.0)
             decode_times.append(decode_s)
             gen_counts.append(n_gen)
         total_gen = sum(gen_counts)
@@ -174,7 +155,10 @@ def benchmark_checkpoint(
     qc = getattr(model.config, "quantization_config", None)
 
     report = {
-        "benchmark_version": "tv3-bench-v1",
+        "benchmark_version": "tv3-bench-v2",
+        "prompt_sha256": digest(prompts_list),
+        "mode": "forced_length",
+        "dtype": sorted({str(p.dtype) for p in model.parameters() if p.is_floating_point()}),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "checkpoint": target,
         "is_fp16_reference": is_fp16,

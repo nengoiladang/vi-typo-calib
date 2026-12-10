@@ -36,7 +36,7 @@ Bản hiện tại đang chờ hai lượt đọc. Nếu sửa quy tắc, tạo 
 Từ thư mục gốc của repo, dùng Python 3.13 và một thư mục đầu ra mới. Lần đầu cần tải khoảng 300 MB. Ba file nguồn được kiểm tra SHA-256 và lưu tại `.cache/raw`.
 
 ```powershell
-python -m pip install pyarrow==26.0.1 tokenizers==0.23.3
+python -m pip install -r requirements-kaggle.txt
 python -m vi_typo_calib.week1 --seed 17 --output outputs/week1
 python -m vi_typo_calib validate --input outputs/week1/candidates.jsonl --exclude-documents outputs/week1/exclude_documents.json
 ```

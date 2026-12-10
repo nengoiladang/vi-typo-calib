@@ -1,6 +1,12 @@
 # Typo-aware calibration data selection for 4-bit LLM quantization, evaluated on Vietnamese reading comprehension.
 Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho lượng tử hóa LLM tiếng Việt 4-bit.
 
+## Kiểm tra bản merge tuần 1 — 10/12/2026
+
+**Chưa đủ điều kiện nghiệm thu tuần 1.** Đã có dữ liệu và mã các phần; còn thiếu điểm Qwen toàn kho, bằng chứng checkpoint AWQ → đánh giá dev, hai phiếu đọc độc lập và xử lý một nhãn bị đánh dấu sai. Kết quả FP16 cũ còn lệch checksum của Parquet đầu vào. Xem [báo cáo đối chiếu PLAN.md](docs/week1_audit.md).
+
+Chạy phần GPU bằng [notebook nghiệm thu chung trên Kaggle](notebooks/week1_acceptance_kaggle.ipynb), theo [hướng dẫn](docs/week1_kaggle.md). Máy cá nhân chỉ chạy kiểm tra CPU.
+
 ## TV1 — tuần 1
 
 - [Ba câu hỏi nghiên cứu, nghiên cứu liên quan và phương pháp](docs/tv1_week1.md)
@@ -15,6 +21,12 @@ Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho l�
 Dùng [20 đoạn Wikipedia](data/tv2/pilot20.jsonl) để chạy thử trước khi chấm [kho 1.000 đoạn](data/tv2/candidates.jsonl).
 Bộ Belebele có 180 câu dev và 720 câu test. Xem [cách tạo dữ liệu và rà câu hỏi](docs/tv2_week1.md) trước khi dùng các biến thể.
 
+## TV3 — tuần 1
+
+- [Môi trường, AWQ, checkpoint và runner](docs/tv3_week1.md)
+- [Cấu hình lượng tử hóa](quant/config/awq_w4a16.json)
+- [Bàn giao và nghiệm thu chung trên Kaggle](docs/week1_kaggle.md)
+
 ## TV4 — tuần 1
 
 - [Bàn giao tuần 1, kết quả FP16 trên dev và benchmark](docs/tv4_week1.md)
@@ -23,33 +35,34 @@ Bộ Belebele có 180 câu dev và 720 câu test. Xem [cách tạo dữ liệu v
 
 ## Chạy trên Kaggle
 
-1. Tạo gói mã bằng `python scripts/build_kaggle_bundle.py`, hoặc dùng ZIP đã tạo trong `dist/`.
-2. Import `notebooks/tv1_week1_kaggle.ipynb`; thêm `dist/vi-typo-calib-tv1.zip` dưới dạng Kaggle Dataset.
-3. Chạy smoke test. Thêm dữ liệu TV2 dưới dạng Kaggle Dataset và đặt `CANDIDATES` trong notebook.
-4. Bật GPU, chạy pilot 20 đoạn, xem audit rồi bật `RUN_FULL_CORPUS=True` để chấm toàn kho và xuất 9 manifest.
+1. Chạy `python scripts/build_week1_bundle.py` để tạo `dist/vi-typo-calib-week1.zip` gồm mã TV1–TV4 và dữ liệu TV2.
+2. Import `notebooks/week1_acceptance_kaggle.ipynb`; thêm ZIP trên dưới dạng Kaggle Dataset.
+3. Bật GPU và Internet; chạy các ô theo thứ tự. Notebook dừng khi có bước kiểm tra thất bại.
+4. Tải `week1_acceptance_outputs.zip`, gồm điểm, manifest, checkpoint thử, dự đoán dev, môi trường và báo cáo còn thiếu gì.
 
-Lưu output notebook/ZIP để tiếp tục ở phiên sau. Notebook không thực hiện AWQ hay chấm Belebele; đó là phần việc TV3/TV4.
+Notebook riêng của từng thành viên vẫn dùng được; notebook chung mới chạy đủ đường đi TV1 → TV3 → TV4. Chỉ có một checkpoint trial, chưa chạy 9 checkpoint của tuần 2.
 
 ## Chạy cục bộ
 
-Python >=3.10. Chọn PyTorch phù hợp thiết bị trước; extra `model` thêm Transformers và các thư viện cần thiết. Các ràng buộc trong `pyproject.toml` chưa phải khóa môi trường GPU của TV3.
+Python >=3.10 và PyTorch **CPU** cho kiểm tra cục bộ. `requirements-kaggle.txt` cung cấp các phụ thuộc cho toàn bộ bộ kiểm tra; `requirements-tv3-kaggle.txt` thêm backend AWQ để dùng trên Kaggle.
 
 ```bash
 python -m pip install -e ".[model]"
+python -m pip install -r requirements-kaggle.txt
 python -m unittest discover -s tests -v
 python -m vi_typo_calib validate --input examples/candidates20.jsonl
 python -m vi_typo_calib smoke --input examples/candidates20.jsonl --output outputs/smoke20
 python -m vi_typo_calib select --scores outputs/smoke20 --output outputs/smoke-selections --token-budget 2048
 ```
 
-Smoke dùng **2.048 token minh họa**, không phải ngân sách thí nghiệm thật. Lệnh `score` chạy mô hình pretrained FP16, yêu cầu commit SHA cố định:
+Smoke dùng **2.048 token minh họa**, không phải ngân sách thí nghiệm thật. Hai lệnh sau chỉ chạy **trên Kaggle GPU**, dùng revision đã chốt chung:
 
 ```bash
-python -m vi_typo_calib score --input data/private/candidates.jsonl --revision COMMIT_SHA_40_KY_TU --output outputs/qwen-scores --device cuda:0
+python -m vi_typo_calib score --input data/tv2/candidates.jsonl --exclude-documents data/tv2/exclude_documents.json --revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306 --output outputs/qwen-scores --device cuda:0
 python -m vi_typo_calib select --scores outputs/qwen-scores --output outputs/calibration-manifests
 ```
 
-Notebook tự resolve SHA một lần và lưu lại; không truyền chuỗi placeholder trên vào CLI. Thêm `--limit 20` và dùng thư mục riêng cho pilot. Thêm `--resume` để tiếp tục cùng lượt chạy; thay dữ liệu/cấu hình/runtime thì dùng thư mục mới. Có thể truyền `--exclude-documents` để kiểm tra giao ID tài liệu với dev/test.
+Revision nằm trong cấu hình, không tự lấy nhánh `main` mới nhất. Dùng `data/tv2/pilot20.jsonl` và thư mục riêng cho pilot. Thêm `--resume` để tiếp tục cùng lượt chạy; thay dữ liệu/cấu hình/runtime thì dùng thư mục mới.
 
 ## Đầu ra và bất biến
 

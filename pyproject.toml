@@ -16,4 +16,8 @@ model = ["torch>=2.2,<3", "transformers>=4.45,<5", "safetensors>=0.4"]
 vi-typo-calib = "vi_typo_calib.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["vi_typo_calib*"]
+include = ["vi_typo_calib*", "quant*", "eval*"]
+
+[tool.setuptools.package-data]
+quant = ["config/*.json"]
+eval = ["config/*.yaml"]

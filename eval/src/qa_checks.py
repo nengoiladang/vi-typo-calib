@@ -70,6 +70,12 @@ def run(results_dir: Path, parquet: Path, cfg: dict, split: str, include_smoke: 
         key = (m["config_id"], m["seed"], m["condition"])
         tag = f"{m['config_id']}|seed={m['seed']}|{m['condition']}"
         jsonl = p.with_name(p.name.replace(".meta.json", ".jsonl"))
+        csv_path = p.with_name(p.name.replace(".meta.json", ".csv"))
+        c.check(f"{tag}: data checksum matches", m.get("data_sha256") == file_digest(parquet))
+        c.check(f"{tag}: csv checksum matches", csv_path.exists() and file_digest(csv_path) == m.get("csv_sha256"))
+        if not m["synthetic_run"]:
+            c.check(f"{tag}: pinned model revision", m["model_revision"] == cfg["model"]["revision"])
+        c.check(f"{tag}: unique run identity", key not in tables)
         c.check(f"{tag}: checksum jsonl khớp meta", file_digest(jsonl) == m["jsonl_sha256"])
         rows = [json.loads(l) for l in jsonl.read_text(encoding="utf-8").splitlines() if l.strip()]
         t = pd.DataFrame(rows)
@@ -83,6 +89,10 @@ def run(results_dir: Path, parquet: Path, cfg: dict, split: str, include_smoke: 
         c.check(f"{tag}: đúng tập câu của điều kiện", set(t["item_id"]) == set(exp_ids))
         eh = {i["item_id"]: i["question_variant_hash"] for i in exp}
         eans = {i["item_id"]: i["answer"] for i in exp}
+        docs = {i["item_id"]: i["passage_id"] for i in exp}
+        c.check(f"{tag}: exact item to passage mapping", all(docs.get(r.item_id) == r.passage_id for r in t.itertuples()))
+        for field in ("config_id", "seed", "condition", "prompt_hash"):
+            c.check(f"{tag}: row {field} matches metadata", set(t[field]) == {m[field]})
         c.check(f"{tag}: question_variant_hash khớp biến thể TV2",
                 all(eh.get(r.item_id) == r.question_variant_hash for r in t.itertuples()))
         c.check(f"{tag}: answer khớp dữ liệu", all(eans.get(r.item_id) == r.answer for r in t.itertuples()))
@@ -101,6 +111,8 @@ def run(results_dir: Path, parquet: Path, cfg: dict, split: str, include_smoke: 
                           "accuracy": float(t["correct"].mean()), "model_revision": m["model_revision"],
                           "synthetic_run": m["synthetic_run"], "dtype": m["dtype"]})
     c.check("một prompt_hash duy nhất cho mọi lượt", len({m["prompt_hash"] for _, m in runs}) == 1)
+    quant_runs = [m for _, m in runs if m["config_id"] != "fp16"]
+    c.check("do not mix trial and production checkpoints", len({m.get("trial_run", False) for m in quant_runs}) <= 1)
     for cond in CONDITIONS:   # same question set across configs inside a condition
         sets = {k: frozenset(v.index) for k, v in tables.items() if k[2] == cond}
         c.check(f"điều kiện {cond}: mọi cấu hình cùng tập câu", len(set(sets.values())) <= 1)

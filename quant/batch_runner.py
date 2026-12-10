@@ -7,10 +7,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from vi_typo_calib.data import write_json
+from vi_typo_calib.data import digest, write_json
 
-from .awq_runner import quantize_manifest
-from .manifest_adapter import load_quant_config
+from .awq_runner import quantize_manifest, run_identity_for
+from .checkpoint import validate_handoff
+from .manifest_adapter import load_and_validate_manifest, load_quant_config
 
 
 def discover_manifests(
@@ -40,30 +41,71 @@ def estimate_gpu_budget(
     n_quant_runs: int = 9,
     eval_minutes_total: float = 45.0,
     reserve_fraction: float = 0.25,
+    scoring_minutes_total: float | None = None,
+    benchmark_minutes_total: float | None = None,
+    overhead_seconds_per_run: float = 60.0,
 ) -> dict[str, Any]:
     """Estimate total GPU hours from Week 1 trial timings + 25% reserve."""
     if trial_quant_seconds <= 0 or trial_sequences <= 0 or avg_tokens_per_seq <= 0:
         raise ValueError("Trial timings and counts must be positive")
+    if min(target_tokens, n_quant_runs) <= 0 or min(eval_minutes_total, reserve_fraction, overhead_seconds_per_run) < 0:
+        raise ValueError("Invalid GPU estimate budget parameters")
+    if any(v is not None and v < 0 for v in (scoring_minutes_total, benchmark_minutes_total)):
+        raise ValueError("Stage timings must be non-negative")
     est_sequences_per_run = target_tokens / avg_tokens_per_seq
     sec_per_seq = trial_quant_seconds / trial_sequences
     est_quant_sec_per_run = sec_per_seq * est_sequences_per_run
     # Add ~60s overhead per run for model load, checkpoint save, and reload verification.
-    est_quant_total_hours = (n_quant_runs * (est_quant_sec_per_run + 60.0)) / 3600.0
+    est_quant_total_hours = (n_quant_runs * (est_quant_sec_per_run + overhead_seconds_per_run)) / 3600.0
     eval_hours = eval_minutes_total / 60.0
-    subtotal_hours = est_quant_total_hours + eval_hours
+    subtotal_hours = est_quant_total_hours + eval_hours + ((scoring_minutes_total or 0) + (benchmark_minutes_total or 0)) / 60
     total_with_reserve_hours = subtotal_hours * (1.0 + reserve_fraction)
     return {
         "trial_quant_seconds": round(trial_quant_seconds, 2),
         "trial_sequences": trial_sequences,
         "seconds_per_sequence": round(sec_per_seq, 3),
         "estimated_sequences_per_65k_run": round(est_sequences_per_run, 1),
-        "estimated_minutes_per_quant_run": round((est_quant_sec_per_run + 60.0) / 60.0, 2),
+        "estimated_minutes_per_quant_run": round((est_quant_sec_per_run + overhead_seconds_per_run) / 60.0, 2),
         "estimated_quant_total_hours_9_runs": round(est_quant_total_hours, 3),
         "estimated_eval_hours": round(eval_hours, 3),
         "reserve_fraction": reserve_fraction,
+        "scoring_minutes_total": scoring_minutes_total,
+        "benchmark_minutes_total": benchmark_minutes_total,
+        "overhead_seconds_per_run": overhead_seconds_per_run,
+        "n_quant_runs": n_quant_runs,
+        "estimate_complete": scoring_minutes_total is not None and benchmark_minutes_total is not None,
         "recommended_gpu_hours_with_reserve": round(total_with_reserve_hours, 3),
-        "note": "Initial scaling estimate from Week 1 trial; update after seed 17 completes",
+        "note": "Planning estimate, not a quota guarantee. Scoring and benchmark timings are required for a complete estimate; update after seed 17.",
     }
+
+
+def validate_jobs(jobs, cfg, allow_synthetic):
+    manifests, identities = {}, {}
+    for job in jobs:
+        m, records = load_and_validate_manifest(job["manifest"], cfg, allow_synthetic=allow_synthetic)
+        if m["method"] != job["method"] or m["seed"] != job["seed"]:
+            raise ValueError("Manifest method/seed does not match its filename")
+        manifests[(m["seed"], m["method"])] = m
+        identities[job["run_name"]] = run_identity_for(cfg, m, records)
+    for seed in {j["seed"] for j in jobs}:
+        a, b = (manifests.get((seed, name)) for name in ("mixed_random", "mixed_sensitive"))
+        if a is None or b is None:
+            continue
+        for key in ("score_run_id", "scores_sha256", "model", "synthetic_run"):
+            if a.get(key) != b.get(key):
+                raise ValueError(f"Mixtures must share {key}")
+        clean = lambda m: [(e["id"], e["token_ids"]) for e in m["entries"] if e["variant"] == "clean"]
+        if clean(a) != clean(b):
+            raise ValueError("Mixtures must share the exact clean portion")
+        def quotas(m):
+            result = {}
+            for e in m["entries"]:
+                k = (e["variant"], e["source"], e["stratum"])
+                result[k] = result.get(k, 0) + e["useful_tokens"]
+            return result
+        if quotas(a) != quotas(b):
+            raise ValueError("Mixtures must share source/stratum token quotas")
+    return identities
 
 
 def run_batch(
@@ -83,9 +125,12 @@ def run_batch(
 ) -> dict[str, Any]:
     """Execute or resume all planned quantization runs, saving progress after every run."""
     cfg = load_quant_config(config_path)
+    if offload_cpu:
+        cfg["quantization"]["offload_to_cpu"] = True
     run_seeds = seeds if seeds is not None else list(cfg["seeds"])
     run_methods = methods if methods is not None else list(cfg["methods"])
     jobs = discover_manifests(manifests_dir, run_methods, run_seeds)
+    identities = validate_jobs(jobs, cfg, allow_synthetic)
 
     out_dir = Path(output_root)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -101,10 +146,18 @@ def run_batch(
     runs_state: dict[str, dict[str, Any]] = {}
     for job in jobs:
         prev = existing.get(job["run_name"])
-        if prev and prev.get("status") in ("complete", "dry_run") and Path(prev.get("meta_path", "")).is_file():
-            runs_state[job["run_name"]] = prev
-        else:
-            runs_state[job["run_name"]] = {**job, "status": "pending"}
+        reusable = False
+        if prev and prev.get("status") in ("complete", "dry_run"):
+            path = Path(prev.get("meta_path", ""))
+            if not path.is_file():
+                raise ValueError(f"Cannot resume {job['run_name']}: run metadata missing")
+            meta = json.loads(path.read_text(encoding="utf-8"))
+            if meta.get("run_id") != digest(identities[job["run_name"]]):
+                raise ValueError("Cannot resume: manifest/config/runner identity changed; use a new output root")
+            reusable = meta.get("status") == ("dry_run" if dry_run else "complete")
+            if reusable and not dry_run:
+                validate_handoff(meta["checkpoint_dir"], cfg["model_id"], cfg["model_revision"], allow_trial=False)
+        runs_state[job["run_name"]] = prev if reusable else {**job, "status": "pending"}
 
     def flush_progress(status: str) -> None:
         write_json(progress_path, {
@@ -124,6 +177,11 @@ def run_batch(
         runs_state[name]["status"] = "running"
         flush_progress("running")
         run_out = out_dir / name
+        # Preserve incomplete attempts and dry-run evidence when starting a real run.
+        attempt = 1
+        while (run_out / "run_meta.json").exists() or (run_out / "checkpoint").exists():
+            attempt += 1
+            run_out = out_dir / name / f"attempt-{attempt}"
         try:
             meta = quantize_manifest(
                 job["manifest"],

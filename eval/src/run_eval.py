@@ -9,6 +9,7 @@ os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")   # deterministic cu
 import argparse
 import importlib.metadata
 import json
+import math
 import platform
 import sys
 import time
@@ -24,7 +25,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eval.src.data_belebele import CONDITIONS, load_split  # noqa: E402
-from eval.src.prompt import chat_template_sha256, compute_prompt_hash, load_config  # noqa: E402
+from eval.src.prompt import LABELS, chat_template_sha256, compute_prompt_hash, load_config  # noqa: E402
 from eval.src.scoring import score_items  # noqa: E402
 from vi_typo_calib.data import digest, file_digest, write_json  # noqa: E402
 
@@ -53,10 +54,13 @@ def load_model(cfg: dict, config_id: str, checkpoint: str | None, device: str):
     if not path:
         raise ValueError(f"No checkpoint for {config_id!r}: pass --checkpoint (TODO: chờ TV3)")
     pin = {"revision": m["revision"]} if (fp16 and not Path(path).exists()) else {}
-    try:
-        tok = AutoTokenizer.from_pretrained(path, trust_remote_code=False, **pin)
-    except Exception:   # a quantized folder may lack tokenizer files: same pinned tokenizer as FP16
-        tok = AutoTokenizer.from_pretrained(m["model_id"], revision=m["revision"], trust_remote_code=False)
+    handoff = None
+    if not fp16:
+        from quant.checkpoint import validate_handoff
+        handoff = validate_handoff(path, m["model_id"], m["revision"])
+        if handoff["method"] != config_id:
+            raise ValueError("Checkpoint calibration method differs from config_id")
+    tok = AutoTokenizer.from_pretrained(path, trust_remote_code=False, **pin)
     tok.padding_side = m["padding_side"]
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token
@@ -64,7 +68,8 @@ def load_model(cfg: dict, config_id: str, checkpoint: str | None, device: str):
         model = AutoModelForCausalLM.from_pretrained(path, torch_dtype=torch.float16, attn_implementation=m["attn_implementation"],
                                                      use_safetensors=True, trust_remote_code=False, **pin).to(device)
     else:
-        kwargs: dict[str, Any] = {"torch_dtype": "auto", "trust_remote_code": False}
+        kwargs: dict[str, Any] = {"torch_dtype": "auto", "trust_remote_code": False,
+                                  "attn_implementation": m["attn_implementation"]}
         if device.startswith("cuda"):
             kwargs["device_map"] = device
         model = AutoModelForCausalLM.from_pretrained(path, **kwargs)
@@ -77,10 +82,15 @@ def load_model(cfg: dict, config_id: str, checkpoint: str | None, device: str):
         raise ValueError(f"loaded revision {commit} != pinned {m['revision']}")
     qc = getattr(model.config, "quantization_config", None)
     dtypes = sorted({str(p.dtype).replace("torch.", "") for p in model.parameters() if p.is_floating_point()})
-    meta = {"model_id": m["model_id"], "model_revision": commit or m["revision"] if fp16 else (commit or "unpinned-checkpoint"),
+    meta = {"model_id": m["model_id"], "model_revision": (commit or m["revision"]) if fp16 else handoff["model_revision"],
             "checkpoint_path": str(path), "backend": "transformers", "dtype": ",".join(dtypes),
             "quantization_config": (qc.to_dict() if hasattr(qc, "to_dict") else qc), "synthetic_run": False,
-            "chat_template_sha256": chat_template_sha256(tok), "tokenizer_class": type(tok).__name__}
+            "chat_template_sha256": chat_template_sha256(tok), "tokenizer_class": type(tok).__name__,
+            "tokenizer_vocab_sha256": digest(tok.get_vocab()),
+            "checkpoint_files_sha256": handoff["checkpoint_files_sha256"] if handoff else None,
+            "quant_run_id": handoff["run_id"] if handoff else None,
+            "calibration_seed": handoff["seed"] if handoff else None,
+            "trial_run": handoff["trial_run"] if handoff else False}
     if fp16 and meta["dtype"] != "float16":
         raise ValueError(f"FP16 run has parameter dtypes {meta['dtype']}")
     return tok, model, meta
@@ -94,16 +104,18 @@ def read_done(jsonl: Path) -> tuple[list[dict], bool]:
     """Rows already written. A truncated FINAL line (hard-killed session) is dropped; anything else is an error."""
     if not jsonl.exists():
         return [], False
-    raw = jsonl.read_bytes().decode("utf-8")
-    lines = raw.split("\n")
+    raw = jsonl.read_bytes()
+    lines = raw.split(b"\n")
     recovered = False
-    if lines and lines[-1] != "":              # no trailing newline => last line may be half written
+    if lines and lines[-1] != b"":              # also handle an interrupted multibyte UTF-8 character
         try:
             json.loads(lines[-1])
-        except ValueError:
+            jsonl.write_bytes(raw + b"\n")
+        except (ValueError, UnicodeDecodeError):
             lines = lines[:-1]
             recovered = True
-            jsonl.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+            jsonl.with_suffix(".partial.bak").write_bytes(raw)
+            jsonl.write_bytes(b"\n".join(lines) + b"\n")
     rows = [json.loads(l) for l in lines if l.strip()]
     return rows, recovered
 
@@ -114,7 +126,34 @@ def identity_of(cfg, args, items, backend_meta, prompt_hash, data_sha, summary) 
             "item_ids_sha256": digest([i["item_id"] for i in items]),
             "checkpoint_path": backend_meta["checkpoint_path"], "model_revision": backend_meta["model_revision"],
             "synthetic_run": backend_meta["synthetic_run"], "tv2_data_status": summary.get("tv2_version_status"),
-            "split_status": summary.get("split_status")}
+            "split_status": summary.get("split_status"), "trial_run": backend_meta.get("trial_run", False),
+            "quant_run_id": backend_meta.get("quant_run_id"),
+            "execution_sha256": digest({"model": cfg["model"], "scoring": cfg["scoring"],
+                                        "batch_size": args.batch_size or cfg["scoring"]["batch_size"],
+                                        "backend": backend_meta, "libraries": library_versions(),
+                                        "code": {name: file_digest(Path(__file__).with_name(name))
+                                                 for name in ("run_eval.py", "scoring.py", "prompt.py", "data_belebele.py")}})}
+
+
+def validate_saved_rows(rows, items, ident):
+    expected = {i["item_id"]: i for i in items}
+    seen = set()
+    for row in rows:
+        key = row.get("item_id")
+        if key in seen or key not in expected:
+            raise ValueError("saved rows are duplicated or not part of this item set")
+        seen.add(key)
+        for field in ("passage_id", "answer", "question_variant_hash", "split"):
+            if row.get(field) != expected[key][field]:
+                raise ValueError(f"Saved row {key}: {field} differs from dataset")
+        for field in ("config_id", "seed", "condition", "prompt_hash"):
+            if row.get(field) != ident[field]:
+                raise ValueError(f"Saved row {key}: {field} differs from run")
+        if any(not isinstance(row.get(f"logp_{l}"), (int, float)) or not math.isfinite(row[f"logp_{l}"]) for l in LABELS):
+            raise ValueError("Saved log probabilities must be finite")
+        pred = max(LABELS, key=lambda l: row[f"logp_{l}"])
+        if row.get("pred") != pred or row.get("correct") != (pred == row["answer"]) or row.get("truncated") is not False:
+            raise ValueError("Saved prediction, correctness or truncation flag is invalid")
 
 
 def main(argv: list[str] | None = None) -> dict:
@@ -157,6 +196,8 @@ def main(argv: list[str] | None = None) -> dict:
     items = load_split(parquet, args.split, args.condition, args.limit)
     summary_path = parquet.with_name("split_summary.json")
     summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else {}
+    if args.split == "test" and summary.get("tv2_version_status") != "frozen":
+        raise PermissionError("TEST split requires a frozen, independently reviewed TV2 data version")
     device = args.device or ("cuda:0" if torch.cuda.is_available() else "cpu")
     if args.smoke:
         from eval.src.smoke_backend import make_smoke_backend
@@ -164,6 +205,10 @@ def main(argv: list[str] | None = None) -> dict:
         device = "cpu"
     else:
         tok, model, bmeta = load_model(cfg, args.config_id, args.checkpoint, device)
+        if args.config_id != "fp16" and bmeta["calibration_seed"] != args.seed:
+            raise ValueError("Checkpoint calibration seed differs from --seed")
+        if args.split == "test" and bmeta.get("trial_run"):
+            raise PermissionError("Week 1 trial checkpoints cannot evaluate test")
 
     phash = compute_prompt_hash(cfg)
     out_dir = Path(args.output_dir or ROOT / cfg["paths"]["per_item"])
@@ -182,8 +227,14 @@ def main(argv: list[str] | None = None) -> dict:
         for k, v in ident.items():
             if old.get(k) != v:
                 raise ValueError(f"resume refused: {k} changed ({old.get(k)!r} -> {v!r}); use a new output dir")
+        if old.get("status") == "complete":
+            if not jsonl.exists() or not csv.exists() or old.get("jsonl_sha256") != file_digest(jsonl) or old.get("csv_sha256") != file_digest(csv):
+                raise ValueError("Completed evaluation checksum mismatch; do not reuse edited or incomplete results")
         done, recovered = read_done(jsonl)
-        if old.get("status") == "complete" and {r["item_id"] for r in done} == {i["item_id"] for i in items}:
+        validate_saved_rows(done, items, ident)
+        if old.get("status") == "complete":
+            if len(done) != len(items) or old.get("n_items") != len(items):
+                raise ValueError("Completed evaluation has the wrong item count")
             print(json.dumps({"status": "already_complete", "run": key, "n_items": len(done)}))
             return old
     expected = {i["item_id"] for i in items}
