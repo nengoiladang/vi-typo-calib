@@ -1,0 +1,65 @@
+{
+  "gate_passed": false,
+  "gates": [
+    {
+      "gate": "1_tv2_data_frozen_and_reviewed",
+      "ok": false,
+      "detail": "tv2_status=pending_independent_review, unresolved_pairs=100"
+    },
+    {
+      "gate": "2_label_check_20_adjudicated",
+      "ok": true,
+      "detail": "reviewed=20/20, flagged=['bele-e4963e8206d39259-2'], notes_filled=True, doc=True"
+    },
+    {
+      "gate": "3_all_30_dev_runs_valid",
+      "ok": false,
+      "detail": "valid=0/30 (synthetic=False)"
+    },
+    {
+      "gate": "4_nine_distinct_awq_checkpoints",
+      "ok": false,
+      "detail": "distinct_quant_run_ids=0/9"
+    },
+    {
+      "gate": "5_partial_reload_reproducibility",
+      "ok": false,
+      "detail": "quant_reload_verified=0"
+    },
+    {
+      "gate": "6_test_split_untouched_before_freeze",
+      "ok": true,
+      "detail": "allow_test_eval=False, test_outputs_present=False"
+    }
+  ],
+  "frozen_protocol_spec": {
+    "protocol_version": "tv4-week1-v1",
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "prompt_hash": "2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d",
+    "parquet_sha256": "d3984d1a5b2a74e187e43495a6fb9f33ddc83fa1a0556593dd75d72d4d5ac4b5",
+    "tv2_test_jsonl_sha256": "1811fac343057686d99680f91447a38ae17ddf537fb3637b56bdd8cfe4df92ae",
+    "tv2_test_manifest_sha256": "9f4d20bbc195bf02874388ae82cacbb633493222e0890ec8ddf55b7a43496025",
+    "bootstrap": {
+      "method": "paired_cluster_bootstrap_by_passage_id",
+      "n_boot": 10000,
+      "seed": 2026
+    },
+    "config_ids": [
+      "fp16",
+      "clean_random",
+      "mixed_random",
+      "mixed_sensitive"
+    ],
+    "seeds": [
+      17,
+      42,
+      2026
+    ],
+    "conditions": [
+      "clean",
+      "strip_diacritics",
+      "swap_adjacent"
+    ]
+  }
+}

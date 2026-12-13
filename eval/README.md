@@ -28,10 +28,15 @@ eval/
     qa_checks.py                        # Kiểm tra toàn vẹn tự động (số câu, trùng ID, variant/prompt hash, NaN, rò rỉ đoạn văn)
     bench.py                            # Đo VRAM đỉnh, TTFT, decode tok/s, số token sinh thực tế (>=20 prompt cố định, 3 lượt)
     report_week1.py                     # Tái tạo qa/*.md trực tiếp từ file kết quả trong eval/results/
+    stats_bootstrap.py                  # Tuần 2+: thống kê mean/SD qua seed & paired cluster bootstrap theo passage_id (CI 95%)
+    week2_quality.py                    # Tuần 2: bảng kiểm ma trận 12/30 lượt dev, kiểm chứng reload & Cổng ngày 14
+    plot_results.py                     # Tuần 2+: vẽ 3 biểu đồ thử/chính kèm figure_manifest.json truy vết SHA-256
   scripts/
     build_tv4_bundle.py                 # Đóng gói dist/vi-typo-calib-tv4.zip để upload Kaggle
+    eval_week2_batch.py                 # Tuần 2: chạy batch FP16 + 9 checkpoint AWQ của TV3 trên dev + reload check
   notebooks/
-    tv4_week1_kaggle.ipynb              # Notebook chạy GPU Kaggle (T4/P100 ~16 GB VRAM, fp16)
+    tv4_week1_kaggle.ipynb              # Notebook chạy GPU Kaggle Tuần 1 (T4/P100 ~16 GB VRAM, fp16)
+    tv4_week2_kaggle.ipynb              # Notebook chạy GPU Kaggle Tuần 2 (seed17 / full 9 checkpoints trên dev)
   data/
     belebele_vie.parquet                # Dữ liệu chuẩn hóa (giữ nguyên question_id & document_id của TV2)
     belebele_vie.csv
@@ -137,4 +142,17 @@ python eval/src/bench.py --config_id clean_random --checkpoint /path/to/tv3_tria
 # Kiểm tra QA và cập nhật báo cáo
 python eval/src/qa_checks.py --split dev
 python eval/src/report_week1.py
+```
+
+### D. Lệnh chạy Tuần 2 (Ngày 8–14: kiểm tra 9 checkpoint trên `dev`, Bootstrap & 3 biểu đồ thử)
+
+```bash
+# Trên Kaggle GPU (khi đã có thư mục checkpoint của TV3):
+python eval/scripts/eval_week2_batch.py --quant-dir /kaggle/input/tv3-week2-runs --stage seed17 --refresh-fp16
+python eval/scripts/eval_week2_batch.py --quant-dir /kaggle/input/tv3-week2-runs --stage full --refresh-fp16
+
+# Trên máy cục bộ (CPU — kiểm tra chất lượng, Cổng ngày 14, bootstrap CI 95% và vẽ 3 biểu đồ thử):
+python eval/src/week2_quality.py --stage full
+python eval/src/stats_bootstrap.py --split dev --qa-md eval/qa/week2_dev_bootstrap.md
+python eval/src/plot_results.py
 ```

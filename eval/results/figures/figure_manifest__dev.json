@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "split": "dev",
+  "synthetic_run": false,
+  "matrix_complete": false,
+  "parquet_sha_matches": false,
+  "figures": {
+    "fig1_accuracy_by_condition": {
+      "path": "eval/results/figures/fig1_accuracy_by_condition__dev.png",
+      "sha256": "223fa859c25d8d23d0aab289bc7e5696bd17639569ae1d2869d6c34da3026f52"
+    },
+    "fig2_method_contrasts_ci95": {
+      "path": "eval/results/figures/fig2_method_contrasts_ci95__dev.png",
+      "sha256": "73ad1984e6d94df335375d1a444aee49076618123601590ab97419673315cbb2"
+    },
+    "fig3_cost_and_resources": {
+      "path": "eval/results/figures/fig3_cost_and_resources__dev.png",
+      "sha256": "bccd7ceeb5d58ad6ee5c110cb162e88417bd0236c2978c802209142514db1e62"
+    }
+  },
+  "source_files_sha256": {
+    "eval/results/bench/bench__fp16.json": "c3ebfb0dd09bc69937ac32ec7319703b8291085334f5496ba914813afc5c6768",
+    "eval/results/per_item/fp16__seed-0__clean__dev.meta.json": "aad34fe525f969fc46976856e2cb8f609d975dccabd70416bb2cf4200ed77980",
+    "eval/results/per_item/fp16__seed-0__strip_diacritics__dev.meta.json": "e7da4bbe5947ee52b13105cc4fd671965a85c26425b3df68e6f234e64545aeac",
+    "eval/results/per_item/fp16__seed-0__swap_adjacent__dev.meta.json": "2a5d40ba1b8c683c2073cd4c3b671dccd3fc3c10d66a0ffcbb5849f540a5fa8e",
+    "eval/results/stats/bootstrap__dev.json": "91fd621b39442a4d79c56500aba5c062942060627919b5b234d77c2849722fb0"
+  }
+}

@@ -1,0 +1,7 @@
+﻿record_type,subset,condition,name,lhs,rhs,n_seeds,seeds,n_passages,n_items,estimate,std_across_seeds,boot_se,ci95_low,ci95_high
+descriptive,per_condition_all,clean,fp16,fp16,,1,0,98,180,0.716667,0.0,,0.65,0.780899
+descriptive,per_condition_all,strip_diacritics,fp16,fp16,,1,0,98,180,0.688889,0.0,,0.625698,0.751381
+descriptive,per_condition_all,swap_adjacent,fp16,fp16,,1,0,97,178,0.724719,0.0,,0.660819,0.786888
+descriptive,common_3conditions,clean,fp16,fp16,,1,0,97,178,0.719101,0.0,,0.653179,0.782857
+descriptive,common_3conditions,strip_diacritics,fp16,fp16,,1,0,97,178,0.691011,0.0,,0.628403,0.752747
+descriptive,common_3conditions,swap_adjacent,fp16,fp16,,1,0,97,178,0.724719,0.0,,0.660819,0.786888

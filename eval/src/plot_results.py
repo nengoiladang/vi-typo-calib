@@ -1,0 +1,405 @@
+"""Generate the 3 required project figures (trial on dev in Week 2; final on test in Week 3).
+
+Every plotted value is read from saved bootstrap JSON, benchmark JSON, or run metadata logs,
+and all source file SHA-256 digests are recorded in figure_manifest__<split>.json.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+import sys
+from pathlib import Path
+from typing import Any
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from eval.src.data_belebele import CONDITIONS  # noqa: E402
+from vi_typo_calib.data import file_digest, write_json  # noqa: E402
+
+CONDITION_LABELS = {
+    "clean": "Chuẩn\n(clean)",
+    "strip_diacritics": "Bỏ dấu\n(strip_diacritics)",
+    "swap_adjacent": "Lỗi gõ\n(swap_adjacent)",
+}
+METHOD_ORDER = ("fp16", "clean_random", "mixed_random", "mixed_sensitive")
+METHOD_LABELS = {
+    "fp16": "FP16 (tham chiếu)",
+    "clean_random": "AWQ: Chuẩn ngẫu nhiên",
+    "mixed_random": "AWQ: Hỗn hợp ngẫu nhiên",
+    "mixed_sensitive": "AWQ: Hỗn hợp theo độ nhạy",
+}
+METHOD_COLORS = {
+    "fp16": "#2b3a4a",
+    "clean_random": "#5b8fd9",
+    "mixed_random": "#e69f00",
+    "mixed_sensitive": "#009e73",
+}
+
+
+def _status_tag(bootstrap_rep: dict[str, Any]) -> str:
+    parts = [bootstrap_rep["split"].upper()]
+    if bootstrap_rep.get("synthetic_run"):
+        parts.append("SMOKE TEST - KHÔNG PHẢI KẾT QUẢ THẬT")
+    elif bootstrap_rep["split"] == "dev":
+        parts.append("VALIDATION TRIAL")
+    if not bootstrap_rep.get("parquet_sha_matches", True):
+        parts.append("HISTORICAL PARQUET")
+    if not bootstrap_rep.get("matrix_complete", False):
+        parts.append(f"{bootstrap_rep['n_runs_loaded']}/{bootstrap_rep['expected_full_matrix_runs']} RUNS")
+    return " | ".join(parts)
+
+
+def plot_fig1_accuracy(bootstrap_rep: dict[str, Any], out_path: Path) -> None:
+    desc = bootstrap_rep["per_condition_all"]["descriptive"]
+    by_mc = {(d["method"], d["condition"]): d for d in desc}
+    methods_present = [m for m in METHOD_ORDER if any((m, c) in by_mc for c in CONDITIONS)]
+
+    fig, ax = plt.subplots(figsize=(9.2, 5.2), dpi=160)
+    x = np.arange(len(CONDITIONS))
+    n_m = max(1, len(methods_present))
+    width = min(0.20, 0.72 / n_m)
+    offsets = (np.arange(n_m) - (n_m - 1) / 2.0) * (width + 0.02)
+
+    for idx, method in enumerate(methods_present):
+        means, errs = [], []
+        for cond in CONDITIONS:
+            rec = by_mc.get((method, cond))
+            means.append(rec["mean_accuracy"] * 100.0 if rec else np.nan)
+            errs.append(rec["std_accuracy"] * 100.0 if (rec and rec["n_seeds"] >= 2) else 0.0)
+        bars = ax.bar(
+            x + offsets[idx],
+            means,
+            width=width,
+            yerr=errs if any(e > 0 for e in errs) else None,
+            capsize=3,
+            label=METHOD_LABELS.get(method, method),
+            color=METHOD_COLORS.get(method, "#666666"),
+            edgecolor="black",
+            linewidth=0.6,
+            alpha=0.9,
+        )
+        # Overlay individual seed dots for quantized runs
+        for c_i, cond in enumerate(CONDITIONS):
+            rec = by_mc.get((method, cond))
+            if rec and rec["n_seeds"] >= 2:
+                seed_vals = [v * 100.0 for v in rec["per_seed_accuracy"].values()]
+                jitter = np.linspace(-width * 0.22, width * 0.22, len(seed_vals))
+                ax.scatter(
+                    np.full(len(seed_vals), x[c_i] + offsets[idx]) + jitter,
+                    seed_vals,
+                    color="black",
+                    s=14,
+                    zorder=5,
+                    alpha=0.75,
+                )
+        for bar, val in zip(bars, means):
+            if not np.isnan(val):
+                ax.text(
+                    bar.get_x() + bar.get_width() / 2.0,
+                    val + 1.2,
+                    f"{val:.1f}%",
+                    ha="center",
+                    va="bottom",
+                    fontsize=8,
+                )
+
+    ax.axhline(25.0, color="#b22222", linestyle="--", linewidth=1.0, label="Ngẫu nhiên (25%)")
+    ax.set_xticks(x)
+    ax.set_xticklabels([CONDITION_LABELS[c] for c in CONDITIONS], fontsize=10)
+    ax.set_ylabel("Accuracy (%)", fontsize=10.5)
+    ax.set_ylim(0, 105)
+    ax.grid(axis="y", linestyle=":", alpha=0.55)
+    subtitle = _status_tag(bootstrap_rep)
+    if len(methods_present) == 1 and methods_present[0] == "fp16":
+        subtitle += " — Chờ 9 checkpoint 4-bit của TV3"
+    ax.set_title(f"Biểu đồ 1: Accuracy đọc hiểu Belebele theo điều kiện đầu vào\n[{subtitle}]", fontsize=11.5)
+    ax.legend(loc="upper right", fontsize=8.5, framealpha=0.92)
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path)
+    plt.close(fig)
+
+
+def plot_fig2_contrasts(bootstrap_rep: dict[str, Any], out_path: Path) -> None:
+    contrasts = bootstrap_rep["per_condition_all"]["contrasts"]
+    wanted = [
+        ("RQ3_primary", "mixed_sensitive − mixed_random (RQ3: chọn theo độ nhạy)", "#009e73", -0.10),
+        ("RQ2_noisy_vs_clean_calib", "mixed_random − clean_random (RQ2: pha dữ liệu lỗi)", "#e69f00", +0.10),
+    ]
+    by_id_cond = {(c["contrast_id"], c["condition"]): c for c in contrasts}
+
+    fig, ax = plt.subplots(figsize=(8.8, 5.0), dpi=160)
+    x = np.arange(len(CONDITIONS))
+    plotted_any = False
+
+    for cid, label, color, dx in wanted:
+        pts, low_err, high_err, xs = [], [], [], []
+        for idx, cond in enumerate(CONDITIONS):
+            rec = by_id_cond.get((cid, cond))
+            if not rec:
+                continue
+            p = rec["point"] * 100.0
+            lo = rec["ci95_low"] * 100.0
+            hi = rec["ci95_high"] * 100.0
+            xs.append(x[idx] + dx)
+            pts.append(p)
+            low_err.append(max(0.0, p - lo))
+            high_err.append(max(0.0, hi - p))
+            # Individual seed differences
+            if rec.get("per_seed") and len(rec["per_seed"]) >= 2:
+                svals = [v * 100.0 for v in rec["per_seed"].values()]
+                ax.scatter(np.full(len(svals), x[idx] + dx), svals, color=color, alpha=0.45, s=18, zorder=4)
+        if xs:
+            plotted_any = True
+            ax.errorbar(
+                xs,
+                pts,
+                yerr=[low_err, high_err],
+                fmt="o",
+                color=color,
+                ecolor=color,
+                elinewidth=2.0,
+                capsize=5,
+                markersize=7,
+                label=label,
+                zorder=5,
+            )
+            for xv, pv in zip(xs, pts):
+                ax.text(xv, pv + 0.35, f"{pv:+.2f}pp", ha="center", va="bottom", fontsize=8)
+
+    ax.axhline(0.0, color="black", linestyle="--", linewidth=1.0)
+    ax.set_xticks(x)
+    ax.set_xticklabels([CONDITION_LABELS[c] for c in CONDITIONS], fontsize=10)
+    ax.set_ylabel("Chênh lệch Accuracy Δ (điểm phần trăm, CI 95%)", fontsize=10)
+    ax.grid(axis="y", linestyle=":", alpha=0.55)
+    if not plotted_any:
+        ax.set_ylim(-10, 10)
+        ax.text(
+            0.5, 0.5,
+            "Chưa có cặp checkpoint 4-bit để tính chênh lệch RQ2 / RQ3\n(Chờ TV3 bàn giao checkpoint AWQ)",
+            transform=ax.transAxes, ha="center", va="center", fontsize=11,
+            bbox={"boxstyle": "round,pad=0.5", "facecolor": "#fff8dc", "edgecolor": "#cc9900"},
+        )
+    else:
+        ax.legend(loc="best", fontsize=8.8, framealpha=0.92)
+
+    ax.set_title(
+        f"Biểu đồ 2: Chênh lệch trung bình qua seed & Paired Cluster Bootstrap CI 95%\n[{_status_tag(bootstrap_rep)}]",
+        fontsize=11.2,
+    )
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path)
+    plt.close(fig)
+
+
+def plot_fig3_cost_and_resources(
+    *,
+    bench_dir: Path,
+    results_dir: Path,
+    split: str,
+    include_smoke: bool,
+    tv1_score_run: Path | None,
+    tv3_progress: Path | None,
+    out_path: Path,
+) -> list[Path]:
+    """Plot VRAM, inference TTFT/decode speed, and preparation/eval wall-time from saved logs."""
+    consumed: list[Path] = []
+    bench_records: dict[str, dict[str, Any]] = {}
+    if bench_dir.exists():
+        for bp in sorted(bench_dir.glob("bench__*.json")):
+            if bp.name.endswith("__smoke.json") != bool(include_smoke):
+                continue
+            data = json.loads(bp.read_text(encoding="utf-8"))
+            bench_records[str(data["config_id"])] = data
+            consumed.append(bp)
+
+    eval_wall_by_method: dict[str, float] = {}
+    if results_dir.exists():
+        for mp in sorted(results_dir.glob("*.meta.json")):
+            if mp.name.endswith("__smoke.meta.json") != bool(include_smoke):
+                continue
+            m = json.loads(mp.read_text(encoding="utf-8"))
+            if m.get("split") == split and m.get("status") == "complete" and m.get("elapsed_seconds") is not None:
+                cid = str(m["config_id"])
+                eval_wall_by_method[cid] = eval_wall_by_method.get(cid, 0.0) + float(m["elapsed_seconds"])
+                consumed.append(mp)
+
+    prep_times: dict[str, float] = {}
+    if tv1_score_run and tv1_score_run.is_file():
+        srun = json.loads(tv1_score_run.read_text(encoding="utf-8"))
+        if bool(srun.get("synthetic_run")) == bool(include_smoke):
+            sec = sum(float(sess.get("scoring_seconds", 0.0)) for sess in srun.get("sessions", []))
+            prep_times["TV1 chấm nhạy"] = sec
+            consumed.append(tv1_score_run)
+    if tv3_progress and tv3_progress.is_file():
+        prog = json.loads(tv3_progress.read_text(encoding="utf-8"))
+        q_sec = sum(float(r.get("quantization_seconds") or 0.0) for r in prog.get("runs", []) if r.get("status") == "complete")
+        if q_sec > 0:
+            prep_times["TV3 AWQ (tổng)"] = q_sec
+            consumed.append(tv3_progress)
+    for cid, sec in sorted(eval_wall_by_method.items()):
+        prep_times[f"TV4 chấm {cid}"] = sec
+
+    fig, axes = plt.subplots(1, 3, figsize=(13.2, 4.4), dpi=160)
+    ordered_bench = [m for m in METHOD_ORDER if m in bench_records] + [m for m in bench_records if m not in METHOD_ORDER]
+
+    # Panel A: Peak VRAM
+    ax0 = axes[0]
+    if ordered_bench and any(bench_records[m]["modes"]["forced"].get("peak_allocated_mb") is not None for m in ordered_bench):
+        labels_a = [m for m in ordered_bench]
+        after = [bench_records[m].get("vram_after_load_mb") or 0.0 for m in ordered_bench]
+        peak = [bench_records[m]["modes"]["forced"].get("peak_allocated_mb") or 0.0 for m in ordered_bench]
+        xa = np.arange(len(labels_a))
+        ax0.bar(xa - 0.16, after, width=0.30, label="Sau nạp", color="#7aa6c2", edgecolor="black", linewidth=0.5)
+        ax0.bar(xa + 0.16, peak, width=0.30, label="Peak allocated", color="#2b5c8f", edgecolor="black", linewidth=0.5)
+        ax0.set_xticks(xa)
+        ax0.set_xticklabels(labels_a, rotation=18, fontsize=8.5)
+        ax0.legend(fontsize=8)
+    else:
+        ax0.text(0.5, 0.5, "VRAM GPU: chưa có log CUDA\n(hoặc chạy smoke CPU)", ha="center", va="center", transform=ax0.transAxes, fontsize=9.5)
+    ax0.set_title("A. Bộ nhớ GPU (MB)", fontsize=10.5)
+    ax0.set_ylabel("MB")
+    ax0.grid(axis="y", linestyle=":", alpha=0.55)
+
+    # Panel B: TTFT & Forced Decode tok/s
+    ax1 = axes[1]
+    if ordered_bench:
+        xb = np.arange(len(ordered_bench))
+        ttfts = [statistics.mean(r["ttft_ms_mean"] for r in bench_records[m]["modes"]["forced"]["runs"]) for m in ordered_bench]
+        decs = [
+            statistics.mean(r["decode_tok_per_s"] for r in bench_records[m]["modes"]["forced"]["runs"] if r["decode_tok_per_s"])
+            for m in ordered_bench
+        ]
+        ax1.bar(xb - 0.16, ttfts, width=0.30, label="TTFT (ms)", color="#e69f00", edgecolor="black", linewidth=0.5)
+        ax1.bar(xb + 0.16, decs, width=0.30, label="Decode (tok/s, 64 tok)", color="#009e73", edgecolor="black", linewidth=0.5)
+        ax1.set_xticks(xb)
+        ax1.set_xticklabels(ordered_bench, rotation=18, fontsize=8.5)
+        ax1.legend(fontsize=8)
+    else:
+        ax1.text(0.5, 0.5, "Chưa có file bench__*.json", ha="center", va="center", transform=ax1.transAxes, fontsize=9.5)
+    ax1.set_title("B. Độ trễ TTFT & Tốc độ sinh", fontsize=10.5)
+    ax1.grid(axis="y", linestyle=":", alpha=0.55)
+
+    # Panel C: Preparation & Evaluation wall-time
+    ax2 = axes[2]
+    if prep_times:
+        names = list(prep_times.keys())
+        vals = [prep_times[k] for k in names]
+        yc = np.arange(len(names))
+        ax2.barh(yc, vals, color="#5b8fd9", edgecolor="black", linewidth=0.5)
+        ax2.set_yticks(yc)
+        ax2.set_yticklabels(names, fontsize=8.5)
+        ax2.set_xlabel("Giây (s)")
+        if not (tv1_score_run and tv1_score_run.is_file()) or not (tv3_progress and tv3_progress.is_file()):
+            ax2.set_title("C. Thời gian chạy (chờ thêm log TV1/TV3)", fontsize=10)
+        else:
+            ax2.set_title("C. Thời gian chuẩn bị & đánh giá (s)", fontsize=10.5)
+    else:
+        ax2.text(0.5, 0.5, "Chưa có log thời gian", ha="center", va="center", transform=ax2.transAxes, fontsize=9.5)
+        ax2.set_title("C. Thời gian chuẩn bị & đánh giá", fontsize=10.5)
+    ax2.grid(axis="x", linestyle=":", alpha=0.55)
+
+    tag = "SMOKE CPU" if include_smoke else f"{split.upper()}"
+    fig.suptitle(f"Biểu đồ 3: Chi phí chuẩn bị và tài nguyên triển khai [{tag}]", fontsize=11.8)
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path)
+    plt.close(fig)
+    return consumed
+
+
+def generate_figures(
+    bootstrap_json: str | Path,
+    *,
+    bench_dir: str | Path,
+    results_dir: str | Path,
+    out_dir: str | Path,
+    tv1_score_run: str | Path | None = None,
+    tv3_progress: str | Path | None = None,
+) -> dict[str, Any]:
+    bpath = Path(bootstrap_json)
+    rep = json.loads(bpath.read_text(encoding="utf-8"))
+    split = str(rep["split"])
+    smoke = bool(rep.get("synthetic_run", False))
+    suffix = f"__{split}" + ("__smoke" if smoke else "")
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+
+    f1 = out / f"fig1_accuracy_by_condition{suffix}.png"
+    f2 = out / f"fig2_method_contrasts_ci95{suffix}.png"
+    f3 = out / f"fig3_cost_and_resources{suffix}.png"
+
+    plot_fig1_accuracy(rep, f1)
+    plot_fig2_contrasts(rep, f2)
+    extra_sources = plot_fig3_cost_and_resources(
+        bench_dir=Path(bench_dir),
+        results_dir=Path(results_dir),
+        split=split,
+        include_smoke=smoke,
+        tv1_score_run=Path(tv1_score_run) if tv1_score_run else None,
+        tv3_progress=Path(tv3_progress) if tv3_progress else None,
+        out_path=f3,
+    )
+
+    def _rel(p: Path) -> str:
+        return p.relative_to(ROOT).as_posix() if p.is_relative_to(ROOT) else p.as_posix()
+
+    all_sources = sorted({bpath, *extra_sources}, key=lambda p: p.as_posix())
+    manifest = {
+        "schema_version": 1,
+        "split": split,
+        "synthetic_run": smoke,
+        "matrix_complete": rep.get("matrix_complete"),
+        "parquet_sha_matches": rep.get("parquet_sha_matches"),
+        "figures": {
+            "fig1_accuracy_by_condition": {"path": _rel(f1), "sha256": file_digest(f1)},
+            "fig2_method_contrasts_ci95": {"path": _rel(f2), "sha256": file_digest(f2)},
+            "fig3_cost_and_resources": {"path": _rel(f3), "sha256": file_digest(f3)},
+        },
+        "source_files_sha256": {_rel(p): file_digest(p) for p in all_sources},
+    }
+    mpath = out / f"figure_manifest{suffix}.json"
+    write_json(mpath, manifest)
+    return manifest
+
+
+def main(argv: list[str] | None = None) -> dict[str, Any]:
+    ap = argparse.ArgumentParser(description="Render the 3 trial/final figures with full log provenance.")
+    ap.add_argument("--bootstrap-json", default=str(ROOT / "eval" / "results" / "stats" / "bootstrap__dev.json"))
+    ap.add_argument("--bench-dir", default=str(ROOT / "eval" / "results" / "bench"))
+    ap.add_argument("--results-dir", default=str(ROOT / "eval" / "results" / "per_item"))
+    ap.add_argument("--tv1-score-run", default=None, help="Optional TV1 scoring run.json path")
+    ap.add_argument("--tv3-progress", default=None, help="Optional TV3 progress_manifest.json path")
+    ap.add_argument("--out-dir", default=str(ROOT / "eval" / "results" / "figures"))
+    args = ap.parse_args(argv)
+
+    manifest = generate_figures(
+        args.bootstrap_json,
+        bench_dir=args.bench_dir,
+        results_dir=args.results_dir,
+        out_dir=args.out_dir,
+        tv1_score_run=args.tv1_score_run,
+        tv3_progress=args.tv3_progress,
+    )
+    print(json.dumps({
+        "split": manifest["split"],
+        "synthetic_run": manifest["synthetic_run"],
+        "figures": list(manifest["figures"].keys()),
+        "out_dir": args.out_dir,
+    }, ensure_ascii=False))
+    return manifest
+
+
+if __name__ == "__main__":
+    main()
