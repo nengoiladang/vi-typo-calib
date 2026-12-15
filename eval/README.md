@@ -37,7 +37,8 @@ eval/
     belebele_vie.csv
     split_summary.json                  # Số đoạn/câu theo split và điều kiện, SHA nguồn, trạng thái review
   results/
-    per_item/                           # Kết quả từng câu (mỗi lượt 1 bộ .jsonl/.csv/.meta.json)
+    per_item/                           # Kết quả lịch sử trước khi lọc
+    current/per_item/                   # Kết quả chạy mới với dữ liệu đã lọc
     diagnostics/                        # JSON kết quả batch_invariance và qa_checks
     bench/                              # Mẫu đo VRAM/độ trễ (.json và .md)
   qa/
@@ -66,9 +67,9 @@ eval/
 ## 3. Quy tắc chấm & ánh xạ dữ liệu
 
 - **Ánh xạ TV2 $\to$ TV4**: `item_id = question_id`, `passage_id = document_id` (không tự sinh ID khác), `passage = flores_passage`, `choice_A..D = mc_answer1..4`, `answer = {"1":"A","2":"B","3":"C","4":"D"}[correct_answer_num]`.
-- **Số câu hiện tại (bản TV2 v1 `pending_independent_review`)**:
-  - `dev`: 98 đoạn văn — `clean`: 180, `strip_diacritics`: 180, `swap_adjacent`: 178 (2 câu trong `data/tv2/missing_pairs.json` không có từ đủ điều kiện đảo ký tự; không tự tạo lỗi thay TV2).
-  - `test`: 390 đoạn văn — `clean`: 720, `strip_diacritics`: 720, `swap_adjacent`: 712 (8 câu thiếu swap).
+- **Số câu trong [bản khóa tạm](../docs/week1_review.md)** theo thứ tự chuẩn, bỏ dấu, đảo ký tự
+  - Dev có 98 đoạn và 179 / 179 / 177 câu.
+  - Test có 390 đoạn và 718 / 717 / 710 câu. Chưa mở khóa chấm test.
 - **Chấm log-prob**:
   - Prompt cố định trong `eval/config/eval.yaml` (`prompt_hash`: `2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d`).
   - Tính `log_softmax(logits.float(), dim=-1)` tại vị trí ngay sau `<|im_start|>assistant\n`.

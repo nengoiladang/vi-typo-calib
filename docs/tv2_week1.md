@@ -21,7 +21,7 @@ Chia nội bộ [Belebele vie_Latn](https://huggingface.co/datasets/facebook/bel
 | dev | 98 | 180 | 180 | 178 |
 | test | 390 | 720 | 720 | 712 |
 
-TV4 ghép theo `question_id`, nhóm theo `document_id`. Đọc câu chuẩn từ `question` và hai bản lỗi từ `noisy_questions`. Có 10 câu thiếu từ đủ điều kiện để đảo ký tự, ví dụ “Xavier Zayat là ai?”. Xem `missing_pairs.json` trước khi ghép. Khi so sánh đủ ba điều kiện, dùng cùng giao ID cho mọi mô hình. Số câu cuối phụ thuộc kết quả rà nghĩa.
+Bảng trên là dữ liệu nguồn. TV4 ghép theo `question_id`, nhóm theo `document_id`. Đọc câu chuẩn từ `question` và hai bản lỗi từ `noisy_questions`. Có 10 câu thiếu từ đủ điều kiện để đảo ký tự, ví dụ “Xavier Zayat là ai?”. Xem `missing_pairs.json` trước khi ghép. Sau rà soát, dùng `active_manifest.jsonl` cho mọi mô hình. Khi so sánh đủ ba điều kiện, sử dụng cùng giao ID. [Bản khóa tạm](week1_review.md) có 177 ID chung trên dev và 709 trên test.
 
 ## Tạo lỗi và rà nghĩa
 
@@ -29,7 +29,7 @@ Dùng seed 17 kết hợp với ID và loại lỗi để cố định từng bi
 
 TV1 và TV2 điền riêng `review_tv1.csv` và `review_tv2.csv` cho cùng 100 cặp, mỗi loại 50 cặp. Đọc cả đoạn gốc nếu cần. Kiểm tra câu hỏi còn cùng ý, cùng đáp án và có bị nhầm tên, số hoặc phủ định hay không. Ghi `decision` (keep, revise, exclude), `reason` và `reviewed_at`. Sau khi cả hai đọc xong, đối chiếu theo `pair_id`, giải quyết bất đồng rồi ghi `adjudication`. Lưu lý do và số cặp bị loại trước khi xem dự đoán test.
 
-Bản hiện tại đang chờ hai lượt đọc. Nếu sửa quy tắc, tạo bản mới và rà lại những cặp bị ảnh hưởng trước khi khóa dữ liệu. Khi nhóm chạy thử ngày 7, đối chiếu ID từ kho, manifest chọn mẫu và kết quả đánh giá với manifest tương ứng.
+Codex AI đã điền nhận xét vào phiếu đầu. [Quy trình chốt dữ liệu](week1_review.md) mô tả lượt đọc độc lập còn lại và cách khóa phiên bản. Nếu sửa quy tắc, tạo bản mới và rà lại những cặp bị ảnh hưởng.
 
 ## Chạy lại
 
@@ -41,4 +41,4 @@ python -m vi_typo_calib.week1 --seed 17 --output outputs/week1
 python -m vi_typo_calib validate --input outputs/week1/candidates.jsonl --exclude-documents outputs/week1/exclude_documents.json
 ```
 
-Đối chiếu mục `sha256` trong `version.json` với bản bàn giao. Hai phiếu đọc được để riêng khỏi danh sách hash để từng người điền.
+Lệnh tạo dữ liệu gốc sinh hai phiếu trống. Đối chiếu 10 hash nguồn trong `version.json` với bản bàn giao. Bản khóa tạm bổ sung hash của hai phiếu, nhật ký xử lý và manifest sau lọc.

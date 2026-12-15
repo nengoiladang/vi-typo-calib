@@ -1,9 +1,9 @@
 # Typo-aware calibration data selection for 4-bit LLM quantization, evaluated on Vietnamese reading comprehension.
 Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho lượng tử hóa LLM tiếng Việt 4-bit.
 
-## Kiểm tra bản merge tuần 1 — 10/12/2026
+## Kết quả Kaggle tuần 1 — 15/12/2026
 
-**Chưa đủ điều kiện nghiệm thu tuần 1.** Đã có dữ liệu và mã các phần; còn thiếu điểm Qwen toàn kho, bằng chứng checkpoint AWQ → đánh giá dev, hai phiếu đọc độc lập và xử lý một nhãn bị đánh dấu sai. Kết quả FP16 cũ còn lệch checksum của Parquet đầu vào. Xem [báo cáo đối chiếu PLAN.md](docs/week1_audit.md).
+**Vòng chạy kỹ thuật đã đạt.** Đã xác minh bảng điểm Qwen của 1.000 đoạn, 9 manifest, một checkpoint AWQ thử và 6 lượt chấm dev. [Bản khóa tạm và kết quả sau lọc](docs/week1_review.md) đã xử lý nhãn dev bị đánh dấu sai. Codex AI đã đọc 100/100 cặp trên phiếu thứ nhất. Cần lượt đọc độc lập thứ hai và phân xử trước khi khóa chính thức. Test vẫn khóa. Xem [lượt Kaggle gốc và chi phí GPU](docs/week1_kaggle_results.md).
 
 Chạy phần GPU bằng [notebook nghiệm thu chung trên Kaggle](notebooks/week1_acceptance_kaggle.ipynb), theo [hướng dẫn](docs/week1_kaggle.md). Máy cá nhân chỉ chạy kiểm tra CPU.
 
@@ -14,12 +14,12 @@ Chạy phần GPU bằng [notebook nghiệm thu chung trên Kaggle](notebooks/we
 - [Notebook Kaggle](notebooks/tv1_week1_kaggle.ipynb) và [hướng dẫn](docs/kaggle.md)
 - [Kết quả kiểm tra](docs/verification.md)
 
-Đã có mã tính điểm với cùng continuation, mask loss, bảng điểm theo ID, resume và bộ chọn mẫu cho ba phương pháp × seed 17/42/2026. Chưa chạy Qwen FP16 trên dữ liệu thật. Ví dụ đi kèm dùng văn bản tự soạn, tokenizer ký tự và mô hình nhỏ ngẫu nhiên, được đánh dấu `synthetic_run=true`.
+Đã chạy Qwen FP16 trên 20 đoạn thử và toàn bộ 1.000 đoạn Wikipedia. Điểm và 9 manifest nằm trong `scoring/` và `selections/` của ZIP kết quả Kaggle. Ví dụ đi kèm trong `examples/` dùng văn bản tự soạn, tokenizer ký tự và mô hình nhỏ ngẫu nhiên, được đánh dấu `synthetic_run=true`.
 
 ## TV2 — tuần 1
 
 Dùng [20 đoạn Wikipedia](data/tv2/pilot20.jsonl) để chạy thử trước khi chấm [kho 1.000 đoạn](data/tv2/candidates.jsonl).
-Bộ Belebele có 180 câu dev và 720 câu test. Xem [cách tạo dữ liệu và rà câu hỏi](docs/tv2_week1.md) trước khi dùng các biến thể.
+Belebele có 180 câu dev và 720 câu test gốc. Sau lọc còn 179 câu dev và 718 câu test. Dùng [manifest theo điều kiện](data/tv2/active_manifest.jsonl) và [hướng dẫn dữ liệu](docs/tv2_week1.md).
 
 ## TV3 — tuần 1
 

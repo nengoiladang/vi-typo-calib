@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from eval.src.data_belebele import CONDITIONS, load_split  # noqa: E402
+from eval.src.data_belebele import CONDITIONS, check_dataset, load_split  # noqa: E402
 from eval.src.prompt import LABELS, chat_template_sha256, compute_prompt_hash, load_config  # noqa: E402
 from eval.src.scoring import score_items  # noqa: E402
 from vi_typo_calib.data import digest, file_digest, write_json  # noqa: E402
@@ -193,11 +193,10 @@ def main(argv: list[str] | None = None) -> dict:
             raise ValueError(f"--seed must be one of {ev['seeds']} for {args.config_id}")
 
     parquet = Path(args.dataset or ROOT / cfg["data"]["parquet"])
-    items = load_split(parquet, args.split, args.condition, args.limit)
-    summary_path = parquet.with_name("split_summary.json")
-    summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else {}
+    summary = check_dataset(parquet, ROOT / cfg["data"]["tv2_dir"])
     if args.split == "test" and summary.get("tv2_version_status") != "frozen":
         raise PermissionError("TEST split requires a frozen, independently reviewed TV2 data version")
+    items = load_split(parquet, args.split, args.condition, args.limit)
     device = args.device or ("cuda:0" if torch.cuda.is_available() else "cpu")
     if args.smoke:
         from eval.src.smoke_backend import make_smoke_backend

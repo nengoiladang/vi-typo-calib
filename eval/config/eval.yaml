@@ -85,6 +85,6 @@ benchmark:
   forced_new_tokens: 64
 
 paths:
-  per_item: "eval/results/per_item"
+  per_item: "eval/results/current/per_item"  # historical predictions stay in eval/results/per_item
   bench: "eval/results/bench"
   qa: "eval/qa"

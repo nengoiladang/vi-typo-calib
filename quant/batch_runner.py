@@ -91,7 +91,7 @@ def validate_jobs(jobs, cfg, allow_synthetic):
         a, b = (manifests.get((seed, name)) for name in ("mixed_random", "mixed_sensitive"))
         if a is None or b is None:
             continue
-        for key in ("score_run_id", "scores_sha256", "model", "synthetic_run"):
+        for key in ("score_run_id", "scores_sha256", "model", "synthetic_run", "stratum_quarter_quotas"):
             if a.get(key) != b.get(key):
                 raise ValueError(f"Mixtures must share {key}")
         clean = lambda m: [(e["id"], e["token_ids"]) for e in m["entries"] if e["variant"] == "clean"]
@@ -100,11 +100,19 @@ def validate_jobs(jobs, cfg, allow_synthetic):
         def quotas(m):
             result = {}
             for e in m["entries"]:
-                k = (e["variant"], e["source"], e["stratum"])
+                # TV2 records one source URL per article. TV1 allocates by stratum,
+                # so the two noisy samples may use different articles in the same group.
+                k = (e["variant"], e["stratum"])
                 result[k] = result.get(k, 0) + e["useful_tokens"]
+            if "stratum_quarter_quotas" in m:
+                expected = {(variant, group): weight * quarter
+                            for group, quarter in m["stratum_quarter_quotas"].items() if quarter
+                            for variant, weight in (("clean", 2), ("strip_diacritics", 1), ("swap_adjacent", 1))}
+                if result != expected:
+                    raise ValueError("Mixture token totals differ from declared stratum quotas")
             return result
         if quotas(a) != quotas(b):
-            raise ValueError("Mixtures must share source/stratum token quotas")
+            raise ValueError("Mixtures must share token quotas by variant and stratum")
     return identities
 
 

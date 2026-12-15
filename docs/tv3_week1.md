@@ -2,7 +2,7 @@
 
 Tài liệu hướng dẫn cho Thành viên 3 (TV3), thiết kế để **toàn bộ phần GPU chạy trên Kaggle (T4 / P100 ~16 GB VRAM)** — máy cá nhân không cần GPU mạnh.
 
-**Kiểm tra sau merge 10/12/2026:** báo cáo chạy thử bên dưới là thông tin bàn giao trước đây; repo chưa chứa checkpoint, `run_meta.json` và dự đoán từ checkpoint để xác minh. Recipe, kiểm tra checkpoint và resume đã được sửa; cần chạy lại [notebook chung](../notebooks/week1_acceptance_kaggle.ipynb). Chi tiết ở [báo cáo nghiệm thu](week1_audit.md).
+**Cập nhật 15/12/2026.** [Lượt nghiệm thu mới trên Kaggle](week1_kaggle_results.md) đã xác minh checkpoint thử 16 chuỗi, nạp lại và đánh giá dev. Dự toán mới cho toàn kế hoạch là 13,17 giờ GPU gồm 25% dự phòng. Các số liệu chạy thử trước đó bên dưới được giữ để đối chiếu.
 
 ## 1. Cấu trúc mã TV3 (`quant/`)
 

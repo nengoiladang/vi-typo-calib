@@ -1,5 +1,7 @@
 # Kiểm tra tuần 1 sau merge theo PLAN.md
 
+> **Cập nhật 15/12/2026.** [Lượt Kaggle mới](week1_kaggle_results.md) đã bổ sung điểm Qwen, checkpoint AWQ, sáu bảng dev và Parquet khớp checksum. Báo cáo bên dưới ghi lại tình trạng ngày 10/12 trước khi nhận kết quả.
+
 Ngày kiểm tra: **10/12/2026**, nhánh `main`, commit gốc `7748512`. `PLAN.md` và thay đổi `.gitignore` có sẵn của người dùng được giữ nguyên. Toàn bộ kiểm tra trong lượt này chạy **CPU**; chưa chạy lại Qwen/AWQ trên GPU.
 
 **Kết luận: tuần 1 chưa đủ điều kiện nghiệm thu.** Mã của bốn phần đã ghép nhưng còn lỗi ở đường bàn giao, thiếu artifact GPU và chưa hoàn tất đọc duyệt dữ liệu. Các lỗi mã xác định được đã được sửa; notebook Kaggle chung cung cấp lượt chạy để bổ sung bằng chứng còn thiếu.

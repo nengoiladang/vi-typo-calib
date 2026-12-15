@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-15",
+  "review_basis": "Câu gốc, biến thể, đoạn đọc, bốn lựa chọn và nhãn Belebele. Không dùng dự đoán test.",
+  "scope": "Áp dụng cùng danh sách ID cho mọi mô hình và seed. Giữ nguyên văn bản và nhãn nguồn.",
+  "exclude_questions": {
+    "bele-e4963e8206d39259-2": {
+      "split": "dev",
+      "evidence": "label_check_20",
+      "source_answer": "C",
+      "reason": "Đề yêu cầu nhận định không chính xác. C mô tả đúng mục đích của ngôn ngữ phụ trợ. Cả A và B đều gán tính tự nhiên hoặc hữu cơ trái định nghĩa. Không có một lựa chọn sai duy nhất để thay C."
+    },
+    "bele-9e168d166aeefe0c-2": {
+      "split": "test",
+      "evidence": "semantic_review",
+      "source_answer": "A",
+      "reason": "Đề hỏi điều báo cáo không đề cập. Nội dung của A lại được báo cáo nêu rõ. Có nhiều phương án không được nêu trong báo cáo. Lỗi có ngay ở câu gốc."
+    },
+    "bele-9ee1c855692ca5cc-1": {
+      "split": "test",
+      "evidence": "semantic_review",
+      "source_answer": "C",
+      "reason": "Đoạn đọc không xác nhận chuyến xe đến đích và sau mốc giờ trong C. Cả A và D đều phù hợp với thông tin về tuyến, giờ hoặc đặt vé trước. Câu gốc không xác định được một đáp án duy nhất."
+    }
+  },
+  "exclude_pairs": {
+    "bele-3dd82a422b462997-1/strip_diacritics": "Bỏ dấu tạo ra một động từ có nghĩa khác, có thể hiểu là nghi ngờ thay vì suy nghĩ. Giữ câu chuẩn và bản đảo ký tự."
+  },
+  "disagreement_reasons": {}
+}

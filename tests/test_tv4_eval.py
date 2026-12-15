@@ -19,6 +19,7 @@ from eval.src.data_belebele import (CONDITIONS, export_label_check, load_split, 
 from eval.src.prompt import LABELS, compute_prompt_hash, encode_prompt, load_config, render_prompt
 from eval.src.scoring import score_items, score_prompts
 from eval.src.smoke_backend import make_smoke_backend
+from vi_typo_calib.data import file_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 TV2 = ROOT / "data" / "tv2"
@@ -29,6 +30,7 @@ def make_env(tmp: Path):
     df, summary = load_tv2_dir(TV2)
     parquet = tmp / "belebele_vie.parquet"
     df.to_parquet(parquet, index=False)
+    summary["parquet_sha256"] = file_digest(parquet)
     (tmp / "split_summary.json").write_text(json.dumps(summary, ensure_ascii=False), encoding="utf-8")
     cfg = load_config()
     cfg["model"]["max_input_tokens"] = 4000
@@ -49,12 +51,14 @@ class DataTests(unittest.TestCase):
 
     def test_counts_match_tv2_and_ids_are_tv2_ids(self):
         s = self.summary
-        self.assertEqual((s["dev"]["n_passages"], s["dev"]["n_items"]), (98, 180))
-        self.assertEqual((s["test"]["n_passages"], s["test"]["n_items"]), (390, 720))
-        self.assertEqual(s["dev"]["n_items_by_condition"], {"clean": 180, "strip_diacritics": 180, "swap_adjacent": 178})
-        self.assertEqual(s["test"]["n_items_by_condition"]["swap_adjacent"], 712)
+        self.assertEqual(s["source_items"], {"dev": 180, "test": 720})
+        self.assertEqual((s["dev"]["n_passages"], s["dev"]["n_items"]), (98, 179))
+        self.assertEqual((s["test"]["n_passages"], s["test"]["n_items"]), (390, 718))
+        self.assertEqual(s["dev"]["n_items_by_condition"], {"clean": 179, "strip_diacritics": 179, "swap_adjacent": 177})
+        self.assertEqual(s["test"]["n_items_by_condition"], {"clean": 718, "strip_diacritics": 717, "swap_adjacent": 710})
         self.assertTrue(self.df["item_id"].str.startswith("bele-").all())
-        self.assertEqual(s["split_status"], "official_tv2_v1_pending_review")
+        self.assertIn(s["tv2_version_status"], ("frozen_candidate", "frozen"))
+        self.assertEqual(s["split_status"], "official_tv2_" + s["tv2_version_status"])
         dev, test = set(s["dev"]["passage_ids"]), set(s["test"]["passage_ids"])
         self.assertFalse(dev & test)
 
@@ -68,7 +72,7 @@ class DataTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             _, parquet, _, _ = make_env(Path(t))
             base = {i["item_id"]: i for i in load_split(parquet, "dev", "clean")}
-            for cond, n in (("strip_diacritics", 180), ("swap_adjacent", 178)):
+            for cond, n in (("strip_diacritics", 179), ("swap_adjacent", 177)):
                 items = load_split(parquet, "dev", cond)
                 self.assertEqual(len(items), n)
                 for it in items:
@@ -229,9 +233,9 @@ class RunEvalAndQATests(unittest.TestCase):
         rep = qa_checks.run(self.out, self.parquet, self.cfg, "dev", include_smoke=True)
         self.assertTrue(rep["ok"], [c for c in rep["checks"] if not c["ok"]])
         self.assertEqual({(r["condition"], r["n"]) for r in rep["runs"] if r["config_id"] == "fp16"},
-                         {("clean", 180), ("strip_diacritics", 180), ("swap_adjacent", 178)})
+                         {("clean", 179), ("strip_diacritics", 179), ("swap_adjacent", 177)})
         self.assertTrue(rep["comparisons"])
-        self.assertEqual(rep["common_ids_across_conditions"], 178)
+        self.assertEqual(rep["common_ids_across_conditions"], 177)
         # smoke runs are ignored by default
         self.assertFalse(qa_checks.run(self.out, self.parquet, self.cfg, "dev")["ok"])
         # tamper: flip a prediction without updating argmax / checksum

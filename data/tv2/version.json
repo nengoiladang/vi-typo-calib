@@ -1,5 +1,5 @@
 {
-  "status": "pending_independent_review",
+  "status": "frozen_candidate",
   "seed": 17,
   "sources": {
     "wiki.parquet": [
@@ -40,6 +40,32 @@
     "missing_pairs.json": "5dd7798528e76f1eb56c6c901b6d6c6311c49f4e26f2ce41fa62eacf507b1d81",
     "pilot20.jsonl": "d66bcac59713a31858a6e4ca1ceb6405a8f0175fa0eeebbf9579d876bca7282b",
     "test.jsonl": "1811fac343057686d99680f91447a38ae17ddf537fb3637b56bdd8cfe4df92ae",
-    "test_manifest.jsonl": "9f4d20bbc195bf02874388ae82cacbb633493222e0890ec8ddf55b7a43496025"
-  }
+    "test_manifest.jsonl": "9f4d20bbc195bf02874388ae82cacbb633493222e0890ec8ddf55b7a43496025",
+    "active_manifest.jsonl": "51a72170ebee16957e30f7b88e4e418d44f0765d6f4efaa10a97c2303307c04c",
+    "adjudication.json": "dcd0b12ae1be876d2734fe5a3dd29d796ddd55c805dce1211768cd4f3806d1b8",
+    "review_tv1.csv": "f3a30566c8510f84157158c6b8498e5deb901acf40cbe1b2340de3fe159167b5",
+    "review_tv2.csv": "5b776bc6c04a50070b5985919b32118e25e16cfc23449d1fe8ea739e2ed8ffb2"
+  },
+  "source_version_sha256": "d999d4124a10ccb7561984a171cb3580e6a2976fb027c9dcba14313085f92706",
+  "release_date": "2026-12-15",
+  "active_counts": {
+    "dev": {
+      "clean": 179,
+      "strip_diacritics": 179,
+      "swap_adjacent": 177
+    },
+    "test": {
+      "clean": 718,
+      "strip_diacritics": 717,
+      "swap_adjacent": 710
+    }
+  },
+  "label_records_sha256": "4fde9290f0f554f640b0c4f0ac3c1a5cf657cb2118880750f42ba5249ec59f01",
+  "reviewers": {
+    "tv1": [
+      "Codex-AI"
+    ],
+    "tv2": []
+  },
+  "test_evaluation": "locked"
 }

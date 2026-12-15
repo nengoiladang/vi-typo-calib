@@ -1,7 +1,6 @@
 """CPU-only evidence inventory for PLAN.md. Missing evidence is never interpreted as a pass."""
 
 import argparse
-import csv
 import json
 import sys
 from pathlib import Path
@@ -12,7 +11,9 @@ if str(ROOT) not in sys.path:
 
 from vi_typo_calib.data import file_digest, read_jsonl, validate_candidates, write_json
 from vi_typo_calib.review import review_status
+from eval.src.data_belebele import check_dataset, label_status, load_source
 from eval.src.tv2_integrity import check
+from scripts.reviewed_dev import reviewed_dev
 
 
 def audit(run_root):
@@ -22,11 +23,15 @@ def audit(run_root):
     rows = read_jsonl(tv2 / "candidates.jsonl")
     validate_candidates(rows, set(json.loads((tv2 / "exclude_documents.json").read_text(encoding="utf-8"))))
     review = review_status(tv2)
-    with (ROOT / "eval/qa/label_check_20.csv").open(encoding="utf-8-sig", newline="") as stream:
-        labels = list(csv.DictReader(stream))
-    flagged = [r["item_id"] for r in labels if r["kết luận người kiểm (đúng/sai)"].strip().lower() == "sai"]
-    label_review = {"rows": len(labels), "reviewed": sum(bool(r["kết luận người kiểm (đúng/sai)"].strip()) for r in labels),
-                    "flagged_items": flagged, "accepted": len(labels) == 20 and all(r["kết luận người kiểm (đúng/sai)"].strip().lower() == "đúng" for r in labels)}
+    raw, version = load_source(tv2)
+    decisions = json.loads((tv2 / "adjudication.json").read_text(encoding="utf-8"))
+    active = ROOT / "eval/data/belebele_vie.parquet"
+    check_dataset(active, tv2)
+    active_ids = {r["question_id"] for r in read_jsonl(tv2 / "active_manifest.jsonl")}
+    label_review = label_status(raw, ROOT / "eval/qa/label_check_20.csv", decisions, active_ids)
+    label_review["checksum_ok"] = label_review["records_sha256"] == version.get("label_records_sha256")
+    label_review["accepted"] &= label_review["checksum_ok"]
+    dev_results = {}
     evidence = {}
     errors = {}
     def verify(name, path, action):
@@ -80,17 +85,13 @@ def audit(run_root):
         assert all(e in parent["entries"] for e in trial["entries"])
     verify("quant_trial_reload", run_root / "quant_trial/run_meta.json", checkpoint)
     def evaluation():
-        from eval.src.qa_checks import run
-        from eval.src.prompt import load_config
-        rep = run(run_root / "eval/per_item", run_root / "eval/data/belebele_vie.parquet", load_config(), "dev")
-        assert rep["ok"], "Per-item QA failed"
-        expected = {(c, v) for c in ("fp16", "mixed_sensitive") for v in ("clean", "strip_diacritics", "swap_adjacent")}
-        assert {(r["config_id"], r["condition"]) for r in rep["runs"]} == expected
+        rep = reviewed_dev(run_root, active)
         quant_meta = json.loads((run_root / "quant_trial/run_meta.json").read_text())
         for p in (run_root / "eval/per_item").glob("mixed_sensitive*.meta.json"):
             m = json.loads(p.read_text())
             assert m["trial_run"] and not m["synthetic_run"]
             assert m["execution_sha256"] and m.get("quant_run_id") == quant_meta["run_id"]
+        dev_results.update(rep)
     verify("dev_evaluation", run_root / "eval/per_item", evaluation)
     def budget():
         report = json.loads((run_root / "gpu_estimate.json").read_text())
@@ -99,13 +100,14 @@ def audit(run_root):
     verify("gpu_budget", run_root / "gpu_estimate.json", budget)
     verify("environment", run_root / "environment_kaggle.txt",
            lambda: (run_root / "environment_kaggle.txt").read_text(encoding="utf-8"))
-    frozen = json.loads((tv2 / "version.json").read_text())["status"] == "frozen"
+    frozen = version["status"] == "frozen"
     data_ok = source["all_ok"] and len(rows) == 1000
     return {"data_integrity_ok": data_ok, "candidate_count": len(rows), "data_status": source["status"],
             "semantic_review": review, "label_review": label_review, "gpu_evidence": evidence, "missing_or_invalid": errors,
+            "active_counts": version["active_counts"], "reviewed_dev": dev_results,
             "end_to_end_evidence_complete": data_ok and all(evidence.values()),
             "week1_complete": data_ok and all(evidence.values()) and review["review_complete"] and label_review["accepted"] and frozen,
-            "test_evaluation": "locked", "note": "GPU runs must be executed on Kaggle. Dev results remain provisional until review/adjudication and data freeze."}
+            "test_evaluation": "locked", "note": "GPU evidence from Kaggle. Dev metrics recomputed from matching IDs only."}
 
 
 if __name__ == "__main__":

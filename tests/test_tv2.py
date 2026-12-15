@@ -67,7 +67,10 @@ class TestWeekOne(unittest.TestCase):
             self.assertEqual(Counter(p["noise_type"] for p in pairs), dict.fromkeys(NOISE_TYPES, 50))
             pair_sets.append({p["pair_id"] for p in pairs})
             for pair in pairs:
-                self.assertEqual(pair["reviewer"], person)
+                if pair["decision"]:
+                    self.assertIn(pair["reviewer"], version["reviewers"][person])
+                else:
+                    self.assertEqual(pair["reviewer"], person)
                 self.assertEqual(pair["pair_id"], pair["question_id"] + "/" + pair["noise_type"])
                 row = questions[pair["question_id"]]
                 self.assertEqual(pair["document_id"], row["document_id"])
