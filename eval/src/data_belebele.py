@@ -26,7 +26,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from vi_typo_calib.data import file_digest  # noqa: E402  (read-only reuse of TV1's hash helper)
+from vi_typo_calib.data import digest, file_digest  # noqa: E402
+from vi_typo_calib.review import RAW_FILES, read_sheet, release_manifest  # noqa: E402
 
 LETTERS = ("A", "B", "C", "D")
 ANSWER_MAP = {"1": "A", "2": "B", "3": "C", "4": "D"}
@@ -72,7 +73,7 @@ def read_jsonl(path: Path) -> list[dict]:
 
 
 def question_for(row: dict, condition: str) -> str:
-    """Question text for a condition; '' when TV2 has no valid variant (swap_adjacent gaps)."""
+    """Question text for a condition, or '' for a missing or excluded variant."""
     if condition == "clean":
         return row["question"]
     if condition == "strip_diacritics":
@@ -82,11 +83,12 @@ def question_for(row: dict, condition: str) -> str:
     raise ValueError(f"Unknown condition {condition!r}; expected one of {CONDITIONS}")
 
 
-def load_tv2_dir(tv2_dir: str | Path) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Normalise TV2's dev/test (+manifests, missing_pairs, version) and assert every contract rule."""
+def load_source(tv2_dir: str | Path) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Validate all 900 source questions before applying the review or drawing the label sample."""
     tv2 = Path(tv2_dir)
     version = json.loads((tv2 / "version.json").read_text(encoding="utf-8"))
-    for name, expected in version["sha256"].items():
+    for name in RAW_FILES:
+        expected = version["sha256"][name]
         if not (tv2 / name).is_file() or file_digest(tv2 / name) != expected:
             raise ValueError(f"TV2 source checksum mismatch: {name}")
     missing_pairs = json.loads((tv2 / "missing_pairs.json").read_text(encoding="utf-8"))
@@ -111,8 +113,7 @@ def load_tv2_dir(tv2_dir: str | Path) -> tuple[pd.DataFrame, dict[str, Any]]:
                 "item_id": row["question_id"],
                 "passage_id": row["document_id"],
                 "split": split,
-                "split_status": SPLIT_STATUS_DEFAULT if version.get("status") == "pending_independent_review"
-                                else f"official_tv2_{version.get('status')}",
+                "split_status": SPLIT_STATUS_DEFAULT,
                 "passage": nfc(row["flores_passage"]),
                 "question": nfc(row["question"]),
                 "question_strip_diacritics": strip_q,
@@ -153,7 +154,38 @@ def load_tv2_dir(tv2_dir: str | Path) -> tuple[pd.DataFrame, dict[str, Any]]:
     actual_missing = set(df.loc[df["question_swap_adjacent"] == "", "item_id"])
     assert actual_missing == missing_ids, "swap_adjacent gaps differ from missing_pairs.json"
 
+    return df, version
+
+
+def apply_manifest(source, manifest, status):
+    """Filter whole questions first. Blank only ineligible variants in the evaluation copy."""
+    eligible = {row["question_id"]: row["conditions"] for row in manifest}
+    df = source.loc[source["item_id"].isin(eligible)].copy().reset_index(drop=True)
+    df["split_status"] = f"official_tv2_{status}"
+    for kind in CONDITIONS[1:]:
+        ids = {qid for qid, kinds in eligible.items() if kind in kinds}
+        df.loc[~df["item_id"].isin(ids), "question_" + kind] = ""
+    return df
+
+
+def load_tv2_dir(tv2_dir: str | Path) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Return the active evaluation table. Never edit source answers or fill missing pairs."""
+    tv2 = Path(tv2_dir)
+    df, version = load_source(tv2)
+    for name, expected in version["sha256"].items():
+        if name not in RAW_FILES and file_digest(tv2 / name) != expected:
+            raise ValueError(f"TV2 release checksum mismatch: {name}")
+    manifest = release_manifest(tv2, version)
+    if manifest is not None:
+        df = apply_manifest(df, manifest, version["status"])
+    missing_pairs = json.loads((tv2 / "missing_pairs.json").read_text(encoding="utf-8"))
     summary = build_summary(df, version, tv2, missing_pairs)
+    if manifest is not None:
+        counts = {s: summary[s]["n_items_by_condition"] for s in ("dev", "test")}
+        if counts != version["active_counts"]:
+            raise ValueError("Active question counts differ from version.json")
+        summary["active_manifest_sha256"] = version["sha256"]["active_manifest.jsonl"]
+        summary["adjudication_sha256"] = version["sha256"]["adjudication.json"]
     return df, summary
 
 
@@ -166,7 +198,9 @@ def build_summary(df: pd.DataFrame, version: dict, tv2: Path, missing_pairs: lis
         "tv2_version_json_sha256": file_digest(tv2 / "version.json"),
         "source_sha256": {name: file_digest(tv2 / f"{name}.jsonl") for name in ("dev", "test", "dev_manifest", "test_manifest")}
                          | {"missing_pairs": file_digest(tv2 / "missing_pairs.json")},
-        "note": "Provisional until TV1/TV2 finish independent 100-pair review; re-run data_belebele.py on the frozen TV2 version.",
+        "note": ("Eligibility fixed by active_manifest.jsonl. Test remains locked until protocol approval."
+                 if version["status"] == "frozen" else "Provisional. Independent review pending. Test locked."),
+        "source_items": version["questions"],
         "total_items": int(len(df)),
         "total_passages": int(df["passage_id"].nunique()),
         "missing_swap_adjacent_ids": sorted(m[0] for m in missing_pairs if m[0] in set(df["item_id"])),
@@ -187,25 +221,48 @@ def build_summary(df: pd.DataFrame, version: dict, tv2: Path, missing_pairs: lis
     return out
 
 
-def export_label_check(df: pd.DataFrame, path: str | Path, *, seed: int = 42, count: int = 20) -> Path:
-    """20 fixed-seed DEV questions for HUMAN verification. Verdict/notes columns are intentionally empty."""
+def label_sample(df: pd.DataFrame, seed: int = 42, count: int = 20) -> list[dict]:
+    """Select dev IDs before exclusions, so the original verdicts remain verifiable."""
     dev = df[df["split"] == "dev"].sort_values("item_id").reset_index(drop=True)
     if len(dev) < count:
         raise ValueError(f"dev has {len(dev)} items < {count}")
     idx = sorted(random.Random(seed).sample(range(len(dev)), count))
-    out = Path(path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    fields = ["item_id", "passage_id", "đoạn văn", "câu hỏi", "A", "B", "C", "D",
-              "nhãn trong dữ liệu", "kết luận người kiểm (đúng/sai)", "ghi chú"]
     rows = []
     for r in dev.iloc[idx].itertuples():
         rows.append({"item_id": r.item_id, "passage_id": r.passage_id, "đoạn văn": r.passage,
                      "câu hỏi": r.question, "A": r.choice_A, "B": r.choice_B, "C": r.choice_C,
                      "D": r.choice_D, "nhãn trong dữ liệu": r.answer,
                      "kết luận người kiểm (đúng/sai)": "", "ghi chú": ""})
+    return rows
+
+
+def label_status(source, path, decisions, active_ids):
+    actual = read_sheet(path)
+    expected = label_sample(source)
+    fields = list(expected[0])[:-2]
+    valid = len(actual) == len(expected) and all(
+        all(a.get(f) == b[f] for f in fields) for a, b in zip(actual, expected))
+    verdicts = [r["kết luận người kiểm (đúng/sai)"].strip().casefold() for r in actual]
+    flagged = {r["item_id"] for r, v in zip(actual, verdicts) if v == "sai"}
+    resolved = {qid for qid, entry in decisions["exclude_questions"].items()
+                if entry["evidence"] == "label_check_20" and qid not in active_ids
+                and entry["reason"].strip() and any(
+                    r["item_id"] == qid and r["nhãn trong dữ liệu"] == entry["source_answer"] for r in actual)}
+    reviewed = sum(v in ("đúng", "sai") for v in verdicts)
+    return {"rows": len(actual), "sample_valid": valid, "reviewed": reviewed,
+            "flagged_items": sorted(flagged), "unresolved_items": sorted(flagged - resolved),
+            "excluded_items": sorted(resolved), "records_sha256": digest(actual),
+            "accepted": valid and reviewed == 20 and flagged == resolved}
+
+
+def export_label_check(df: pd.DataFrame, path: str | Path, *, seed: int = 42, count: int = 20) -> Path:
+    """Export a blank form or verify an existing one without touching its human verdicts."""
+    rows = label_sample(df, seed, count)
+    fields = list(rows[0])
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
     if out.exists():
-        with out.open(encoding="utf-8-sig", newline="") as stream:
-            existing = list(csv.DictReader(stream))
+        existing = read_sheet(out)
         content_fields = fields[:-2]
         if len(existing) != len(rows) or any(any(a.get(k) != b[k] for k in content_fields)
                                              for a, b in zip(existing, rows)):
@@ -218,10 +275,22 @@ def export_label_check(df: pd.DataFrame, path: str | Path, *, seed: int = 42, co
     return out
 
 
+def check_dataset(parquet_path, tv2_dir):
+    """Reject stale or relabelled data before any new inference, including a resumed job."""
+    parquet = Path(parquet_path)
+    summary = json.loads(parquet.with_name("split_summary.json").read_text(encoding="utf-8"))
+    current, expected = load_tv2_dir(tv2_dir)
+    if (summary.get("parquet_sha256") != file_digest(parquet)
+            or any(summary.get(k) != v for k, v in expected.items())
+            or not current.equals(pd.read_parquet(parquet))):
+        raise ValueError("Stale or modified evaluation dataset. Rebuild with eval/src/data_belebele.py")
+    return summary
+
+
 def load_split(parquet_path: str | Path, split: str, condition: str, limit: int | None = None) -> list[dict]:
     """Items of one split for one condition, sorted by item_id. `question` is replaced by the condition's text.
 
-    Items without a valid variant (swap_adjacent gaps) are dropped. Passage/choices/answer are untouched.
+    Missing and rejected variants are dropped. Passage/choices/answer are untouched.
     """
     if condition not in CONDITIONS:
         raise ValueError(f"Unknown condition {condition!r}")
@@ -255,13 +324,18 @@ def main() -> None:
     args = ap.parse_args()
 
     df, summary = load_tv2_dir(args.tv2_dir)
+    source, version = load_source(args.tv2_dir)
+    label_path = export_label_check(source, args.out_label_check, seed=args.label_seed)
+    if label_path.resolve() == (ROOT / "eval/qa/label_check_20.csv").resolve() and "label_records_sha256" in version:
+        if digest(read_sheet(label_path)) != version["label_records_sha256"]:
+            raise ValueError("Original label review differs from the recorded release")
     for p in (args.out_parquet, args.out_csv, args.out_summary):
         Path(p).parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(args.out_parquet, index=False)
-    df.to_csv(args.out_csv, index=False, encoding="utf-8-sig")
+    df.to_csv(args.out_csv, index=False, encoding="utf-8-sig", lineterminator="\n")
     summary["parquet_sha256"] = file_digest(args.out_parquet)
-    Path(args.out_summary).write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    label_path = export_label_check(df, args.out_label_check, seed=args.label_seed)
+    Path(args.out_summary).write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
+                                      encoding="utf-8", newline="\n")
     print(json.dumps({
         "split_status": summary["split_status"],
         "dev": {k: summary["dev"][k] for k in ("n_passages", "n_items", "n_items_by_condition")},

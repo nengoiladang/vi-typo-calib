@@ -303,6 +303,18 @@ class FullMatrixQualityReloadAndPlotTests(unittest.TestCase):
             self.assertFalse(gate_pending["gate_passed"])
             self.assertFalse(gate_pending["gates"][0]["ok"])  # TV2 not frozen yet
 
+            # Real repo label_check_20.csv + adjudication.json passes Gate 2 with checksum_ok=True
+            gate_real_label = week2_quality.evaluate_day14_gate(
+                qrep,
+                cfg=cfg,
+                tv2_dir=TV2,
+                results_dir=rdir,
+                label_check_csv=ROOT / "eval" / "qa" / "label_check_20.csv",
+                adjudication_md=ROOT / "eval" / "qa" / "label_adjudication.md",
+            )
+            self.assertTrue(gate_real_label["gates"][1]["ok"])
+            self.assertIn("checksum_ok=True", gate_real_label["gates"][1]["detail"])
+
             # Flip a reloaded prediction -> reload verification must fail
             tampered = list(full_rows)
             tampered[0] = dict(tampered[0], pred=next(l for l in LABELS if l != tampered[0]["pred"]))
@@ -338,6 +350,26 @@ class FullMatrixQualityReloadAndPlotTests(unittest.TestCase):
                 self.assertTrue(fpath.is_file())
                 self.assertEqual(fpath.read_bytes()[:8], PNG_MAGIC)
                 self.assertEqual(file_digest(fpath), finfo["sha256"])
+
+    def test_historical_prefilter_fp16_subset_matches_reviewed_dev_counts(self):
+        cfg = load_config()
+        legacy_dir = ROOT / "eval" / "results" / "per_item"
+        active_pq = ROOT / "eval" / "data" / "belebele_vie.parquet"
+        with self.assertRaises(ValueError):
+            stats_bootstrap.run_bootstrap_analysis(legacy_dir, active_pq, cfg, split="dev", strict_data_sha=True)
+
+        rep = stats_bootstrap.run_bootstrap_analysis(
+            legacy_dir, active_pq, cfg, split="dev", n_boot=500, boot_seed=2026, strict_data_sha=False
+        )
+        self.assertTrue(rep["historical_subset_filtered"])
+        self.assertEqual(rep["common_3condition_items"], 177)
+        by_cond = {d["condition"]: d for d in rep["per_condition_all"]["descriptive"] if d["method"] == "fp16"}
+        self.assertEqual(by_cond["clean"]["n_items"], 179)
+        self.assertEqual(by_cond["strip_diacritics"]["n_items"], 179)
+        self.assertEqual(by_cond["swap_adjacent"]["n_items"], 177)
+        self.assertAlmostEqual(by_cond["clean"]["mean_accuracy"], 129 / 179, places=12)
+        self.assertAlmostEqual(by_cond["strip_diacritics"]["mean_accuracy"], 124 / 179, places=12)
+        self.assertAlmostEqual(by_cond["swap_adjacent"]["mean_accuracy"], 129 / 177, places=12)
 
     def test_week2_notebook_valid_syntax(self):
         nb_path = ROOT / "eval" / "notebooks" / "tv4_week2_kaggle.ipynb"

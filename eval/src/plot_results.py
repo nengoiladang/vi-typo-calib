@@ -378,16 +378,22 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     ap = argparse.ArgumentParser(description="Render the 3 trial/final figures with full log provenance.")
     ap.add_argument("--bootstrap-json", default=str(ROOT / "eval" / "results" / "stats" / "bootstrap__dev.json"))
     ap.add_argument("--bench-dir", default=str(ROOT / "eval" / "results" / "bench"))
-    ap.add_argument("--results-dir", default=str(ROOT / "eval" / "results" / "per_item"))
+    ap.add_argument("--results-dir", default=None)
     ap.add_argument("--tv1-score-run", default=None, help="Optional TV1 scoring run.json path")
     ap.add_argument("--tv3-progress", default=None, help="Optional TV3 progress_manifest.json path")
     ap.add_argument("--out-dir", default=str(ROOT / "eval" / "results" / "figures"))
     args = ap.parse_args(argv)
 
+    if args.results_dir:
+        res_dir = Path(args.results_dir)
+    else:
+        cur_dir = ROOT / "eval" / "results" / "current" / "per_item"
+        res_dir = cur_dir if any(cur_dir.glob("*.meta.json")) else (ROOT / "eval" / "results" / "per_item")
+
     manifest = generate_figures(
         args.bootstrap_json,
         bench_dir=args.bench_dir,
-        results_dir=args.results_dir,
+        results_dir=res_dir,
         out_dir=args.out_dir,
         tv1_score_run=args.tv1_score_run,
         tv3_progress=args.tv3_progress,

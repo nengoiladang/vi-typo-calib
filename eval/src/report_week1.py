@@ -35,11 +35,14 @@ def render_fp16_sanity(results_dir: Path, cfg: dict) -> str:
                 rows = [json.loads(l) for l in jsonl_path.read_text(encoding="utf-8").splitlines() if l.strip()]
                 found[cond] = (meta, pd.DataFrame(rows))
 
+    summary = json.loads((ROOT / cfg["data"]["summary"]).read_text(encoding="utf-8"))
+    counts = summary["dev"]["n_items_by_condition"]
+    status = next(iter(found.values()))[0]["split_status"] if found else summary["split_status"]
     lines = [
         "# Sanity Check FP16 trên tập DEV\n\n",
         f"- Model: `{cfg['model']['model_id']}` (`{cfg['model']['revision']}`)\n",
         f"- `prompt_hash`: `{phash}`\n",
-        f"- Dữ liệu TV2: bản v1 (`pending_independent_review`, chưa khóa — sẽ chạy lại khi TV2 đóng băng)\n",
+        f"- Bản dữ liệu TV2 dùng để tính điểm là `{status}`.\n",
         f"- Ngưỡng kiểm tra (> ngẫu nhiên 25%): `{min_acc:.0%}`\n\n",
     ]
     if not found:
@@ -49,14 +52,15 @@ def render_fp16_sanity(results_dir: Path, cfg: dict) -> str:
             "## Kết quả từng điều kiện trên DEV\n\n",
             "| Điều kiện | Số câu | Accuracy | Ngẫu nhiên | Số câu bị cắt | Trạng thái |\n",
             "| --- | ---: | ---: | ---: | ---: | --- |\n",
-            "| `clean` | 180 | TODO | 25.00% | TODO | TODO: chờ Kaggle |\n",
-            "| `strip_diacritics` | 180 | TODO | 25.00% | TODO | TODO: chờ Kaggle |\n",
-            "| `swap_adjacent` | 178 | TODO | 25.00% | TODO | TODO: chờ Kaggle |\n\n",
+            *(f"| `{c}` | {counts[c]} | TODO | 25.00% | TODO | Chờ Kaggle |\n" for c in CONDITIONS),
         ])
     else:
         any_meta = next(iter(found.values()))[0]
+        derived = any_meta.get("record_type") == "dev_subset_without_new_inference"
+        if derived:
+            lines.append("Kết quả lọc từ lượt Kaggle trước. Không đo lại thời gian hoặc VRAM.\n\n")
         lines.extend([
-            f"- GPU: `{any_meta.get('gpu')}`, dtype `{any_meta.get('dtype')}`, padding `{any_meta.get('padding_side')}`, batch `{any_meta.get('batch_size')}`\n\n",
+            "" if derived else f"- GPU: `{any_meta.get('gpu')}`, dtype `{any_meta.get('dtype')}`, padding `{any_meta.get('padding_side')}`, batch `{any_meta.get('batch_size')}`\n\n",
             "## Kết quả từng điều kiện trên DEV\n\n",
             "| Điều kiện | Số câu | Accuracy | Hơn 25% | Số câu bị cắt | Peak VRAM (MB) | Thời gian (s) |\n",
             "| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n",
@@ -72,7 +76,7 @@ def render_fp16_sanity(results_dir: Path, cfg: dict) -> str:
                 low_flag = True
             lines.append(
                 f"| `{cond}` | {len(df)} | {acc*100:.2f}% | {(acc-0.25)*100:+.2f}pp | "
-                f"{int(df['truncated'].sum())} | {m.get('peak_vram_allocated_mb')} | {m.get('elapsed_seconds')} |\n"
+                f"{int(df['truncated'].sum())} | {m.get('peak_vram_allocated_mb', '—')} | {m.get('elapsed_seconds', '—')} |\n"
             )
         lines.append("\n## Phân bố nhãn dự đoán vs nhãn chuẩn (DEV)\n\n")
         for cond in CONDITIONS:

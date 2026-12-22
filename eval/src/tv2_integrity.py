@@ -15,12 +15,17 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from vi_typo_calib.data import file_digest  # noqa: E402
+from vi_typo_calib.review import RAW_FILES, RELEASE_FILES, REVIEW_FILES  # noqa: E402
 
 
 def check(tv2_dir: Path) -> dict:
     version = json.loads((tv2_dir / "version.json").read_text(encoding="utf-8"))
+    required = set(RAW_FILES)
+    if version.get("status") in ("frozen", "frozen_candidate"):
+        required.update(RELEASE_FILES | REVIEW_FILES)
     rows = []
-    for name, expected in sorted(version["sha256"].items()):
+    for name in sorted(required | version["sha256"].keys()):
+        expected = version["sha256"].get(name)
         path = tv2_dir / name
         if not path.exists():
             rows.append({"file": name, "expected": expected, "actual": None, "ok": False, "lines": None})
@@ -29,16 +34,15 @@ def check(tv2_dir: Path) -> dict:
         lines = sum(1 for _ in path.open("rb")) if name.endswith(".jsonl") else None
         rows.append({"file": name, "expected": expected, "actual": actual, "ok": actual == expected, "lines": lines})
     return {"status": version.get("status"), "seed": version.get("seed"),
-            "questions": version.get("questions"), "rows": rows,
+            "questions": version.get("questions"), "active": version.get("active_counts"), "rows": rows,
             "all_ok": all(r["ok"] for r in rows)}
 
 
 def render(report: dict) -> str:
     out = ["# Kiểm tra toàn vẹn dữ liệu TV2\n\n",
-           f"- Trạng thái dữ liệu theo `version.json`: **`{report['status']}`** (chưa khóa: chờ TV1/TV2 rà nghĩa độc lập)\n",
-           f"- Seed tạo lỗi: `{report['seed']}`; số câu khai báo: `{report['questions']}`\n",
-           f"- Kết quả: **{'TẤT CẢ KHỚP' if report['all_ok'] else 'CÓ FILE LỆCH — dừng và báo TV2'}**\n\n",
-           "Sinh bởi `python eval/src/tv2_integrity.py`. `review_tv1.csv` / `review_tv2.csv` không nằm trong bảng hash (để từng người điền riêng).\n\n",
+           f"Bản **`{report['status']}`** dùng seed {report['seed']}. Nguồn có {report['questions']['dev']} câu dev và {report['questions']['test']} câu test.\n\n",
+           ("Mọi mã SHA-256 đều khớp với `version.json`." if report['all_ok'] else "Có file thiếu hoặc sai mã SHA-256. Dừng để kiểm tra.") + "\n\n",
+           "Tạo lại bằng `python eval/src/tv2_integrity.py`. Xem [kết quả duyệt](../../docs/week1_review.md) để biết phạm vi chấm.\n\n",
            "| File | Số dòng | SHA-256 thực tế | Khớp version.json |\n| --- | ---: | --- | --- |\n"]
     for r in report["rows"]:
         out.append(f"| `{r['file']}` | {r['lines'] if r['lines'] is not None else '-'} | `{r['actual']}` | {'có' if r['ok'] else 'KHÔNG'} |\n")

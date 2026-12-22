@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from eval.src.data_belebele import load_split  # noqa: E402
+from eval.src.data_belebele import check_dataset, load_split  # noqa: E402
 from eval.src.prompt import LABELS, compute_prompt_hash, load_config  # noqa: E402
 from eval.src.scoring import score_items  # noqa: E402
 from vi_typo_calib.data import write_json  # noqa: E402
@@ -61,7 +61,9 @@ def main() -> None:
     args = ap.parse_args()
     cfg = load_config(args.config)
     n = args.n or cfg["evaluation"]["batch_invariance_items"]
-    items = load_split(args.dataset or ROOT / cfg["data"]["parquet"], "dev", "clean", n)
+    parquet = args.dataset or ROOT / cfg["data"]["parquet"]
+    check_dataset(parquet, ROOT / cfg["data"]["tv2_dir"])
+    items = load_split(parquet, "dev", "clean", n)
     device = args.device or ("cuda:0" if torch.cuda.is_available() else "cpu")
     if args.smoke:
         from eval.src.smoke_backend import make_smoke_backend

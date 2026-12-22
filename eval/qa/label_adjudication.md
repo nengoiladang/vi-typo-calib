@@ -16,8 +16,8 @@
 - Đoạn văn gốc khẳng định ngôn ngữ phụ trợ là ngôn ngữ nhân tạo/được xây dựng để hỗ trợ giao tiếp khi gặp khó khăn, tách biệt với ngôn ngữ tự nhiên/hữu cơ.
 - Câu hỏi tiếng Việt trong bản gốc `facebook/belebele` (`vie_Latn`) dịch là: *"Nhận định nào sau đây mô tả **không chính xác** về ngôn ngữ phụ trợ?"* (dịch ngược cực phủ định từ bản gốc tiếng Anh *"accurately describes"*, khiến lựa chọn `C` là mô tả đúng với đoạn văn nhưng lại được gán làm đáp án của câu hỏi phủ định).
 
-## 3. Quy tắc xử lý theo `PLAN.md`
+## 3. Quyết định phân xử nhóm (`data/tv2/adjudication.json` & `active_manifest.jsonl`)
 
-- **Không tự sửa đáp án hoặc câu hỏi của benchmark gốc** (giữ nguyên `answer = "C"` cho mọi cấu hình FP16 và 9 bản 4-bit để bảo toàn tính đối chứng trên cùng bộ câu hỏi chuẩn).
-- Ghi nhận trường hợp này vào phần **Hạn chế dữ liệu benchmark** trong báo cáo cuối kỳ (cùng TV2 đối chiếu trước khi đóng băng bản dữ liệu cuối ở Cổng ngày 14).
-- Cột kết luận gốc của người kiểm trong `eval/qa/label_check_20.csv` được giữ nguyên trung thực (không chỉnh sửa tự động bằng mã).
+- **Không sửa văn bản câu hỏi hay đáp án nguồn**: giữ nguyên `answer = "C"` trong `data/tv2/dev.jsonl` và giữ nguyên phiếu gốc `eval/qa/label_check_20.csv` (19 `Đúng`, 1 `Sai`, khóa `label_records_sha256` trong `data/tv2/version.json`).
+- Vì cả `A` và `B` đều gán tính tự nhiên/hữu cơ trái định nghĩa ngôn ngữ phụ trợ trong khi `C` mô tả đúng, câu hỏi không có một đáp án sai duy nhất hợp lệ. Theo biên bản phân xử chung `data/tv2/adjudication.json` (`docs/week1_review.md`), câu `bele-e4963e8206d39259-2` được **loại đồng nhất khỏi cả 3 điều kiện cho mọi mô hình và mọi seed** thông qua `data/tv2/active_manifest.jsonl` (tập `dev` còn `179 / 179 / 177` câu, `177` ID chung cả 3 điều kiện).
+- Ghi nhận trường hợp này vào phần **Hạn chế dữ liệu benchmark** trong báo cáo cuối kỳ.

@@ -48,4 +48,4 @@ Phải giữ nguyên dữ liệu, revision, mã chấm, cấu hình và runtime.
 | `Resume refused` | Giữ runtime/cấu hình cũ, hoặc tạo lượt mới; không trộn bảng điểm |
 | CUDA không khả dụng | Bật GPU cho phiên Kaggle; chương trình không tự đổi sang smoke |
 
-Chưa có bảng điểm Qwen thật của TV1 trong repo. TV4 đã bàn giao kết quả FP16 lịch sử, xem giới hạn truy vết dữ liệu trong [báo cáo kiểm tra](week1_audit.md). Không có xác nhận thực nghiệm về tốc độ, VRAM, accuracy hoặc tương thích với backend AWQ của TV3.
+[Báo cáo Kaggle ngày 15/12/2026](week1_kaggle_results.md) ghi lại kết quả thật của toàn kho, số đo GPU, checkpoint thử và đánh giá dev. Dùng bảng điểm trong `scoring/full/` của ZIP kết quả để tái tạo các manifest.

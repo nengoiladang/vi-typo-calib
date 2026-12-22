@@ -7,8 +7,9 @@
   "tv2_data_status": "pending_independent_review",
   "split_status": "official_tv2_v1_pending_review",
   "data_sha256": "11b92ab1cde1a78449a0cdbe98c0912b4cb774a48c220669607515040bc3ea40",
-  "current_parquet_sha256": "d3984d1a5b2a74e187e43495a6fb9f33ddc83fa1a0556593dd75d72d4d5ac4b5",
+  "current_parquet_sha256": "63288639177f4af93507b3b9e2790621ca258ac03c14f8050c308b88f187c8d6",
   "parquet_sha_matches": false,
+  "historical_subset_filtered": true,
   "prompt_hash": "2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d",
   "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
   "bootstrap": {
@@ -26,14 +27,14 @@
   "n_runs_loaded": 3,
   "expected_full_matrix_runs": 30,
   "matrix_complete": false,
-  "common_3condition_items": 178,
+  "common_3condition_items": 177,
   "runs_included": [
     {
       "config_id": "fp16",
       "seed": 0,
       "condition": "clean",
-      "n_items": 180,
-      "accuracy": 0.7166666666666667,
+      "n_items": 179,
+      "accuracy": 0.7206703910614525,
       "jsonl_sha256": "81daaa8dc239ab299436aa9ed3d639395fe18411cf1267fbe42a34af4b28be8e",
       "quant_run_id": null
     },
@@ -41,8 +42,8 @@
       "config_id": "fp16",
       "seed": 0,
       "condition": "strip_diacritics",
-      "n_items": 180,
-      "accuracy": 0.6888888888888889,
+      "n_items": 179,
+      "accuracy": 0.6927374301675978,
       "jsonl_sha256": "c5d0f143a52df4300667264da93655a32ddb623c39b5fc2b5b0ad8dff123d041",
       "quant_run_id": null
     },
@@ -50,8 +51,8 @@
       "config_id": "fp16",
       "seed": 0,
       "condition": "swap_adjacent",
-      "n_items": 178,
-      "accuracy": 0.7247191011235955,
+      "n_items": 177,
+      "accuracy": 0.7288135593220338,
       "jsonl_sha256": "3d029124b4dd91f3d80b1221c3eaa33db0b94681a2d549ce2ab30aaba566c5ad",
       "quant_run_id": null
     }
@@ -61,15 +62,15 @@
     "clusters_by_condition": {
       "clean": {
         "n_passages": 98,
-        "n_items": 180
+        "n_items": 179
       },
       "strip_diacritics": {
         "n_passages": 98,
-        "n_items": 180
+        "n_items": 179
       },
       "swap_adjacent": {
         "n_passages": 97,
-        "n_items": 178
+        "n_items": 177
       }
     },
     "descriptive": [
@@ -82,15 +83,15 @@
           0
         ],
         "n_passages": 98,
-        "n_items": 180,
-        "mean_accuracy": 0.7166666666666667,
+        "n_items": 179,
+        "mean_accuracy": 0.7206703910614525,
         "std_accuracy": 0.0,
-        "min_accuracy": 0.7166666666666667,
-        "max_accuracy": 0.7166666666666667,
-        "ci95_low": 0.65,
-        "ci95_high": 0.7808988764044944,
+        "min_accuracy": 0.7206703910614525,
+        "max_accuracy": 0.7206703910614525,
+        "ci95_low": 0.6555555555555556,
+        "ci95_high": 0.7833333333333333,
         "per_seed_accuracy": {
-          "0": 0.7166666666666667
+          "0": 0.7206703910614525
         }
       },
       {
@@ -102,15 +103,15 @@
           0
         ],
         "n_passages": 98,
-        "n_items": 180,
-        "mean_accuracy": 0.6888888888888889,
+        "n_items": 179,
+        "mean_accuracy": 0.6927374301675978,
         "std_accuracy": 0.0,
-        "min_accuracy": 0.6888888888888889,
-        "max_accuracy": 0.6888888888888889,
-        "ci95_low": 0.6256983240223464,
-        "ci95_high": 0.7513812154696132,
+        "min_accuracy": 0.6927374301675978,
+        "max_accuracy": 0.6927374301675978,
+        "ci95_low": 0.6304347826086957,
+        "ci95_high": 0.7541923383878691,
         "per_seed_accuracy": {
-          "0": 0.6888888888888889
+          "0": 0.6927374301675978
         }
       },
       {
@@ -122,15 +123,15 @@
           0
         ],
         "n_passages": 97,
-        "n_items": 178,
-        "mean_accuracy": 0.7247191011235955,
+        "n_items": 177,
+        "mean_accuracy": 0.7288135593220338,
         "std_accuracy": 0.0,
-        "min_accuracy": 0.7247191011235955,
-        "max_accuracy": 0.7247191011235955,
-        "ci95_low": 0.6608187134502924,
-        "ci95_high": 0.7868876709671161,
+        "min_accuracy": 0.7288135593220338,
+        "max_accuracy": 0.7288135593220338,
+        "ci95_low": 0.664804469273743,
+        "ci95_high": 0.7897727272727273,
         "per_seed_accuracy": {
-          "0": 0.7247191011235955
+          "0": 0.7288135593220338
         }
       }
     ],
@@ -142,15 +143,15 @@
     "clusters_by_condition": {
       "clean": {
         "n_passages": 97,
-        "n_items": 178
+        "n_items": 177
       },
       "strip_diacritics": {
         "n_passages": 97,
-        "n_items": 178
+        "n_items": 177
       },
       "swap_adjacent": {
         "n_passages": 97,
-        "n_items": 178
+        "n_items": 177
       }
     },
     "descriptive": [
@@ -163,15 +164,15 @@
           0
         ],
         "n_passages": 97,
-        "n_items": 178,
-        "mean_accuracy": 0.7191011235955056,
+        "n_items": 177,
+        "mean_accuracy": 0.7231638418079096,
         "std_accuracy": 0.0,
-        "min_accuracy": 0.7191011235955056,
-        "max_accuracy": 0.7191011235955056,
-        "ci95_low": 0.653179190751445,
-        "ci95_high": 0.7828571428571428,
+        "min_accuracy": 0.7231638418079096,
+        "max_accuracy": 0.7231638418079096,
+        "ci95_low": 0.6589595375722543,
+        "ci95_high": 0.7853208232445519,
         "per_seed_accuracy": {
-          "0": 0.7191011235955056
+          "0": 0.7231638418079096
         }
       },
       {
@@ -183,15 +184,15 @@
           0
         ],
         "n_passages": 97,
-        "n_items": 178,
-        "mean_accuracy": 0.6910112359550562,
+        "n_items": 177,
+        "mean_accuracy": 0.6949152542372882,
         "std_accuracy": 0.0,
-        "min_accuracy": 0.6910112359550562,
-        "max_accuracy": 0.6910112359550562,
-        "ci95_low": 0.6284025924513916,
-        "ci95_high": 0.7527472527472527,
+        "min_accuracy": 0.6949152542372882,
+        "max_accuracy": 0.6949152542372882,
+        "ci95_low": 0.632768361581921,
+        "ci95_high": 0.7555587121212121,
         "per_seed_accuracy": {
-          "0": 0.6910112359550562
+          "0": 0.6949152542372882
         }
       },
       {
@@ -203,15 +204,15 @@
           0
         ],
         "n_passages": 97,
-        "n_items": 178,
-        "mean_accuracy": 0.7247191011235955,
+        "n_items": 177,
+        "mean_accuracy": 0.7288135593220338,
         "std_accuracy": 0.0,
-        "min_accuracy": 0.7247191011235955,
-        "max_accuracy": 0.7247191011235955,
-        "ci95_low": 0.6608187134502924,
-        "ci95_high": 0.7868876709671161,
+        "min_accuracy": 0.7288135593220338,
+        "max_accuracy": 0.7288135593220338,
+        "ci95_low": 0.664804469273743,
+        "ci95_high": 0.7897727272727273,
         "per_seed_accuracy": {
-          "0": 0.7247191011235955
+          "0": 0.7288135593220338
         }
       }
     ],
@@ -226,14 +227,14 @@
           0
         ],
         "n_passages": 97,
-        "n_items": 178,
-        "point": -0.028089887640449396,
-        "boot_mean": -0.02806282311813484,
-        "boot_se": 0.01856552194942938,
-        "ci95_low": -0.06470588235294117,
-        "ci95_high": 0.005781186987498359,
+        "n_items": 177,
+        "point": -0.02824858757062143,
+        "boot_mean": -0.02821912682346518,
+        "boot_se": 0.018664760596895768,
+        "ci95_low": -0.06486486486486487,
+        "ci95_high": 0.005847953216374324,
         "per_seed": {
-          "0": -0.028089887640449396
+          "0": -0.02824858757062143
         }
       },
       {
@@ -245,14 +246,14 @@
           0
         ],
         "n_passages": 97,
-        "n_items": 178,
-        "point": 0.005617977528089901,
-        "boot_mean": 0.005848222978642112,
-        "boot_se": 0.02034742366539943,
-        "ci95_low": -0.03389830508474567,
-        "ci95_high": 0.045454545454545525,
+        "n_items": 177,
+        "point": 0.005649717514124242,
+        "boot_mean": 0.005881970033494167,
+        "boot_se": 0.02046227894899765,
+        "ci95_low": -0.03409090909090906,
+        "ci95_high": 0.04571428571428571,
         "per_seed": {
-          "0": 0.005617977528089901
+          "0": 0.005649717514124242
         }
       }
     ]

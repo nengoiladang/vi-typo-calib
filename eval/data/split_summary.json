@@ -1,8 +1,8 @@
 {
-  "split_status": "official_tv2_v1_pending_review",
-  "tv2_version_status": "pending_independent_review",
+  "split_status": "official_tv2_frozen_candidate",
+  "tv2_version_status": "frozen_candidate",
   "tv2_seed": 17,
-  "tv2_version_json_sha256": "d999d4124a10ccb7561984a171cb3580e6a2976fb027c9dcba14313085f92706",
+  "tv2_version_json_sha256": "541bc336ddfef1f1350f8408cf77b6759700160845848458eb8d22da720a41fb",
   "source_sha256": {
     "dev": "1bfcbe1d0478565b764efd6dc61285e09a2f6feec097809f680038b3053047c5",
     "test": "1811fac343057686d99680f91447a38ae17ddf537fb3637b56bdd8cfe4df92ae",
@@ -10,8 +10,12 @@
     "test_manifest": "9f4d20bbc195bf02874388ae82cacbb633493222e0890ec8ddf55b7a43496025",
     "missing_pairs": "5dd7798528e76f1eb56c6c901b6d6c6311c49f4e26f2ce41fa62eacf507b1d81"
   },
-  "note": "Provisional until TV1/TV2 finish independent 100-pair review; re-run data_belebele.py on the frozen TV2 version.",
-  "total_items": 900,
+  "note": "Provisional. Independent review pending. Test locked.",
+  "source_items": {
+    "dev": 180,
+    "test": 720
+  },
+  "total_items": 897,
   "total_passages": 488,
   "missing_swap_adjacent_ids": [
     "bele-0746ff6511acf1be-2",
@@ -27,16 +31,16 @@
   ],
   "dev": {
     "n_passages": 98,
-    "n_items": 180,
+    "n_items": 179,
     "n_items_by_condition": {
-      "clean": 180,
-      "strip_diacritics": 180,
-      "swap_adjacent": 178
+      "clean": 179,
+      "strip_diacritics": 179,
+      "swap_adjacent": 177
     },
     "answer_distribution": {
       "A": 47,
       "B": 41,
-      "C": 45,
+      "C": 44,
       "D": 47
     },
     "passage_ids": [
@@ -142,16 +146,16 @@
   },
   "test": {
     "n_passages": 390,
-    "n_items": 720,
+    "n_items": 718,
     "n_items_by_condition": {
-      "clean": 720,
-      "strip_diacritics": 720,
-      "swap_adjacent": 712
+      "clean": 718,
+      "strip_diacritics": 717,
+      "swap_adjacent": 710
     },
     "answer_distribution": {
-      "A": 159,
+      "A": 158,
       "B": 210,
-      "C": 201,
+      "C": 200,
       "D": 150
     },
     "passage_ids": [
@@ -547,5 +551,7 @@
       "bele-ffe2d680a5b5f56b"
     ]
   },
-  "parquet_sha256": "d3984d1a5b2a74e187e43495a6fb9f33ddc83fa1a0556593dd75d72d4d5ac4b5"
+  "active_manifest_sha256": "51a72170ebee16957e30f7b88e4e418d44f0765d6f4efaa10a97c2303307c04c",
+  "adjudication_sha256": "dcd0b12ae1be876d2734fe5a3dd29d796ddd55c805dce1211768cd4f3806d1b8",
+  "parquet_sha256": "63288639177f4af93507b3b9e2790621ca258ac03c14f8050c308b88f187c8d6"
 }

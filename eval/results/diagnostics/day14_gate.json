@@ -4,12 +4,12 @@
     {
       "gate": "1_tv2_data_frozen_and_reviewed",
       "ok": false,
-      "detail": "tv2_status=pending_independent_review, unresolved_pairs=100"
+      "detail": "tv2_status=frozen_candidate, unresolved_pairs=100"
     },
     {
       "gate": "2_label_check_20_adjudicated",
       "ok": true,
-      "detail": "reviewed=20/20, flagged=['bele-e4963e8206d39259-2'], notes_filled=True, doc=True"
+      "detail": "reviewed=20/20, excluded=['bele-e4963e8206d39259-2'], unresolved=[], checksum_ok=True, doc=True"
     },
     {
       "gate": "3_all_30_dev_runs_valid",
@@ -37,9 +37,10 @@
     "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
     "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
     "prompt_hash": "2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d",
-    "parquet_sha256": "d3984d1a5b2a74e187e43495a6fb9f33ddc83fa1a0556593dd75d72d4d5ac4b5",
+    "parquet_sha256": "63288639177f4af93507b3b9e2790621ca258ac03c14f8050c308b88f187c8d6",
     "tv2_test_jsonl_sha256": "1811fac343057686d99680f91447a38ae17ddf537fb3637b56bdd8cfe4df92ae",
     "tv2_test_manifest_sha256": "9f4d20bbc195bf02874388ae82cacbb633493222e0890ec8ddf55b7a43496025",
+    "tv2_active_manifest_sha256": "51a72170ebee16957e30f7b88e4e418d44f0765d6f4efaa10a97c2303307c04c",
     "bootstrap": {
       "method": "paired_cluster_bootstrap_by_passage_id",
       "n_boot": 10000,

@@ -8,7 +8,7 @@ Protocol (PLAN.md, Week 2 & Week 3):
   - Primary contrast (RQ3): mixed_sensitive - mixed_random (mean difference across available seeds).
   - Secondary contrasts: mixed_random - clean_random (RQ2), mixed_sensitive - clean_random, and
     each quantized method - fp16 (RQ1), plus cross-condition noise-drop contrasts on the 3-condition common IDs.
-  - Reports both per-condition item sets (e.g. 180/180/178 on dev) and the 3-condition intersection (178 on dev).
+  - Reports both per-condition item sets (e.g. 179/179/177 on filtered dev) and the 3-condition intersection (177 on filtered dev).
 """
 
 from __future__ import annotations
@@ -95,6 +95,15 @@ def discover_completed_runs(
         cond = str(meta["condition"])
         exp_items = expected_by_cond[cond]
         exp_ids = [it["item_id"] for it in exp_items]
+        if (
+            not strict_data_sha
+            and not df.empty
+            and df["item_id"].is_unique
+            and len(df) > len(exp_ids)
+            and set(exp_ids).issubset(set(df["item_id"]))
+        ):
+            df = df[df["item_id"].isin(exp_ids)].copy()
+            meta = {**meta, "historical_filtered_from": len(rows), "historical_filtered_to": int(len(df))}
         if len(df) != len(exp_ids) or not df["item_id"].is_unique or set(df["item_id"]) != set(exp_ids):
             raise ValueError(f"{mpath.name}: item_id set does not match split={split!r}, condition={cond!r}")
         exp_doc = {it["item_id"]: it["passage_id"] for it in exp_items}
@@ -443,6 +452,7 @@ def run_bootstrap_analysis(
         "data_sha256": any_meta.get("data_sha256"),
         "current_parquet_sha256": file_digest(pq_path),
         "parquet_sha_matches": any_meta.get("data_sha256") == file_digest(pq_path),
+        "historical_subset_filtered": any("historical_filtered_from" in m for m in meta_map.values()),
         "prompt_hash": compute_prompt_hash(cfg),
         "model_revision": cfg["model"]["revision"],
         "bootstrap": {
@@ -521,7 +531,7 @@ def write_bootstrap_csv(path: Path, report: dict[str, Any]) -> None:
         "estimate", "std_across_seeds", "boot_se", "ci95_low", "ci95_high",
     ]
     with path.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fields)
+        writer = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -534,7 +544,15 @@ def render_bootstrap_markdown(report: dict[str, Any]) -> str:
     if report["split"] == "dev":
         lines.append("> **Lưu ý giao thức**: Kết quả trên tập `dev` (validation) chỉ phục vụ kiểm tra chất lượng và biểu đồ thử Tuần 2, không dùng làm kết luận kiểm thử cuối cùng.\n\n")
     if not report["parquet_sha_matches"]:
-        lines.append("> **CẢNH BÁO TRUY VẾT**: `data_sha256` trong metadata cũ chưa khớp file Parquet hiện tại — chỉ dùng để tham khảo lịch sử cho đến khi chạy lại đồng bộ.\n\n")
+        extra_note = (
+            " Đã lọc về đúng danh sách ID hiện hành trong `active_manifest.jsonl` (khớp nội dung và hash từng câu giữ lại)."
+            if report.get("historical_subset_filtered")
+            else ""
+        )
+        lines.append(
+            f"> **CẢNH BÁO TRUY VẾT**: `data_sha256` trong metadata cũ chưa khớp file Parquet hiện tại — "
+            f"chỉ dùng để tham khảo lịch sử cho đến khi chạy lại đồng bộ.{extra_note}\n\n"
+        )
 
     lines.extend([
         f"- **Model revision**: `{report['model_revision']}`; `prompt_hash`: `{report['prompt_hash']}`\n",
@@ -617,8 +635,20 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     if args.split == "test" and not (cfg["evaluation"].get("allow_test_eval", False) and args.allow_test):
         raise PermissionError("TEST split is locked until Week 3 (requires allow_test_eval=true and --allow-test).")
 
+    default_res = ROOT / cfg["paths"]["per_item"]
+    if args.results_dir is not None:
+        res_dir = Path(args.results_dir)
+    elif (
+        args.allow_historical_parquet
+        and not any(default_res.glob("*.meta.json"))
+        and (ROOT / "eval" / "results" / "per_item").exists()
+    ):
+        res_dir = ROOT / "eval" / "results" / "per_item"
+    else:
+        res_dir = default_res
+
     report = run_bootstrap_analysis(
-        args.results_dir or ROOT / cfg["paths"]["per_item"],
+        res_dir,
         args.dataset or ROOT / cfg["data"]["parquet"],
         cfg,
         split=args.split,
@@ -640,11 +670,11 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     write_json(json_path, report)
     write_bootstrap_csv(csv_path, report)
     md_text = render_bootstrap_markdown(report)
-    md_path.write_text(md_text, encoding="utf-8")
+    md_path.write_text(md_text, encoding="utf-8", newline="\n")
     if args.qa_md:
         qa_path = Path(args.qa_md)
         qa_path.parent.mkdir(parents=True, exist_ok=True)
-        qa_path.write_text(md_text, encoding="utf-8")
+        qa_path.write_text(md_text, encoding="utf-8", newline="\n")
 
     print(json.dumps({
         "split": report["split"],

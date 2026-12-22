@@ -33,4 +33,4 @@ Giữ nguyên ZIP mã, dữ liệu, cấu hình và môi trường. Trong phiên
 
 Nếu AWQ bị ngắt giữa chừng, checkpoint chưa được coi là hợp lệ: giữ thư mục lỗi để kiểm tra log và dùng `OUT` mới cho notebook. Runner tuần 2 có `--resume` và tự lưu attempt mới cho lượt chưa hoàn tất. Không lượng tử hóa tiếp trên checkpoint dở.
 
-`acceptance.json` sẽ vẫn có `week1_complete=false` khi phiếu TV1/TV2 còn trống, nhãn `Sai` chưa phân xử hoặc dữ liệu chưa đóng băng. Đó là phần việc thật còn thiếu, không phải lý do để đổi cờ thủ công. Xem [báo cáo kiểm tra](week1_audit.md).
+`acceptance.json` giữ `week1_complete=false` khi thiếu lượt duyệt độc lập, còn nhãn chưa xử lý hoặc chưa khóa chính thức. Xem [bản khóa tạm và cách tính lại trên CPU](week1_review.md). Chỉ loại ID và giữ nguyên đầu vào của các câu còn lại thì có thể dùng lại dự đoán đã xác minh.

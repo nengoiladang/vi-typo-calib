@@ -6,8 +6,8 @@
 
 | Hạng mục cổng ngày 14 | Đạt? | Chi tiết thực tế |
 | --- | --- | --- |
-| `1_tv2_data_frozen_and_reviewed` | CHƯA | tv2_status=pending_independent_review, unresolved_pairs=100 |
-| `2_label_check_20_adjudicated` | ĐẠT | reviewed=20/20, flagged=['bele-e4963e8206d39259-2'], notes_filled=True, doc=True |
+| `1_tv2_data_frozen_and_reviewed` | CHƯA | tv2_status=frozen_candidate, unresolved_pairs=100 |
+| `2_label_check_20_adjudicated` | ĐẠT | reviewed=20/20, excluded=['bele-e4963e8206d39259-2'], unresolved=[], checksum_ok=True, doc=True |
 | `3_all_30_dev_runs_valid` | CHƯA | valid=0/30 (synthetic=False) |
 | `4_nine_distinct_awq_checkpoints` | CHƯA | distinct_quant_run_ids=0/9 |
 | `5_partial_reload_reproducibility` | CHƯA | quant_reload_verified=0 |
@@ -17,7 +17,7 @@
 
 - **Model & Revision**: `Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4cf806f80c7fef2b1adb7bc71aa306`
 - **Prompt hash cố định**: `2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d`
-- **Parquet dữ liệu chuẩn hóa SHA-256**: `d3984d1a5b2a74e187e43495a6fb9f33ddc83fa1a0556593dd75d72d4d5ac4b5`
+- **Parquet dữ liệu chuẩn hóa SHA-256**: `63288639177f4af93507b3b9e2790621ca258ac03c14f8050c308b88f187c8d6`
 - **Nguồn `data/tv2/test.jsonl` SHA-256**: `1811fac343057686d99680f91447a38ae17ddf537fb3637b56bdd8cfe4df92ae`
 - **Nguồn `data/tv2/test_manifest.jsonl` SHA-256**: `9f4d20bbc195bf02874388ae82cacbb633493222e0890ec8ddf55b7a43496025`
 - **Cấu hình đánh giá**: `['fp16', 'clean_random', 'mixed_random', 'mixed_sensitive']` × seeds `[17, 42, 2026]` × điều kiện `['clean', 'strip_diacritics', 'swap_adjacent']`

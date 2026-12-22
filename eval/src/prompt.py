@@ -134,11 +134,13 @@ def main() -> None:
     if args.probe_model:
         from eval.src.run_eval import load_model
         from eval.src.scoring import probe_top_tokens
-        from eval.src.data_belebele import load_split
+        from eval.src.data_belebele import check_dataset, load_split
         import torch
+        data = ROOT / cfg["data"]["parquet"]
+        check_dataset(data, ROOT / cfg["data"]["tv2_dir"])
         device = args.device or ("cuda:0" if torch.cuda.is_available() else "cpu")
         tok, model, _ = load_model(cfg, "fp16", None, device)
-        items = load_split(cfg["data"]["parquet"], "dev", "clean", limit=args.probe_items)
+        items = load_split(data, "dev", "clean", limit=args.probe_items)
         probe = probe_top_tokens(model, tok, items, cfg, device)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(render_label_report(rows, probe=probe, meta=meta, cfg=cfg), encoding="utf-8")

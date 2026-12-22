@@ -1,7 +1,11 @@
 import copy
+import tempfile
 import unittest
+from pathlib import Path
 
-from vi_typo_calib.data import VARIANTS, digest
+from quant.batch_runner import discover_manifests, validate_jobs
+from quant.manifest_adapter import load_quant_config
+from vi_typo_calib.data import VARIANTS, digest, write_json
 from vi_typo_calib.selection import allocate_quotas, build_manifests, sample_tokens, top_pool
 
 
@@ -58,6 +62,27 @@ class SelectionTests(unittest.TestCase):
         first = [e["id"] for e in a[2]["entries"]]
         second = [e["id"] for e in a[5]["entries"]]
         self.assertNotEqual(first, second)
+
+    def test_batch_accepts_different_article_urls_but_checks_each_stratum(self):
+        for row in self.rows:
+            row["source"] = "https://vi.wikipedia.org/wiki/" + row["document_id"]
+        _, random_mix, sensitive_mix = self.build(seeds=[17])
+        methods = ["mixed_random", "mixed_sensitive"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for m in (random_mix, sensitive_mix):
+                write_json(root / f"{m['method']}.seed-17.json", m)
+            jobs = discover_manifests(root, methods, [17])
+            self.assertEqual(len(validate_jobs(jobs, load_quant_config(), True)), 2)
+
+            # Keep the overall 50/25/25 mix intact but move one noisy sample across strata.
+            entry = next(e for e in sensitive_mix["entries"] if e["variant"] == "strip_diacritics")
+            entry["stratum"] = "b" if entry["stratum"] == "a" else "a"
+            sensitive_mix.pop("manifest_sha256")
+            sensitive_mix["manifest_sha256"] = digest(sensitive_mix)
+            write_json(root / "mixed_sensitive.seed-17.json", sensitive_mix)
+            with self.assertRaisesRegex(ValueError, "stratum"):
+                validate_jobs(jobs, load_quant_config(), True)
 
     def test_top_quartile_per_error_and_tie_break(self):
         pool = copy.deepcopy(self.rows[:5])

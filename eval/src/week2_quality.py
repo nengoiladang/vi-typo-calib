@@ -16,10 +16,10 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from eval.src.data_belebele import CONDITIONS, load_split  # noqa: E402
+from eval.src.data_belebele import CONDITIONS, label_status, load_source, load_split  # noqa: E402
 from eval.src.prompt import LABELS, compute_prompt_hash, load_config  # noqa: E402
 from eval.src.run_eval import run_key  # noqa: E402
-from vi_typo_calib.data import file_digest, write_json  # noqa: E402
+from vi_typo_calib.data import file_digest, read_jsonl, write_json  # noqa: E402
 from vi_typo_calib.review import review_status  # noqa: E402
 
 QUANT_METHODS = ("clean_random", "mixed_random", "mixed_sensitive")
@@ -372,18 +372,51 @@ def evaluate_day14_gate(
     version = json.loads((tv2_dir / "version.json").read_text(encoding="utf-8"))
     sem_review = review_status(tv2_dir)
 
-    with label_check_csv.open(encoding="utf-8-sig", newline="") as f:
-        labels = list(csv.DictReader(f))
-    flagged = [r["item_id"] for r in labels if r["kết luận người kiểm (đúng/sai)"].strip().lower() == "sai"]
-    notes_filled = all(
-        bool((r.get("ghi chú") or "").strip())
-        for r in labels
-        if r["kết luận người kiểm (đúng/sai)"].strip().lower() == "sai"
-    )
+    adj_path = tv2_dir / "adjudication.json"
+    act_path = tv2_dir / "active_manifest.jsonl"
+    lstat: dict[str, Any] | None = None
+    if adj_path.is_file() and act_path.is_file() and label_check_csv.is_file():
+        raw_src, _ = load_source(tv2_dir)
+        decisions = json.loads(adj_path.read_text(encoding="utf-8"))
+        active_ids = {r["question_id"] for r in read_jsonl(act_path)}
+        cand_stat = label_status(raw_src, label_check_csv, decisions, active_ids)
+        if cand_stat["sample_valid"]:
+            expected_sha = version.get("label_records_sha256")
+            is_canon = label_check_csv.resolve() == (ROOT / "eval" / "qa" / "label_check_20.csv").resolve()
+            checksum_ok = (not is_canon) or (not expected_sha) or (cand_stat["records_sha256"] == expected_sha)
+            cand_stat["checksum_ok"] = checksum_ok
+            cand_stat["accepted"] = bool(cand_stat["accepted"] and checksum_ok)
+            lstat = cand_stat
 
+    if lstat is not None:
+        gate2_ok = bool(lstat["accepted"] and adjudication_md.is_file())
+        gate2_detail = (
+            f"reviewed={lstat['reviewed']}/20, excluded={lstat['excluded_items']}, "
+            f"unresolved={lstat['unresolved_items']}, checksum_ok={lstat['checksum_ok']}, doc={adjudication_md.is_file()}"
+        )
+    else:
+        with label_check_csv.open(encoding="utf-8-sig", newline="") as f:
+            labels = list(csv.DictReader(f))
+        verdicts = [r["kết luận người kiểm (đúng/sai)"].strip().lower() for r in labels]
+        reviewed_n = sum(v in ("đúng", "sai") for v in verdicts)
+        flagged = [r["item_id"] for r, v in zip(labels, verdicts) if v == "sai"]
+        notes_filled = all(
+            bool((r.get("ghi chú") or "").strip())
+            for r, v in zip(labels, verdicts)
+            if v == "sai"
+        )
+        gate2_ok = len(labels) == 20 and reviewed_n == 20 and (len(flagged) == 0 or (notes_filled and adjudication_md.is_file()))
+        gate2_detail = f"reviewed={reviewed_n}/20, flagged={flagged}, notes_filled={notes_filled}, doc={adjudication_md.is_file()}"
+
+    scan_dirs = [results_dir]
+    legacy_dir = ROOT / "eval" / "results" / "per_item"
+    if results_dir.resolve() == (ROOT / cfg["paths"]["per_item"]).resolve() and legacy_dir.exists():
+        scan_dirs.append(legacy_dir)
     any_test_outputs = any(
         "__test" in p.name and not p.name.endswith("__smoke.meta.json")
-        for p in results_dir.glob("*.meta.json")
+        for d in scan_dirs
+        if d.exists()
+        for p in d.glob("*.meta.json")
     )
 
     gates = [
@@ -394,8 +427,8 @@ def evaluate_day14_gate(
         },
         {
             "gate": "2_label_check_20_adjudicated",
-            "ok": len(labels) == 20 and (len(flagged) == 0 or (notes_filled and adjudication_md.is_file())),
-            "detail": f"reviewed={len(labels)}/20, flagged={flagged}, notes_filled={notes_filled}, doc={adjudication_md.is_file()}",
+            "ok": gate2_ok,
+            "detail": gate2_detail,
         },
         {
             "gate": "3_all_30_dev_runs_valid",
@@ -435,6 +468,7 @@ def evaluate_day14_gate(
             "parquet_sha256": quality_report["parquet_sha256"],
             "tv2_test_jsonl_sha256": file_digest(tv2_dir / "test.jsonl"),
             "tv2_test_manifest_sha256": file_digest(tv2_dir / "test_manifest.jsonl"),
+            "tv2_active_manifest_sha256": file_digest(act_path) if act_path.is_file() else None,
             "bootstrap": {"method": "paired_cluster_bootstrap_by_passage_id", "n_boot": 10000, "seed": 2026},
             "config_ids": cfg["evaluation"]["config_ids"],
             "seeds": cfg["evaluation"]["seeds"],
@@ -520,7 +554,7 @@ def write_quality_csv(path: Path, rows: list[dict[str, Any]]) -> None:
         "quant_run_id", "peak_vram_mb", "elapsed_s", "issues",
     ]
     with path.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fields)
+        writer = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         for r in rows:
             out = {k: r.get(k) for k in fields}
@@ -577,8 +611,8 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     write_json(diag_dir / f"day14_gate{suffix}.json", gate)
 
     if not args.include_smoke:
-        (qa_dir / "week2_run_quality.md").write_text(render_quality_markdown(rep), encoding="utf-8")
-        (qa_dir / "day14_protocol_freeze.md").write_text(render_day14_markdown(gate), encoding="utf-8")
+        (qa_dir / "week2_run_quality.md").write_text(render_quality_markdown(rep), encoding="utf-8", newline="\n")
+        (qa_dir / "day14_protocol_freeze.md").write_text(render_day14_markdown(gate), encoding="utf-8", newline="\n")
 
     summary = {
         "stage": args.stage,

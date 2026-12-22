@@ -1,16 +1,16 @@
 # TV1 — Bàn giao tuần 1
 
-Ngày cập nhật: **10/12/2026**. Phạm vi theo `PLAN.md`; môi trường chạy dữ liệu thật: **Kaggle**, theo lựa chọn của người dùng. Xem [kiểm tra sau merge](week1_audit.md) và [notebook nghiệm thu chung](../notebooks/week1_acceptance_kaggle.ipynb).
+Cập nhật **15/12/2026** theo [kết quả Kaggle tuần 1](week1_kaggle_results.md). Xem [kiểm tra sau merge](week1_audit.md) và [notebook nghiệm thu chung](../notebooks/week1_acceptance_kaggle.ipynb).
 
 ## Trạng thái và giới hạn nghiệm thu
 
 | Đầu việc | Bàn giao | Trạng thái |
 | --- | --- | --- |
 | Ngày 1–2: đọc tài liệu, ba câu hỏi nghiên cứu | Câu hỏi, bảng đối chiếu và phương pháp bên dưới | Đã viết, có nguồn gốc chính thức |
-| Ngày 3–5: điểm nhạy, cùng continuation, kiểm tra mask | `vi_typo_calib/scoring.py`, bộ kiểm tra và 20 đoạn minh họa | Đã triển khai; kết quả chạy thật ghi trong `docs/verification.md` |
-| Ngày 6–7: chấm kho ứng viên | CLI `score`, bảng CSV/JSONL, lưu tiến độ theo ID, notebook Kaggle | **TV2 đã có 1.000 đoạn; chưa có bảng điểm Qwen thật trong repo** |
-| Ngày 6–7: chọn mẫu theo seed | Ba phương pháp × seed 17/42/2026 | Đã triển khai; kiểm tra ngân sách 65.536 token bằng fixture và chạy minh họa nhỏ |
-| Kiểm tra ý nghĩa cùng TV2 | `data/tv2/review_tv1.csv`, `review_tv2.csv` | Đã có 100 cặp, mỗi loại 50; cả hai phiếu chưa được điền |
+| Ngày 3–5 | Điểm nhạy và kiểm tra mask trên 20 đoạn Wikipedia | Đạt 60/60 mask với cùng 64 token đích |
+| Ngày 6–7 | Bảng điểm CSV/JSONL theo ID | Đã chấm đủ 1.000 đoạn bằng Qwen FP16 trong 344,31 giây |
+| Ngày 6–7 | Ba phương pháp × seed 17/42/2026 | Tái tạo khớp 9/9 manifest, mỗi bản đủ 65.536 token |
+| Kiểm tra ý nghĩa cùng TV2 | `data/tv2/review_tv1.csv`, `review_tv2.csv` | [Codex AI đã đọc 100 cặp trên phiếu đầu](week1_review.md). Chờ lượt độc lập thứ hai. |
 
 Các điểm trong `examples/smoke_results/` do mô hình nhỏ **khởi tạo ngẫu nhiên**, tokenizer ký tự và 20 đoạn tự soạn tạo ra. Chúng chỉ chứng minh đường đi của chương trình; không phải điểm của Qwen, không phải kho Wikipedia, không dùng cho lượng tử hóa chính và không cho phép kết luận chất lượng. Thư mục này không cung cấp accuracy, checkpoint AWQ hay chi phí GPU thật. Kết quả FP16 lịch sử của TV4 và giới hạn truy vết được ghi trong [báo cáo sau merge](week1_audit.md).
 
@@ -80,4 +80,4 @@ Manifest lưu **token IDs dùng trực tiếp** cho TV3. Không decode rồi tok
 
 `run.json` lưu cấu hình, hash dữ liệu/mã, revision, phiên bản thư viện, thiết bị, thời gian chấm mỗi phiên và peak CUDA allocation. `selection_summary.json` lưu thời gian chọn mẫu. Thời gian chấm không gồm tải mô hình hay tải dữ liệu; không suy ra VRAM từ phép đo CPU. Nếu tiến trình bị hệ điều hành hủy đột ngột trước khi ghi phiên, thời gian phần bị mất chưa được tính và phải bổ sung từ log vận hành.
 
-TV2 cần cung cấp kho có provenance, hai biến thể prefix, loại trùng/gần trùng và nhật ký ý nghĩa. TV3 chốt image Kaggle, revision, thư viện và lượt GPU rồi chạy pilot 20 đoạn. Sau khi pilot hợp lệ, chấm toàn kho một lần, tạo 9 manifest và chuyển token IDs cho TV3. Dữ liệu hoặc cấu hình thay đổi phải tạo thư mục chạy mới. Những việc chờ phụ thuộc này chưa được đánh dấu hoàn tất.
+TV2 đã bàn giao kho và TV3 đã dùng token ID của một tập con từ manifest để thử AWQ. Hai thành viên TV1 và TV2 còn cần hoàn tất rà nghĩa và phân xử bất đồng. Nếu kho hiệu chuẩn hoặc cấu hình chấm thay đổi, tạo lượt mới để giữ nguồn gốc của các bảng điểm.

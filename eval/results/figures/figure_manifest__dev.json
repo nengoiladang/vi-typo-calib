@@ -7,7 +7,7 @@
   "figures": {
     "fig1_accuracy_by_condition": {
       "path": "eval/results/figures/fig1_accuracy_by_condition__dev.png",
-      "sha256": "223fa859c25d8d23d0aab289bc7e5696bd17639569ae1d2869d6c34da3026f52"
+      "sha256": "420821bb904a3dec0ee5934114dd3e6085d7f470ba5acb2d468b519db6f54422"
     },
     "fig2_method_contrasts_ci95": {
       "path": "eval/results/figures/fig2_method_contrasts_ci95__dev.png",
@@ -23,6 +23,6 @@
     "eval/results/per_item/fp16__seed-0__clean__dev.meta.json": "aad34fe525f969fc46976856e2cb8f609d975dccabd70416bb2cf4200ed77980",
     "eval/results/per_item/fp16__seed-0__strip_diacritics__dev.meta.json": "e7da4bbe5947ee52b13105cc4fd671965a85c26425b3df68e6f234e64545aeac",
     "eval/results/per_item/fp16__seed-0__swap_adjacent__dev.meta.json": "2a5d40ba1b8c683c2073cd4c3b671dccd3fc3c10d66a0ffcbb5849f540a5fa8e",
-    "eval/results/stats/bootstrap__dev.json": "91fd621b39442a4d79c56500aba5c062942060627919b5b234d77c2849722fb0"
+    "eval/results/stats/bootstrap__dev.json": "3203c0a22f94bd5fa51e9ec93e0ae906fa47d19f0877d6e67d5a1bc82e947ffe"
   }
 }
