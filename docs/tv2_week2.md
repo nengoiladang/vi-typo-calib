@@ -4,9 +4,19 @@ Bản đối chiếu dùng dữ liệu `frozen_candidate` ngày 15/12 và [kế 
 
 ## Kiểm duyệt và phạm vi dữ liệu
 
-[Phiếu thứ hai](../data/tv2/review_tv2.csv) đang trống. TV2 đọc 100 cặp độc lập, 50 cặp mỗi lỗi. Dùng gói do `python scripts/build_week1_review.py` tạo trong `dist/`. Ghi người đọc, ngày, quyết định và lý do trước khi đối chiếu. Mẫu gồm 17 cặp dev và 83 cặp test, chỉ dùng để rà nghĩa. Lượt đầu do Codex AI thực hiện. Chưa có cơ sở tính tỷ lệ đồng thuận hoặc suy rộng chất lượng nhãn ra toàn bộ Belebele.
+Ngày 27/12, TV2 đã rà và xác nhận đủ [100 cặp](../data/tv2/review_tv2.csv), gồm 17 cặp dev và 83 cặp test. TV2 giữ 87 biến thể, đề nghị loại 12 và sửa 1. Mẫu test chỉ dùng để kiểm nghĩa.
 
-Sau khi điền phiếu vào `data/tv2/review_tv2.csv`, chạy `python scripts/tv1_week2.py --reviews-only`. Hai người rà các bất đồng theo `pair_id` và ghi kết luận chung theo [quy trình phân xử](week1_review.md). Khi đã đủ bằng chứng, chạy `python scripts/freeze_week1.py`, dựng lại Parquet bằng `python eval/src/data_belebele.py` và tạo lại các bảng tuần 2. Việc chỉnh phiếu sẽ làm thay đổi checksum của bản khóa tạm.
+[Phiếu TV1](../data/tv2/review_tv1.csv) do Codex AI đánh giá. Nhóm trưởng đồng ý dùng phiếu TV2 có gợi ý từ Codex AI. TV2 giữ nguyên quyết định và lý do được gợi ý cho cả 100 cặp. Vì hai lượt có chung nguồn hỗ trợ, tỷ lệ trùng dưới đây chỉ mô tả hai phiếu trước phân xử và không đo mức đồng thuận giữa hai người đọc độc lập.
+
+| Loại lỗi | Trùng quyết định | Tỷ lệ trùng | Bất đồng |
+| --- | ---: | ---: | ---: |
+| Bỏ dấu | 44/50 | 88% | 6 |
+| Đảo ký tự | 46/50 | 92% | 4 |
+| Tổng | 90/100 | 90% | 10 |
+
+Chạy `python scripts/tv1_week2.py --reviews-only` để tạo `outputs/week2/tv1/review.json`. Mục `disagreements` liệt kê 10 cặp cần TV1 và TV2 xem lại, gồm cả đề nghị sửa. Cả 100 cặp còn chờ ghi kết luận chung vào cột `adjudication` trên hai phiếu theo [quy trình phân xử](week1_review.md). Bản tạm vẫn dùng danh sách loại ngày 15/12.
+
+Sau khi chốt, chạy `python scripts/freeze_week1.py`, dựng lại Parquet bằng `python eval/src/data_belebele.py` và tạo lại các bảng tuần 2. Nếu sửa nội dung biến thể, cần lập phiên bản mới và duyệt lại cặp đó trước khi khóa.
 
 | Phạm vi | Chuẩn | Bỏ dấu | Đảo ký tự | Đủ ba điều kiện |
 | --- | ---: | ---: | ---: | ---: |

@@ -58,16 +58,32 @@
   "excluded_questions": 3,
   "excluded_pairs": 1,
   "missing_pairs": 10,
-  "version_sha256": "541bc336ddfef1f1350f8408cf77b6759700160845848458eb8d22da720a41fb",
+  "version_sha256": "d89be7479bc2cd28366b4908df97d53c1dd8515b4d9adf07ca8bdd66c2907401",
   "active_sha256": "51a72170ebee16957e30f7b88e4e418d44f0765d6f4efaa10a97c2303307c04c",
   "parquet_sha256": "63288639177f4af93507b3b9e2790621ca258ac03c14f8050c308b88f187c8d6",
   "review": {
     "completed_by_member": {
       "tv1": 100,
-      "tv2": 0
+      "tv2": 100
     },
     "unresolved_pairs": 100,
-    "agreement": null
+    "agreement": {
+      "all": {
+        "pairs": 100,
+        "same": 90,
+        "rate": 0.9
+      },
+      "strip_diacritics": {
+        "pairs": 50,
+        "same": 44,
+        "rate": 0.88
+      },
+      "swap_adjacent": {
+        "pairs": 50,
+        "same": 46,
+        "rate": 0.92
+      }
+    }
   },
   "behavioral": {
     "groups": 10,

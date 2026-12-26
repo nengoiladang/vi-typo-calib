@@ -44,7 +44,7 @@
     "active_manifest.jsonl": "51a72170ebee16957e30f7b88e4e418d44f0765d6f4efaa10a97c2303307c04c",
     "adjudication.json": "dcd0b12ae1be876d2734fe5a3dd29d796ddd55c805dce1211768cd4f3806d1b8",
     "review_tv1.csv": "f3a30566c8510f84157158c6b8498e5deb901acf40cbe1b2340de3fe159167b5",
-    "review_tv2.csv": "5b776bc6c04a50070b5985919b32118e25e16cfc23449d1fe8ea739e2ed8ffb2"
+    "review_tv2.csv": "f35d5a38c1b425376fdb56337f7feae33f144d7d5a1a1728b2bb00b373ffa90e"
   },
   "source_version_sha256": "d999d4124a10ccb7561984a171cb3580e6a2976fb027c9dcba14313085f92706",
   "release_date": "2026-12-15",
@@ -65,7 +65,9 @@
     "tv1": [
       "Codex-AI"
     ],
-    "tv2": []
+    "tv2": [
+      "tv2"
+    ]
   },
   "test_evaluation": "locked"
 }

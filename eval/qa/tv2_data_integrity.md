@@ -19,6 +19,6 @@ Tạo lại bằng `python eval/src/tv2_integrity.py`. Xem [kết quả duyệt]
 | `missing_pairs.json` | - | `5dd7798528e76f1eb56c6c901b6d6c6311c49f4e26f2ce41fa62eacf507b1d81` | có |
 | `pilot20.jsonl` | 20 | `d66bcac59713a31858a6e4ca1ceb6405a8f0175fa0eeebbf9579d876bca7282b` | có |
 | `review_tv1.csv` | - | `f3a30566c8510f84157158c6b8498e5deb901acf40cbe1b2340de3fe159167b5` | có |
-| `review_tv2.csv` | - | `5b776bc6c04a50070b5985919b32118e25e16cfc23449d1fe8ea739e2ed8ffb2` | có |
+| `review_tv2.csv` | - | `f35d5a38c1b425376fdb56337f7feae33f144d7d5a1a1728b2bb00b373ffa90e` | có |
 | `test.jsonl` | 720 | `1811fac343057686d99680f91447a38ae17ddf537fb3637b56bdd8cfe4df92ae` | có |
 | `test_manifest.jsonl` | 720 | `9f4d20bbc195bf02874388ae82cacbb633493222e0890ec8ddf55b7a43496025` | có |
