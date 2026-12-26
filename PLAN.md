@@ -1,164 +1,432 @@
-# Kế hoạch nghiên cứu hiệu chuẩn LLM trong 3 tuần
+# Ảnh hưởng của lỗi chính tả đến khả năng đọc hiểu tiếng Việt của mô hình ngôn ngữ lớn lượng tử hóa 4-bit
 
-**Lựa chọn dữ liệu hiệu chuẩn** theo độ nhạy với lỗi gõ nhằm bảo toàn khả năng đọc hiểu tiếng Việt của LLM sau lượng tử hóa 4-bit.
+**Phương pháp đề xuất — Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ**
 
-Nhóm 4 người hoàn thành một quy trình tái lập được, so sánh ba cách chọn dữ liệu hiệu chuẩn trên cùng mô hình và báo cáo cả chất lượng lẫn chi phí triển khai. Phân công dùng ký hiệu TV1–TV4 để nhóm điền tên. Ngày 1 là ngày bắt đầu thống nhất của nhóm.
+Đồ án NLP · 4 thành viên · 3 tuần · Ngày 1–21
 
-Kế hoạch làm việc dự kiến khoảng 12–15 giờ/người/tuần, cộng thời gian máy chạy tự động. Lịch GPU giả định một phiên có khoảng 16 GB VRAM được dùng lần lượt. Đến ngày 3, nhóm dùng thời gian chạy thử và hạn mức thực tế để xác nhận quy mô.
+Khi câu hỏi tiếng Việt bị mất dấu hoặc đảo ký tự, liệu mô hình 4-bit có trả lời đúng nhiều hơn nếu ưu tiên hiệu chuẩn bằng những đoạn mà mô hình FP16 nhạy với lỗi? Nhóm kiểm chứng bằng cách so sánh **chọn theo độ nhạy (S)** với **chọn ngẫu nhiên (R)** trên cùng ngân sách, nguồn, tỷ lệ nhiễu và seed. Phân tích riêng mức thay đổi so với câu chuẩn để đánh giá khả năng chống chịu lỗi.
 
-## Phạm vi thực hiện
+> **Trạng thái sau tuần 1** · Vòng chạy kỹ thuật đã đạt. Đã có điểm của 1.000 đoạn, 9 danh sách hiệu chuẩn (manifest) và 1 checkpoint thử. Cả 9 checkpoint chính còn phải chạy. Dữ liệu đang ở trạng thái `frozen_candidate`, còn thiếu lượt đọc độc lập thứ hai và phân xử. **Test vẫn khóa.**
 
-| Nội dung | Phạm vi thực hiện |
-| --- | --- |
-| Mô hình chính | Qwen2.5-1.5B-Instruct. Bản 3B là mở rộng sau khi đủ kết quả chính và kiểm tra VRAM. |
-| Phương pháp lượng tử hóa | AWQ W4A16. Chốt phiên bản thư viện, group size, dtype và backend sau chạy thử. |
-| Đối chứng | FP16 và ba cách chọn dữ liệu hiệu chuẩn. Ba seed cho mỗi cách, tổng cộng 9 bản 4-bit chính. |
-| Ngân sách hiệu chuẩn | 65.536 token hữu ích mỗi bản, tối đa 512 token/chuỗi. Đếm sau tokenization và xử lý độ dài. |
-| Kết quả cuối kỳ | Mã nguồn và cấu hình, dữ liệu có nguồn gốc, checkpoint, kết quả từng câu, báo cáo, slide và minh họa chạy thực tế. |
+**Bắt đầu ngày 8** · TV2 đọc độc lập 100 cặp. TV1 và TV3 đối chiếu manifest để chạy C17. TV4 thử mã phân tích trên dự đoán dev đã lưu. Lịch chi tiết ở mục 6.
 
-## Phân công trách nhiệm
+## 1. Kết quả tuần 1 và việc cần hoàn tất
 
-| TV | Trách nhiệm chính | Kiểm tra chéo và phần viết |
-| --- | --- | --- |
-| TV1 | Thiết kế nghiên cứu, đọc bài liên quan, tính điểm nhạy và chọn mẫu. | Kiểm tra dữ liệu cùng TV2. Viết động cơ, nghiên cứu liên quan và phương pháp. |
-| TV2 | Thu thập văn bản, chia dữ liệu, tạo lỗi gõ và kiểm tra giữ nguyên ý nghĩa. | Kiểm tra bảng đánh giá cùng TV4. Viết phần dữ liệu và cách tạo nhiễu. |
-| TV3 | Môi trường, lượng tử hóa, lưu checkpoint và điều phối lượt GPU. | Kiểm tra mã chọn mẫu cùng TV1. Viết thiết lập thực nghiệm và chi phí tính toán. |
-| TV4 | Chấm trắc nghiệm, thống kê, đo tốc độ/bộ nhớ và tích hợp báo cáo. | Kiểm tra checkpoint cùng TV3. Viết kết quả, hạn chế và ghép slide. |
+### 1.1. Đầu ra dùng tiếp từ ngày 1–7
 
-**Tiêu chí hoàn thành** là thí nghiệm có đối chứng và có thể kiểm tra lại. Khi phương pháp đề xuất cho kết quả ngang hoặc thấp hơn đối chứng, nhóm vẫn phân tích nguyên nhân và báo cáo đầy đủ.
+Số liệu lấy từ [nghiệm thu Kaggle ngày 15/12/2026](docs/week1_kaggle_results.md) và [bản rà soát sau lọc](docs/week1_review.md). Ưu tiên bản sau lọc khi phân tích dev. Lưu riêng kết quả gốc để tái lập.
 
-## Thiết kế thí nghiệm
+| Phụ trách | Đã hoàn thành | Đầu ra dùng tiếp |
+|---|---|---|
+| [TV1](docs/tv1_week1.md) | Đã viết ba câu hỏi ban đầu và đối chiếu nghiên cứu liên quan. Kiểm tra 60/60 trường hợp che nhãn trên 20 đoạn, chấm 1.000 đoạn bằng FP16 với cùng 64 token đích, tái tạo khớp 9/9 manifest. | `outputs/week1/scoring/full/` chứa điểm và token ID. `outputs/week1/selections/` chứa 9 manifest, mỗi bản 158–162 chuỗi và 65.536 token. |
+| [TV2](docs/tv2_week1.md) | Thu thập Wikipedia tiếng Việt, lọc trùng, chia Belebele theo đoạn, sinh lỗi cố định, lưu nguồn và metadata. Đã có phiếu thứ nhất và danh sách loại tạm. | [Phiên bản dữ liệu](data/tv2/version.json), [ID và điều kiện còn dùng](data/tv2/active_manifest.jsonl), [nhật ký phân xử](data/tv2/adjudication.json). |
+| [TV3](docs/tv3_week1.md) | Kiểm tra đầu vào cho 9 lượt chính. Lượng tử hóa, lưu và nạp lại thành công một bản thử `mixed_sensitive`, seed 17, 16 chuỗi, 6.525 token trên Tesla T4. | [Cấu hình AWQ](quant/config/awq_w4a16.json), `outputs/week1/quant_trial/`, log và dự toán GPU. Tách riêng thư mục chạy chính để tránh trùng tên S17. |
+| [TV4](docs/tv4_week1.md) | Kiểm nhãn 20 câu, xử lý một câu dev có nhiều đáp án hợp lý. Chốt prompt và cách chấm A–D, chạy 6 lượt dev cho FP16 và AWQ thử. Sau lọc còn 1.070 dự đoán, đạt 156/156 kiểm tra. | [Cấu hình đánh giá](eval/config/eval.yaml), [thống kê dữ liệu](eval/data/split_summary.json), `outputs/week1_reviewed/per_item/` và kết quả đo tài nguyên. |
 
-Được chốt trước khi chạy tập kiểm thử cuối.
+Các đường dẫn `outputs/` trỏ đến dữ liệu cục bộ. Khi chuyển máy, dùng gói `week1_acceptance_outputs.zip` và quy trình kiểm tra trong hai báo cáo trên. Dữ liệu minh họa trong `examples/` chỉ dùng để thử mã.
 
-| Cấu hình | Tập hiệu chuẩn | Phép so sánh cần trả lời |
-| --- | --- | --- |
-| FP16 | Mô hình gốc, một lần đánh giá tham chiếu. | Mức chất lượng trước lượng tử hóa trên từng loại đầu vào. |
-| Chuẩn ngẫu nhiên | 100% token từ văn bản chuẩn. | Mốc của quy trình hiệu chuẩn thông thường. |
-| Hỗn hợp ngẫu nhiên | 50% token chuẩn, 25% bỏ dấu, 25% lỗi đảo ký tự. Lấy mẫu ngẫu nhiên. | Đưa đầu vào có lỗi vào hiệu chuẩn có tác dụng gì? |
-| Hỗn hợp theo độ nhạy | Cùng tỷ lệ 50/25/25. Chọn mẫu có lỗi trong nhóm 25% điểm nhạy cao nhất, theo từng nguồn hoặc chủ đề. | Tiêu chí chọn mẫu có giúp hơn hỗn hợp ngẫu nhiên? |
+### 1.2. Quy mô sau lọc và kết quả thăm dò
 
-Ba tỷ lệ và ngưỡng 25% là lựa chọn khởi đầu của kế hoạch. Mỗi seed dùng chung phần văn bản chuẩn giữa hai cấu hình hỗn hợp, cùng số token cho từng loại lỗi và cùng hạn ngạch nguồn/chủ đề. Trong nhóm điểm cao, lấy mẫu theo seed để đo độ dao động. Nếu điều chỉnh bằng validation, ghi lại rồi cố định trước test.
+Belebele tiếng Việt có 900 câu trên 488 đoạn. Nhóm chia theo đoạn trước khi sinh lỗi. Có 10 câu thiếu vị trí đảo hợp lệ. Bản tạm loại thêm ba câu gốc ở mọi điều kiện và một biến thể mất dấu. Giữ nguyên nhãn nguồn.
 
-TV2 chuẩn bị khoảng 1.000 đoạn ứng viên từ văn bản tiếng Việt có nguồn rõ ràng, chẳng hạn Wikipedia. Chia theo tài liệu gốc, loại trùng và gần trùng với bộ đánh giá trước khi tạo biến thể. TV1 chấm điểm cả kho một lần và lưu lại để dùng cho các seed.
+| Tập | Đoạn | Câu gốc trước lọc | Chuẩn sau lọc | Mất dấu | Đảo ký tự | ID chung cả ba |
+|---|---:|---:|---:|---:|---:|---:|
+| Dev | 98 | 180 | 179 | 179 | 177 | 177 |
+| Test, vẫn khóa | 390 | 720 | 718 | 717 | 710 | 709 |
 
-Điểm nhạy đo mức tăng loss khi dự đoán cùng phần tiếp nối, tính riêng từng loại lỗi. Với mỗi đoạn, tách phần đầu x và phần tiếp nối t khoảng 64 token. Tạo lỗi trên x, rồi chạy FP16 để tính loss trung bình của t trong hai điều kiện. Các token của x được che khỏi loss. Ghép cùng dãy token t sau từng prefix để giữ mục tiêu dự đoán giống nhau.
+| Điều kiện dev | FP16 đúng | AWQ thử đúng | AWQ thử trừ FP16 (điểm phần trăm) |
+|---|---:|---:|---:|
+| Chuẩn | 129/179 (72,07%) | 108/179 (60,34%) | −11,73 |
+| Mất dấu | 124/179 (69,27%) | 109/179 (60,89%) | −8,38 |
+| Đảo ký tự | 129/177 (72,88%) | 106/177 (59,89%) | −12,99 |
+
+**Vì sao cần theo dõi từng câu?** Ghép các tệp `fp16__seed-0__*__dev.csv` sau lọc theo `item_id`, kiểm tra cùng đoạn và nhãn, rồi so sánh `pred` giữa câu chuẩn và từng biến thể. Mẫu số của câu chuẩn thay đổi theo số cặp hợp lệ.
+
+| Lỗi | Cặp | Đúng trước → sau | Đúng → sai | Sai → đúng | Đổi sang đáp án sai khác | Tổng đổi đáp án |
+|---|---:|---:|---:|---:|---:|---:|
+| Mất dấu | 179 | 129 → 124 | 8 | 3 | 1 | 12 (6,70%) |
+| Đảo ký tự | 177 | 128 → 129 | 6 | 7 | 0 | 13 (7,34%) |
+
+Khi đảo ký tự, FP16 đúng thêm một câu xét trên tổng số, nhưng có sáu câu chuyển từ đúng sang sai. Kết quả dev này gợi ý phân tích biên đáp án và tính nhất quán ở RQ1. Checkpoint thử chỉ dùng khoảng 10% ngân sách, chưa có đối chứng R tương ứng. Chưa thể kết luận về hiệu quả của S.
+
+### 1.3. Hoàn tất kiểm duyệt và bảo toàn kết quả đã có
+
+1. **TV2 đọc độc lập** 100 cặp, 50 cặp mỗi lỗi, theo [hướng dẫn rà soát](docs/week1_review.md). Dùng `dist/week1_review_tv2.zip` hoặc tạo gói bằng `python scripts/build_week1_review.py` khi phiếu còn trống. Ghi `keep`, `revise` hoặc `exclude`, lý do, người đọc và ngày trước khi xem phiếu thứ nhất. Không dùng dự đoán mô hình để xét giữ câu.
+2. **TV1 và TV2 đối chiếu** theo `pair_id`, tính tỷ lệ trùng quyết định trước phân xử cho toàn mẫu và từng lỗi. Phiếu đầu do Codex AI thực hiện. Ghi rõ vai trò AI và giới hạn của mẫu gồm 17 cặp dev, 83 cặp test. Việc đọc mẫu test phục vụ kiểm nghĩa, không dùng để chọn mô hình, chỉnh prompt hay tối ưu ngưỡng.
+3. **Phân xử và khóa dữ liệu.** Giữ hai quyết định ban đầu. Ghi kết luận chung `keep` hoặc `exclude` ở `adjudication` của cả hai phiếu, cập nhật lý do bất đồng, danh sách loại và ngày trong `adjudication.json`. Nếu phải sửa nội dung, lập phiên bản mới và duyệt lại cặp bị ảnh hưởng. Chạy `python scripts/freeze_week1.py` sau khi hoàn tất, xác nhận `status=frozen`.
+4. **TV4 kiểm tra lại** theo [quy trình CPU](docs/week1_review.md), đồng bộ Parquet, mã kiểm tra, số cặp và bảng dev trong thư mục mới. TV3 đóng gói lại sau khi kiểm tra đạt. Khóa dữ liệu và cho phép chấm test là hai quyết định riêng. Chỉ mở test khi đủ điều kiện ở mục 6.
+
+| Phạm vi thay đổi | Cách xử lý |
+|---|---|
+| Chỉ thay danh sách giữ hoặc loại | Lọc lại các dự đoán có sẵn theo ID nếu đầu vào, nhãn, prompt và mô hình khớp. Tính lại các bảng, giữ bản gốc. |
+| Đổi nội dung câu hỏi, biến thể đánh giá hoặc prompt | Tạo phiên bản mới, chấm lại phần bị ảnh hưởng cho mọi cấu hình liên quan. Giữ điểm và manifest nếu kho hiệu chuẩn, mô hình và tokenizer không đổi. |
+| Đổi kho, lỗi trên kho, tokenizer hoặc cách tính điểm | Chấm lại phần bị ảnh hưởng, tạo và soát lại manifest. Chạy lại checkpoint và đánh giá phụ thuộc vào đầu vào đã thay đổi. |
+
+## 2. Thiết kế và câu hỏi nghiên cứu
+
+### 2.1. Bốn cấu hình
+
+F là mô hình ngôn ngữ lớn (LLM) gốc. C, R và S là các bản lượng tử hóa trọng số 4-bit bằng AWQ. Ký hiệu C17, R17 và S17 chỉ ba bản chính với seed chọn mẫu 17, tương tự cho 42 và 2026.
+
+| Ký hiệu | ID trong mã | Dữ liệu hiệu chuẩn | Số bản |
+|---|---|---|---:|
+| F | `fp16` | Mô hình gốc dùng chung cho mọi so sánh. Seed 0 là mã tham chiếu. | 1 |
+| C | `clean_random` | Chọn ngẫu nhiên 65.536 token văn bản chuẩn. | 3 |
+| R | `mixed_random` | Chọn ngẫu nhiên 32.768 token chuẩn, 16.384 token từ đoạn mất dấu, 16.384 token từ đoạn đảo ký tự. | 3 |
+| S | `mixed_sensitive` | Giữ đúng phần chuẩn và hạn ngạch của R. Với mỗi loại lỗi, lấy ngẫu nhiên trong 25% đoạn có điểm nhạy cao nhất của từng nhóm nguồn. | 3 |
+
+- **Mô hình.** `Qwen/Qwen2.5-1.5B-Instruct`, revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` cho mô hình và tokenizer. F chạy FP16 với SDPA. TV3 dùng AWQ W4A16 qua `llmcompressor`, BF16 khi tìm tỷ lệ, SDPA, nhóm 128, đối xứng, `duo_scaling=both`, bỏ qua `lm_head`. Ghi dtype thực khi nạp lại từng checkpoint.
+- **Chọn mẫu.** Các seed 17, 42, 2026 chỉ thay đổi lựa chọn dữ liệu. Seed dữ liệu 17 kết hợp ID và loại lỗi giữ cố định biến thể. Trong nguồn `viwiki`, S có 250 ứng viên cho mỗi lỗi. Xếp giảm dần, phân xử hòa bằng ID, lấy không hoàn lại trong từng loại. Kiểm tra mức trùng giữa các seed và phân bố độ dài, số lần sửa của R và S.
+- **Ngân sách.** Tỷ lệ 50/25/25 tính theo token của các đoạn thuộc mỗi điều kiện. Đếm sau cắt, loại padding, tối đa 512 token/chuỗi. [Bộ chọn mẫu](vi_typo_calib/selection.py) chỉ cắt đuôi phần tiếp nối nếu cần, giữ nguyên phần đầu và ít nhất một token đích. TV3 dùng trực tiếp `token_ids` theo [hợp đồng dữ liệu](docs/data_contract.md).
+
+### 2.2. Giả thuyết và phép đo
+
+[Ba câu hỏi tuần 1](docs/tv1_week1.md) tập trung vào chênh lệch so với FP16, vai trò của hỗn hợp và cách chọn mẫu. Bản này giữ các phép so sánh đó ở RQ2–RQ3 và bổ sung phân tích ngôn ngữ ở RQ1. **H1a, H1b và cách tổng hợp chỉ số được cụ thể hóa sau khi xem dev**, trước khi chấm test. Ghi phiên bản và ngày chốt của các quyết định này.
+
+| Câu hỏi | Giả thuyết có hướng | Phép đo | Phụ trách |
+|---|---|---|---|
+| RQ1. Lỗi ảnh hưởng thế nào đến việc hiểu câu hỏi của F? | **H1a.** Mất dấu làm giảm trung bình biên của nhãn đúng. | Trung bình $m_F(q)-m_F(T(q))$ dương trên các cặp mất dấu. Báo thêm đảo ký tự, đổi đáp án và tính nhất quán. | TV2, TV4 |
+| RQ1. Thay đổi cách tách token có liên hệ với thay đổi dự đoán? | **H1b.** Mức tăng tương đối số token có tương quan thuận với mức giảm biên nhãn đúng. | Spearman giữa $r_T(q)$ và $m_F(q)-m_F(T(q))$ lớn hơn 0, xét riêng từng lỗi. | TV1, TV2, TV4 |
+| RQ2. Sau lượng tử hóa, nhiễu có làm giảm độ chính xác nhiều hơn? | **H2.** Mức giảm của C lớn hơn F. Kiểm tra thêm liệu trộn dữ liệu nhiễu có thu hẹp mức giảm. | $D_C^T-D_F^T>0$ theo từng lỗi. Báo thêm $D_C^T-D_R^T$ và khoảng cách với F. | TV3, TV4 |
+| RQ3. Chọn theo độ nhạy có giúp trả lời đúng nhiều câu nhiễu hơn chọn ngẫu nhiên? | **H3.** S có độ chính xác trung bình trên hai lỗi cao hơn R. | **Chỉ số chính duy nhất $G>0$**. Đối chiếu $B_T$, độ chính xác câu chuẩn và chi phí chọn mẫu. | TV1, TV4 |
+
+Mục 3 định nghĩa các công thức CT01–CT09. Mục 4 quy định CT10 và cách kết luận. Đóng góp dự kiến là kiểm chứng tiêu chí chọn mẫu trên tiếng Việt, phân tích hành vi đọc hiểu và công bố quy trình tái lập. Giới hạn kết luận trong phạm vi mô hình, phương pháp AWQ, nguồn văn bản và hai kiểu lỗi đã thử.
+
+## 3. Cơ sở lý thuyết và phương pháp
+
+Các nhãn CT01–CT10 là ký hiệu của nhóm. Phần **theo nguồn** nêu kết quả đã công bố, **suy ra** trình bày biến đổi toán học và **nhóm quy ước** nêu lựa chọn cần kiểm chứng. Số trong ngoặc vuông dẫn đến mục 8. Khi trình bày, tập trung vào CT02–CT05, CT07, CT09–CT10. CT01 và CT06 bổ trợ cho cách diễn giải. CT08 là phân tích cơ chế được ưu tiên khi đủ GPU.
+
+### CT01 · Kênh nhiễu và lỗi tiếng Việt · TV2
+
+**Bối cảnh.** Mô hình kênh nhiễu [1] dùng quy tắc Bayes $\hat x=\arg\max_x P(\tilde x\mid x)P(x)$ để suy ra văn bản dự định viết $x$ từ bản quan sát $\tilde x$. Nhóm nghiên cứu chiều tạo nhiễu $\tilde x=T(x)$ trên văn bản đã biết. Các tỷ lệ dưới đây là quy ước mô phỏng, chưa phản ánh tần suất gõ sai thực tế.
+
+**Giữ quy tắc tuần 1** theo [mã tạo lỗi](vi_typo_calib/noise.py). Văn bản ở dạng NFC. Đơn vị sửa là chuỗi chữ cái viết thường, có thể chỉ là một tiếng của từ đa tiếng [2]. Bỏ qua số, chuỗi chứa chữ hoa và vùng tên riêng được bảo vệ. Lưu số vị trí đủ điều kiện, vị trí đã sửa và tỷ lệ thực trong `noise_metadata`.
+
+| Biến thể | Điều kiện và thao tác |
+|---|---|
+| `strip_diacritics` | Bỏ dấu thanh và dấu chữ, gồm chuyển đ thành d, ở khoảng 10% đơn vị có dấu. Phân tích trường hợp có nhiều cách phục hồi dấu [3]. |
+| `swap_adjacent` | Đảo hai ký tự kề nhau khác nhau ở khoảng 5% đơn vị dài từ bốn ký tự và có thể đảo. |
+
+Với $k$ đơn vị đủ điều kiện và tỷ lệ $p$, số lần sửa là $\max(1,\lfloor kp+0{,}5\rfloor)$ khi $k>0$. Khi $k=0$, đánh dấu thiếu biến thể. Quy tắc đã tránh làm tròn về 0 trên câu ngắn. Báo mật độ thực riêng cho kho hiệu chuẩn và câu hỏi, giữ nguyên biến thể đã sinh. Trên Belebele chỉ sửa câu hỏi, giữ đoạn đọc, lựa chọn và nhãn.
+
+### CT02 · Bảo toàn nghĩa và kiểm thử hành vi · TV2, TV4
+
+**Theo nguồn.** Ribeiro và cs. (2020) [4], §2.2, phân biệt phép thử bất biến (INV) và phép thử kỳ vọng có hướng (DIR). Nguyen và cs. [2] và Le-Hong [3] giải thích đặc điểm tách tiếng và nhập nhằng khi viết thiếu dấu.
+
+**Nhóm quy ước.** Với đoạn văn $p$, câu hỏi $q$, lựa chọn $O$ và nhãn đúng $y$, điều kiện giữ một biến thể nhiễu là
 
 $$
-
-s(x)= \operatorname{loss}_{\mathrm{FP16}}\!\left(t\mid x_{\text{có lỗi}}\right) -\operatorname{loss}_{\mathrm{FP16}}\!\left(t\mid x_{\text{chuẩn}}\right).
-
+y(p,q,O)=y(p,T(q),O).
 $$
 
-Điểm này phản ánh độ nhạy với lỗi của mô hình gốc. Giá trị của nó đối với lượng tử hóa là giả thuyết được kiểm chứng bằng đối chứng hỗn hợp ngẫu nhiên. Tăng điểm chọn mẫu không bảo đảm tăng accuracy.
+Đây là nhận định về nhãn của con người. Việc mô hình dự đoán giống nhau trên hai đầu vào là một kết quả cần đo. Không thể dùng tính nhất quán của mô hình để quyết định giữ câu nào.
 
-| Loại đầu vào | Quy tắc khởi đầu |
-| --- | --- |
-| Chuẩn | Giữ văn bản gốc đã làm sạch. |
-| Bỏ dấu | Bỏ dấu ở khoảng 10% từ có dấu. Ghi tỷ lệ thực tế sau làm tròn theo độ dài câu. |
-| Lỗi gõ | Đảo hai ký tự kề nhau trong khoảng 5% từ có ít nhất 4 ký tự. Chọn vị trí làm thay đổi từ. |
+*Ví dụ tự soạn.* Thư viện mở lúc 8 giờ, đóng lúc 17 giờ. “Thư viện đóng cửa lúc mấy giờ?” và “Thư viện dong cửa lúc mấy giờ?” cùng có đáp án 17 giờ. Khi thay “đóng” bằng “mở”, đáp án phải chuyển thành 8 giờ. Một hệ thống luôn chọn 17 giờ sẽ trượt phép thử cuối.
 
-Khi kiểm thử đọc hiểu, chỉ tác động lên câu hỏi. Giữ đoạn văn, các lựa chọn và nhãn đáp án đúng như nguồn. Bảo vệ số và tên riêng đã đánh dấu. TV1 và TV2 kiểm tra các biến thể có mơ hồ hoặc đổi nghĩa. Quyết định giữ/loại được ghi trước khi xem dự đoán test, áp dụng giống nhau cho mọi mô hình.
+**Phép thử hành vi bổ sung.** Mỗi thành viên soạn 5 nhóm câu ngoài Belebele, mỗi nhóm có câu chuẩn, mất dấu, đảo ký tự và một câu đổi nghĩa có đáp án mới. TV2 duyệt nhãn, cân bằng vị trí đáp án và khóa 20 nhóm trước test. Với F và C/R/S seed 17, báo tỷ lệ đúng đồng thời trên từng cặp chuẩn–lỗi (INV) và chuẩn–đổi nghĩa (DIR), kèm số nhóm. Chấm riêng 80 đầu vào × 4 mô hình, tối đa 320 dự đoán. Không gộp vào $G$.
 
-## Tuần 1
+### CT03 · Độ thay đổi số token và tương quan hạng · TV2, TV1
 
-Hoàn thành dữ liệu, môi trường và một vòng chạy thử từ đầu đến cuối.
+**Động cơ từ nguồn.** Chai và cs. (2024) [5], §5, nghiên cứu ảnh hưởng của biến đổi ở cấp ký tự và token. **Nhóm quy ước** đo thay đổi tương đối bằng công thức dưới đây, ký hiệu TIR trong đề tài. Không gán công thức này cho Chai và cs.
 
-| TV | Công việc theo ngày | Đầu ra bàn giao vào cuối tuần |
-| --- | --- | --- |
-| TV1 | Ngày 1–2 đọc AWQ và các bài về chọn dữ liệu hiệu chuẩn, viết ba câu hỏi nghiên cứu. Ngày 3–5 cài điểm nhạy với cùng continuation, thử trên 20 đoạn và kiểm tra mask. Ngày 6–7 chấm kho ứng viên, tạo mã chọn mẫu theo seed. | Mô tả phương pháp, bảng đối chiếu nghiên cứu liên quan, mã tính điểm và bảng điểm theo ID. |
-| TV2 | Ngày 1–3 thu thập và chuẩn hóa 1.000 đoạn, lưu nguồn và ID tài liệu. Tạo manifest chia dữ liệu. Ngày 4–5 cài hai loại lỗi và tham số seed. Ngày 6–7 cùng TV1 kiểm tra mẫu, sửa quy tắc và đóng băng dữ liệu. | Kho ứng viên, mã tạo lỗi, manifest dev/test, nhật ký loại trùng và kiểm tra ý nghĩa. |
-| TV3 | Ngày 1–2 tạo môi trường, tải mô hình và thử AWQ trên 8–16 chuỗi. Ngày 3 lưu rồi nạp lại checkpoint để đánh giá. Ngày 4–5 ghi thời gian, VRAM và xử lý lỗi tương thích. Ngày 6–7 tạo runner theo cấu hình và cơ chế lưu tiến độ. | Môi trường khóa phiên bản, checkpoint chạy thử, cấu hình lượng tử hóa và dự toán giờ GPU. |
-| TV4 | Ngày 1–3 dựng bộ chấm Belebele tiếng Việt và kiểm tra nhãn thủ công trên 20 câu. Ngày 4–5 chạy FP16 trên dev, kiểm tra prompt và token nhãn đáp án. Ngày 6–7 nhận checkpoint của TV3, kiểm thử đường đi dữ liệu đến kết quả. | Mã đánh giá, prompt cố định, kết quả từng câu dạng bảng và mẫu đo bộ nhớ/độ trễ. |
+$$
+r_T(u)=\frac{N(T(u))-N(u)}{N(u)},\qquad N(u)=\text{số token của }u,\quad N(u)>0.
+$$
 
-**Ngày 1** cả nhóm chốt ID cấu hình, seed 17/42/2026, trách nhiệm viết và lịch GPU. TV2 bàn giao 20 đoạn mẫu sớm để TV1 và TV4 lập trình song song. TV3 bàn giao checkpoint chạy thử ngay sau khi nạp lại thành công.
+Dùng tokenizer đã chốt, không thêm token đặc biệt. Ở kho ứng viên, $u=x$ là phần đầu văn bản. Ở Belebele, $u=q$ chỉ là câu hỏi. Tính lại từ văn bản câu hỏi, tránh dùng `n_prompt_tokens` của cả prompt. Số token giữ nguyên vẫn có thể đi kèm đổi ID token. Ví dụ 10 thành 12 token tương ứng $r_T=0{,}2$.
 
-**Ngày 3** TV3 báo tổng thời gian dự kiến từ chạy thử. Nhóm xác nhận quota đủ cho 9 lần lượng tử hóa, đánh giá và khoảng 25% dự phòng. Nếu AWQ vướng tương thích sau hai ngày xử lý, kiểm tra một triển khai khác. Khi cần chuyển sang GPTQ, chốt trước ngày 5 và áp dụng đồng nhất cho các cấu hình.
+**Theo nguồn và áp dụng.** Zar (2014) [17] trình bày tương quan Spearman dưới dạng tương quan Pearson trên hạng. Nhóm dùng hạng trung bình khi có giá trị trùng nhau,
 
-**Ngày 7** nghiệm thu bằng một vòng nhỏ gồm tạo dữ liệu, chọn mẫu, lượng tử hóa, nạp lại và chấm điểm. TV1 kiểm tra mask loss, TV2 kiểm tra ID và dữ liệu, TV3 kiểm tra checkpoint, TV4 kiểm tra kết quả câu hỏi.
+$$
+\rho_s(a,b)=\operatorname{corr}_{Pearson}\big(\operatorname{rank}(a),\operatorname{rank}(b)\big).
+$$
 
-Mẫu kiểm tra dữ liệu gồm ít nhất 100 câu hỏi biến thể, chia đều hai loại lỗi, do TV1 và TV2 đọc độc lập rồi giải quyết bất đồng. Với câu còn mơ hồ, sửa quy tắc hoặc ghi quyết định loại cặp. Giữ các mẫu minh họa và số lượng bị loại trong báo cáo.
+Trên các đoạn ứng viên, xét $a=r_T(x)$ và $b=s_T(x,t)$ ở CT05. Trên câu hỏi, xét $a=r_T(q)$ và $b=m_F(q)-m_F(T(q))$ ở CT09. Tính riêng từng loại lỗi, không ghép hai kho khác ID. Nếu một biến hằng, ghi “không xác định”. Tương quan chỉ là bằng chứng liên hệ.
 
-## Tuần 2
+### CT04 · Mô hình ngôn ngữ tự hồi quy và mất mát · TV1
 
-Hoàn thành các lần lượng tử hóa chính và kiểm tra kết quả trên validation.
+**Theo nguồn.** Bengio và cs. (2003) [6], tr. 1138 và 1141–1142, dùng quy tắc chuỗi và log-likelihood trung bình. Với phần đầu $x$, phần tiếp nối $t=(t_1,\ldots,t_L)$, nhóm áp dụng cho token của F và lấy dấu âm để có NLL trung bình
 
-| TV | Công việc theo ngày | Đầu ra bàn giao vào cuối tuần |
-| --- | --- | --- |
-| TV1 | Ngày 8 chốt bảng điểm và ba bộ chọn mẫu. Ngày 9–11 kiểm tra so sánh công bằng giữa hai hỗn hợp, tính chi phí chọn mẫu. Ngày 12–14 viết phương pháp và dùng đối chứng hỗn hợp ngẫu nhiên để phân tích vai trò của tiêu chí chọn mẫu. | Manifest hiệu chuẩn cho từng seed, mô tả thuật toán và bảng chi phí chấm điểm. |
-| TV2 | Ngày 8–9 kiểm tra tổng token hữu ích sau tokenize/cắt/đóng gói cho từng cấu hình. Ngày 10–12 rà nguồn, trùng lặp và câu có lỗi đáng ngờ trên dev. Ngày 13–14 kiểm tra đóng băng dữ liệu test trước khi có dự đoán. | Báo cáo phân bố nguồn/độ dài/loại lỗi, bảng token và phiên bản dữ liệu cuối. |
-| TV3 | Ngày 8–10 chạy ba cấu hình ở seed 17 và đánh giá dev sau mỗi bản. Ngày 11–13 chạy seed 42 và 2026 khi vòng đầu hợp lệ. Ngày 14 kiểm kê checkpoint, log và lượt cần chạy lại. | 9 checkpoint chính, log thời gian/VRAM, manifest lượt chạy thành công hoặc thất bại. |
-| TV4 | Ngày 8–10 kiểm tra đầu ra seed đầu tiên trên dev và mã thống kê. Ngày 11–13 kiểm tra đủ dự đoán, ghép ID đúng, chạy lại một phần trên checkpoint đã tải lại. Ngày 14 chốt tập test, prompt và quy trình phân tích. | Bảng kiểm chất lượng lượt chạy, mã bootstrap theo đoạn văn, biểu đồ thử trên dev. |
+$$
+P_F(t\mid x)=\prod_{i=1}^{L}P_F(t_i\mid x,t_{<i}),\qquad
+\ell_F(t\mid x)=-\frac{1}{L}\sum_{i=1}^{L}\log P_F(t_i\mid x,t_{<i}).
+$$
 
-| Khoảng ngày | Ưu tiên sử dụng GPU | Phụ thuộc trước khi chạy |
-| --- | --- | --- |
-| 8–10 | Ba bản 4-bit của seed 17 | Kho ứng viên và mã chọn mẫu đã chốt. |
-| 11–13 | Sáu bản của seed 42 và 2026 | Vòng seed 17 đã nạp lại và chấm đúng. |
-| 14 | Lượt lỗi và lượt kiểm chứng | Kiểm kê log, trạng thái và quota còn lại. |
+**Triển khai đã kiểm tra.** [Cấu hình TV1](configs/tv1_week1.json) dùng văn bản thô, mô hình đóng băng, log tự nhiên, NLL tính bằng FP32 theo nat/token. Tách $t$ một lần, ghép cùng 64 token ID sau từng phần đầu được tokenize riêng. Che nhãn của phần đầu và padding, giữ attention trên phần đầu. Vị trí cuối phần đầu dự đoán token đầu tiên của $t$. Giới hạn 512 token áp dụng cho cả chuỗi. Bước tính điểm luôn dùng đủ 64 token đích.
 
-Một lượt GPU có một người vận hành do TV3 điều phối. Những người khác làm dữ liệu, thống kê và viết bằng CPU trong thời gian đó. Sau mỗi lượt, lưu checkpoint, cấu hình, log và dự đoán vào nơi nhóm dùng chung. Khi notebook mất phiên, tiếp tục từ trạng thái đã hoàn tất.
+### CT05 · Điểm nhạy dùng chọn dữ liệu · TV1
 
-Tổng ngân sách dự kiến gồm thời gian chấm điểm kho ứng viên, 9 lần lượng tử hóa, đánh giá FP16 cùng 9 checkpoint và benchmark. Dùng thời gian đo ở tuần 1 để tính lại, cộng khoảng 25% dự phòng. Số giờ GPU thực tế và quota của tài khoản quyết định khả năng hoàn thành lịch.
+**Nghiên cứu liên quan.** Moore và Lewis (2010) [7], §2 tr. 221, xếp hạng câu bằng hiệu cross-entropy giữa hai mô hình khác miền. Fernandes và cs. (2021) [8], §3.1, đo thay đổi log-xác suất của cùng bản dịch khi thêm hoặc bỏ ngữ cảnh, có thiết lập dùng chung một mô hình.
 
-**Cổng ngày 14** yêu cầu các cấu hình chính đủ ba seed và mỗi bản nạp lại được. Quyết định thí nghiệm bổ sung được đưa ra trên validation. Nhóm lưu biên bản chốt protocol trước lần chạy test cuối.
+**Nhóm quy ước rồi suy ra.** Lấy hiệu NLL của cùng phần tiếp nối dưới hai ngữ cảnh. Thay CT04 vào định nghĩa và dùng quy tắc trừ logarit.
 
-## Tuần 3
+$$
+\begin{aligned}
+s_T(x,t)&=\ell_F(t\mid T(x))-\ell_F(t\mid x)\\
+&=\frac{\log P_F(t\mid x)-\log P_F(t\mid T(x))}{L}\\
+&=\frac{1}{L}\log\frac{P_F(t\mid x)}{P_F(t\mid T(x))}.
+\end{aligned}
+$$
 
-Hoàn thành đánh giá cuối, phân tích và bàn giao báo cáo cùng mã nguồn.
+Điểm dương nghĩa là F gán xác suất thấp hơn cho cùng phần tiếp nối sau khi thêm lỗi. Ví dụ NLL từ 1,8 lên 2,1 cho $s_T=+0{,}3$ nat/token. Giữ cả điểm âm. Cần bảo toàn đúng biến thể đã chấm khi đóng gói cho AWQ. Nếu gọi lại bộ sinh lỗi với seed khác, mẫu đưa vào AWQ có thể khác mẫu được xếp hạng.
 
-| TV | Công việc theo ngày | Đầu ra cuối cùng |
-| --- | --- | --- |
-| TV1 | Ngày 15–17 đọc kết quả và phân tích các trường hợp chọn mẫu gây giảm chất lượng. Ngày 18–19 hoàn thiện phương pháp, nghiên cứu liên quan và giới hạn tính mới. Ngày 20–21 cùng nhóm phản biện và diễn tập. | Phần phương pháp và thảo luận, lời giải thích cho kết quả thuận lợi hoặc bất lợi. |
-| TV2 | Ngày 15–17 thống kê câu hợp lệ và loại lỗi trên dữ liệu đã chốt, đối chiếu checksum phiên bản. Ngày 18–19 viết phần dữ liệu, chuẩn bị ví dụ có nguồn. Ngày 20–21 kiểm tra gói dữ liệu và tái lập một bước tiền xử lý. | Dữ liệu có manifest, bộ tạo lỗi, bảng thống kê và ví dụ phân tích đã kiểm tra ý nghĩa. |
-| TV3 | Ngày 15–17 điều phối đánh giá test và đo VRAM/độ trễ. Ngày 18–19 cùng TV4 tái lập một cấu hình từ checkpoint đã lưu. Ngày 20–21 chuẩn bị chạy minh họa và hướng dẫn cài đặt. | Checkpoint có log, số đo tài nguyên, README và minh họa suy luận thực tế. |
-| TV4 | Ngày 15–17 chấm test cho FP16 và 9 bản 4-bit, tính khoảng tin cậy và vẽ biểu đồ. Ngày 18–19 tích hợp các phần viết. Ngày 20–21 ghép slide, rà bảng số và diễn tập trình bày. | Kết quả từng câu, bảng tổng hợp, báo cáo, slide và nhật ký tái lập. |
+**Phạm vi đóng góp.** Nhóm vận dụng ý tưởng chênh lệch cross-entropy [7] và so cùng đầu ra dưới hai ngữ cảnh [8] trên một mô hình FP16. Ngưỡng 25% và cách pha trộn là lựa chọn thực nghiệm. Trên kho tuần 1, điểm trung bình khi mất dấu là +0,03333 nat/token (758/1.000 đoạn dương), khi đảo ký tự là +0,00658 (613/1.000 đoạn dương). Các số này mô tả F trên Wikipedia. Giá trị của việc chọn mẫu phải đo trên Belebele bằng S so với R.
 
-Belebele tiếng Việt có 900 câu. Nhóm chia cố định theo đoạn văn gốc thành khoảng 20% dev và 80% test, rồi mới sinh biến thể. Số câu thực tế tùy kích thước nhóm đoạn văn. Báo cáo đây là phép chia nội bộ từ benchmark, kèm ID và số câu của từng phần. Kết quả cuối phản ánh phần test giữ lại.
+### CT06 · Khi nào điểm nhạy liên hệ với phân kỳ KL? · TV1
 
-Mỗi checkpoint được chấm trên ba điều kiện đầu vào chuẩn, bỏ dấu và lỗi gõ. Nếu test có khoảng 720 câu, tổng khối lượng xấp xỉ 10 × 720 × 3 = 21.600 dự đoán. FP16 dùng một bộ kết quả tham chiếu chung. Mỗi câu của mọi cấu hình sử dụng cùng biến thể lỗi và prompt.
+**Suy ra từ [9, 10].** Với $x,T(x)$ cố định và các chuỗi dài $L$, đặt $P(t)=P_F(t\mid x)$ và $Q(t)=P_F(t\mid T(x))$. Lấy kỳ vọng CT05 theo $t\sim P$ cho ta đẳng thức sau.
 
-TV4 chọn đáp án theo log-prob của nhãn A/B/C/D trong cùng mẫu chat. Kiểm tra cách tokenizer mã hóa nhãn. Nếu nhãn gồm nhiều token, cộng log-prob theo cùng quy tắc. Lưu cả bốn điểm, nhãn dự đoán và đáp án đúng để phát hiện lỗi chấm.
+$$
+\mathbb E_{t\sim P}[s_T(x,t)]=\frac{1}{L}\sum_t P(t)\log\frac{P(t)}{Q(t)}
+=\frac{D_{\mathrm{KL}}(P\|Q)}{L}.
+$$
 
-Chỉ số chính là accuracy từng điều kiện và chênh lệch giữa hỗn hợp theo độ nhạy với hỗn hợp ngẫu nhiên. Báo cáo trung bình và độ lệch chuẩn qua ba seed. Bootstrap theo cụm đoạn văn, giữ cặp cùng câu giữa các cấu hình và biến thể lỗi, để ước lượng khoảng tin cậy 95% của chênh lệch trung bình qua seed. Ba seed mô tả độ dao động thực nghiệm, mức khái quát còn hạn chế.
+Phần tiếp nối thực tế do tác giả văn bản viết. Vì vậy nhóm báo chênh lệch NLL quan sát được, tránh gọi điểm từng đoạn hoặc trung bình kho là KL của hai phân phối mô hình.
 
-TV3 đo bộ nhớ đỉnh, thời gian chọn mẫu, thời gian hiệu chuẩn và độ trễ. Benchmark FP16 cùng ba cấu hình ở seed 17 trên cùng GPU/backend, với ít nhất 20 prompt cố định, warm-up và ba lượt đo. Báo riêng thời gian đến token đầu, tốc độ sinh và số token sinh thực tế. Ghi mọi khác biệt về thiết bị hoặc cấu hình chạy.
+### CT07 · Sai số lượng tử hóa và mục tiêu AWQ · TV3, TV1
 
-**Ngày 18** hoàn tất bảng kết quả chính. Ngày 20 hoàn tất gói bàn giao. Ngày 21 dành cho kiểm tra cuối và diễn tập, với mỗi người trình bày phần mình phụ trách.
+**Suy ra bằng đại số.** Với ma trận trọng số $W$, các cột của $X$ là activation đầu vào, $Q_4$ gồm lượng tử hóa và khôi phục giá trị để so trong cùng không gian số thực. Khi chưa thêm phép đổi tỷ lệ, sai số bình phương của lớp là
 
-## Các quyết định dự phòng
+$$
+\|WX-Q_4(W)X\|_F^2 = \|(W-Q_4(W))X\|_F^2.
+$$
 
-Giúp giữ được câu hỏi nghiên cứu khi thời gian hoặc tài nguyên thay đổi.
+**Theo nguồn.** Lin và cs. [11], §3.2, phương trình (4)–(5). Dùng $D=\operatorname{diag}(d)$ để phân biệt hệ số tỷ lệ $d$ với điểm chọn mẫu $s_T$. Viết lại mục tiêu ở (4) và miền tìm kiếm ở (5) cho W4A16
 
-| Tình huống | Cách xử lý và người chịu trách nhiệm |
-| --- | --- |
-| VRAM hoặc quota thiếu | TV3 giảm batch/microbatch, thử offload và đo lại. Nếu cần giảm độ dài hoặc ngân sách token, chốt sớm và áp dụng đồng nhất, chạy lại các cấu hình bị ảnh hưởng. Ưu tiên mô hình 1,5B và đối chứng chính. |
-| Lỗi gõ làm đổi nghĩa | TV2 cùng TV1 kiểm tra trước khi xem dự đoán test, giảm mức lỗi hoặc loại cặp theo quy tắc chung. Ghi số lượng, lý do và phạm vi dữ liệu còn lại. |
-| FP16 gần mức đoán ngẫu nhiên | TV4 kiểm tra prompt, nhãn và tokenization trên dev. TV3 thử 3B nếu tài nguyên phù hợp và quyết định trước ngày 5. Báo hạn chế khi khả năng mô hình gốc quá thấp. |
-| Chênh lệch nhỏ hoặc trái kỳ vọng | TV1 và TV4 kiểm tra khoảng tin cậy, phân bố điểm và trường hợp lỗi. Báo đầy đủ cả ba seed và giữ kết luận theo bằng chứng. |
-| Trùng ý tưởng với nghiên cứu trước | TV1 đối chiếu cơ chế chấm điểm, dữ liệu và chỉ số ngay tuần 1. Mô tả đóng góp là kiểm chứng trong bối cảnh tiếng Việt và bộ thí nghiệm tái lập nếu mức mới về thuật toán còn hạn chế. |
+$$
+\mathcal L(d)=\left\|Q_4(WD)D^{-1}X-WX\right\|,\qquad
+d^\star=\arg\min_d\mathcal L(d).
+$$
 
-## Gói bàn giao
+$$
+a_j=\frac1n\sum_{i=1}^n |X_{ji}|,\quad
+d=a^\alpha,\quad
+\alpha^\star=\arg\min_{\alpha\in[0,1]}\mathcal L(a^\alpha).
+$$
 
-Gói bàn giao gồm mã tạo dữ liệu, tính điểm và chọn mẫu, mã lượng tử hóa, mã chấm điểm và phân tích. Mỗi lượt lưu model revision, phiên bản thư viện, GPU, seed, ID dữ liệu, số token, tham số lỗi, cấu hình quantization, prompt, thời gian, bộ nhớ và đường dẫn checkpoint. TV1–TV4 cùng kiểm tra bằng checklist ngày 20.
+Lũy thừa áp dụng riêng cho từng kênh. Bài báo tìm trên lưới. Khi dùng bình phương chuẩn Frobenius rồi chia cho số cột $n$, nhóm có sai số bình phương trung bình theo vector đầu vào. Đó là diễn giải thực nghiệm khi chọn chuẩn Frobenius. Đối chiếu công thức bài báo với cấu hình thực chạy ở mục 2.1, nhất là `duo_scaling=both`, cách tìm tỷ lệ và cắt trọng số.
 
-- Báo cáo có câu hỏi nghiên cứu, nghiên cứu liên quan, dữ liệu, phương pháp, đối chứng, kết quả, chi phí tính toán và hạn chế.
-- Ba biểu đồ chính thể hiện accuracy theo điều kiện đầu vào, chênh lệch của phương pháp đề xuất và chi phí chuẩn bị/triển khai. Mọi số liệu truy được về dự đoán hoặc log.
-- Một người khác người vận hành chạy lại được phần đánh giá của một checkpoint. Tập test và các tham số lựa chọn được ghi phiên bản trước khi đánh giá cuối.
-- Slide có khoảng 10–12 trang, phân công mỗi người trình bày phần chuyên môn. Minh họa gồm một câu chuẩn và một câu có lỗi, kèm cấu hình mô hình.
+**Khoảng trống cần kiểm chứng.** Điểm CT05 đo hành vi dự đoán cuối. CT07 đo sai số ở một lớp. Không có đẳng thức buộc điểm CT05 lớn phải làm CT07 tốt hơn. AWQ §5.3 ghi nhận mức nhạy tương đối thấp với một số thay đổi nguồn dữ liệu. Vì vậy R và S có thể gần điểm nhau.
 
-## Tài liệu tham khảo
+### CT08 · Phân tích activation khi đủ GPU · TV1, TV3
 
-Tài liệu dưới đây phục vụ đọc bài và kiểm tra triển khai. Các lịch ngày, tỷ lệ pha trộn, mức lỗi và ngưỡng chọn mẫu trong kế hoạch là thiết kế thực nghiệm cần xác nhận qua chạy thử. Bài toán tuyển chọn dữ liệu hiệu chuẩn đã có nghiên cứu trước [2–3], nên nhóm cần xác định phần đóng góp cụ thể.
+**Câu hỏi cơ chế.** Nếu S chọn được các ngữ cảnh gần với câu hỏi có lỗi hơn trong không gian activation của F, độ tương đồng giữa S và dev nhiễu có thể cao hơn giữa R và cùng tập dev đó. Đây là phân tích bổ sung ưu tiên sau khi bảo đảm đủ tài nguyên cho chín lượt chính và đánh giá cuối.
 
-[1] Lin và cộng sự. AWQ, phương pháp lượng tử hóa trọng số có xét activation. [Mở nguồn](https://arxiv.org/abs/2306.00978)
+**Theo nguồn và nhóm quy ước.** Trị tuyệt đối trung bình theo kênh đến từ [11, (5)]. He và cs. [12] là động cơ xét tính đại diện và đa dạng. Cosine là phép đo chuẩn [18]. Cách ghép chúng dưới đây do nhóm lựa chọn.
 
-[2] He và cộng sự. Preserving LLM Capabilities through Calibration Data Curation. NeurIPS 2025. [Mở nguồn](https://proceedings.neurips.cc/paper_files/paper/2025/hash/54dcf25318f9de5a7a01f0a4125c541e-Abstract-Conference.html)
+$$
+a_{D,j}^{(l)}=\frac{1}{n_D}\sum_{i\in D}|h_{ij}^{(l)}|,\qquad
+\operatorname{cos}(a,b)=\frac{a^\top b}{\|a\|_2\|b\|_2}.
+$$
 
-[3] Yang và cộng sự. Target-Aware Calibration Data Selection for Preserving Uncertainty in Quantized Language Models. Findings EMNLP 2026. [Mở nguồn](https://aclanthology.org/2026.findings-emnlp.670/)
+Chọn trước ba lớp đại diện đầu, giữa và cuối trên dev, ghi chỉ số lớp và lấy đầu vào phép chiếu truy vấn của F. Với $D$ là tập vị trí token hợp lệ, cộng trị tuyệt đối theo kênh và chia cho số token $n_D$, bỏ padding. Tính riêng cho R, S từ các chuỗi hiệu chuẩn và cho từng loại lỗi dev tại vị trí câu hỏi trong prompt. So cùng lớp, seed và tập đích.
 
-[4] Qwen2.5-1.5B-Instruct, model card. [Mở nguồn](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
+$$
+\Delta_{\cos}^{(l,T)}=\operatorname{cos}(a_S^{(l)},a_{\mathrm{dev},T}^{(l)})
+-\operatorname{cos}(a_R^{(l)},a_{\mathrm{dev},T}^{(l)}).
+$$
 
-[5] Belebele, dữ liệu đọc hiểu đa ngôn ngữ. [Mở nguồn](https://huggingface.co/datasets/facebook/belebele)
+Chạy cặp R17/S17 trước, mở rộng cùng cặp cho các seed khác khi đủ tài nguyên. Báo từng lớp, từng lỗi và các seed đã đo. Vector bằng 0 cho kết quả không xác định. Nêu khác biệt về miền, độ dài và định dạng prompt. Cosine của vector trung bình chỉ cho biết mức tương đồng theo phép đo này, chưa giải thích quan hệ nhân quả hay thay thế kiểm định H3.
 
-[6] LLM Compressor, ví dụ AWQ và cấu hình triển khai. [Mở nguồn](https://docs.vllm.ai/projects/llm-compressor/en/stable/examples/awq/)
+### CT09 · Điểm đáp án, biên phân loại và điều kiện giữ quyết định · TV4
+
+**Theo nguồn.** Bandarkar và cs. [13], Phụ lục A.4.2, chọn nhãn A–D có xác suất cao nhất trong đánh giá có ví dụ trong ngữ cảnh. Nhóm áp dụng quy tắc chấm này trong mẫu chat cố định của Qwen. Với prompt $u$ và chuỗi token nhãn $c_j$, dùng CT04 để tính
+
+$$
+z^M_j=\sum_{k=1}^{|c_j|}\log P_M(c_{j,k}\mid u,c_{j,<k}),\qquad
+\hat y_M=\arg\max_j z^M_j.
+$$
+
+**Triển khai TV4.** Giữ mẫu chat `belebele-vi-mc-v1`, bốn nhãn A–D không có khoảng trắng đầu, mỗi nhãn một token theo [kiểm tra tokenizer](eval/qa/label_token_check.md). Dùng log-xác suất FP32, không cộng điểm token prompt. Kiểm tra các trường hợp hòa, thiếu điểm hoặc prompt bị cắt. Nếu cần NLL trắc nghiệm, chuẩn hóa trên bốn lựa chọn bằng $\mathrm{NLL}_4=\log\sum_j\exp(z_j^M)-z_y^M$.
+
+**Phân biệt hai loại biên.** Với nhãn đúng $y$, Bartlett, Foster và Telgarsky [14], §3.1, định nghĩa biên đa lớp. Với $i^\star,j^\star$ là hạng nhất và nhì của F, Yang và cs. [15], §3.2, dùng biên giữa hai phương án đứng đầu.
+
+$$
+m_M=z_y^M-\max_{j\ne y}z_j^M,\qquad
+\gamma_F=z_{i^\star}^F-z_{j^\star}^F,\qquad
+\delta=\|z^{4b}-z^F\|_\infty.
+$$
+
+- **Biên nhãn đúng.** Theo Bổ đề A.3 của [14], $|m_{4b}-m_F|\le 2\delta$. Cũng có thể thấy trực tiếp vì điểm đúng giảm tối đa $\delta$ trong khi đối thủ mạnh nhất tăng tối đa $\delta$. Do đó $m_F>2\delta$ bảo đảm bản 4-bit trả lời đúng.
+- **Biên hai lựa chọn đầu.** Mệnh đề 1, §3.2 và Mệnh đề 3, §C.2 của [15] cho điều kiện $\delta<\gamma_F/2$ bảo toàn dự đoán đứng đầu. Nếu F sai, bản 4-bit có thể giữ nguyên đáp án sai. Hai loại biên bằng nhau khi F chọn đúng và không hòa điểm.
+
+Ví dụ nhãn đúng là B, điểm A–D của F lần lượt là $(-1{,}2,-1{,}8,-3,-4)$. Khi đó $m_F=-0{,}6$ còn $\gamma_F=0{,}6$. Nếu $\delta=0{,}1$, bản 4-bit vẫn chọn A. Điều kiện này chỉ đủ, không cần thiết. Phải có cả hai bộ điểm mới biết $\delta$ thực tế.
+
+Với H1a và H1b, dùng **biên nhãn đúng** $m_F$ trên từng cặp. Viết gọn $m_F(q)$ cho biên của prompt đầy đủ chứa câu hỏi $q$. Đặt $\Delta m_i^T=m_F(q_i)-m_F(T(q_i))$. Giá trị dương nghĩa là lợi thế của nhãn đúng giảm. Báo cả trường hợp biên giảm nhưng đáp án chưa đổi.
+
+## 4. CT10 · Chỉ số báo cáo và thống kê
+
+### 4.1. So sánh ghép cặp
+
+**Quy ước trong đề tài.** Tính riêng từng lỗi $T$ trên tập $I_T$ gồm các ID có cặp hợp lệ. Cùng một mẫu số cho mọi cấu hình, kể cả khi chấm bản chuẩn đi kèm. Đặt $n_T$ bằng số cặp và $\mathbf1$ là hàm chỉ báo.
+
+$$
+A_M^T=\frac{1}{n_T}\sum_{i\in I_T}\mathbf1[\hat y_M(T(q_i))=y_i],\qquad
+A_M^{0,T}=\frac{1}{n_T}\sum_{i\in I_T}\mathbf1[\hat y_M(q_i)=y_i].
+$$
+
+$$
+D_M^T=A_M^{0,T}-A_M^T,\qquad
+QG_M^T=A_F^T-A_M^T,\qquad
+CR_M^T=\frac1{n_T}\sum_{i\in I_T}\mathbf1[\hat y_M(q_i)=\hat y_M(T(q_i))].
+$$
+
+$D$ là mức giảm do nhiễu, $QG$ là khoảng cách với FP16, $CR$ là tỷ lệ nhất quán theo ý tưởng INV [4]. Các hiệu số và quy tắc gộp dưới đây do nhóm chọn cho thí nghiệm. Nhân chênh lệch tỷ lệ với 100 khi báo cáo bằng điểm phần trăm.
+
+| So sánh | Giá trị dương cho biết điều gì? |
+|---|---|
+| $D_C^T-D_F^T$ | Mô hình lượng tử hóa bằng dữ liệu sạch chịu ảnh hưởng lớn hơn F khi thêm lỗi. |
+| $D_C^T-D_R^T$ | Trộn văn bản lỗi làm giảm mức suy giảm so với chỉ hiệu chuẩn trên văn bản sạch. |
+| $G_T=A_S^T-A_R^T$ | Chọn theo độ nhạy giúp trả lời đúng nhiều câu có lỗi hơn. |
+| $B_T=D_R^T-D_S^T$ | Mức giảm từ đầu vào sạch sang có lỗi nhỏ hơn ở S. |
+
+Với mỗi lỗi, dùng cùng danh sách ID đã khóa cho F, C, R, S và mọi seed. Nếu thiếu dự đoán trên ID hợp lệ, kiểm tra và chạy bù. Khi so trực tiếp mất dấu với đảo ký tự, dùng giao ID của cả ba điều kiện. Báo riêng độ chính xác trên toàn bộ câu chuẩn. Tỷ lệ đổi đáp án là $1-CR_M^T$. Tách đúng → sai, sai → đúng và sai → sai khác đáp án. Dự đoán nhất quán vẫn có thể sai ở cả hai lần.
+
+### 4.2. Chỉ số chính và cách kết luận
+
+**Chỉ số chính của H3 là $G$.** Tính riêng chênh lệch S trừ R cho mỗi seed $b$. Hai loại lỗi có trọng số bằng nhau dù số cặp hợp lệ khác nhau. Mỗi seed cũng có trọng số bằng nhau.
+
+$$
+G=\frac{1}{3}\sum_{b\in\{17,42,2026\}}\frac{G_{\text{mất dấu},b}+G_{\text{đảo},b}}{2}.
+$$
+
+Báo cả từng loại lỗi, từng seed, trung bình và độ lệch chuẩn mẫu qua ba seed. Kiểm tra $B_T=G_T-(A_S^{0,T}-A_R^{0,T})$. Ví dụ giả định, R đạt 60% sạch và 52% nhiễu, S đạt 63% sạch và 54% nhiễu. Quy đổi sang điểm phần trăm, $100G_T=+2$ và $100B_T=-1$. S làm đúng nhiều câu nhiễu hơn, song mức giảm so với câu chuẩn lớn hơn.
+
+**Bootstrap ghép cặp theo đoạn văn.** Dựa trên cách ghép cặp của Koehn [16, §6], lấy mẫu có hoàn lại đúng số đoạn của tập đánh giá. Giữ đủ số lần xuất hiện của đoạn được rút lặp, mọi câu, biến thể, cấu hình và seed đi kèm. Mỗi lần tính lại mẫu số từng lỗi và $G$ từ các câu. Chạy 5.000 lần với seed thống kê cố định, ghi vào biên bản ngày 14. Lấy phân vị 2,5% và 97,5% để lập khoảng tin cậy 95%. Khoảng này phản ánh bất định theo mẫu đoạn văn với ba seed đã chạy.
+
+| Khoảng tin cậy 95% của $G$ | Kết luận cho H3 trên phạm vi đã thử |
+|---|---|
+| Nằm hoàn toàn trên 0 | Có bằng chứng ủng hộ S về độ chính xác trên câu nhiễu. Xem thêm $B_T$ và câu chuẩn trước khi kết luận về khả năng chống chịu lỗi. |
+| Chứa 0 | Chưa đủ bằng chứng xác định chiều khác biệt. Không suy ra hai cách tương đương. |
+| Nằm hoàn toàn dưới 0 | Kết quả đi ngược H3. Phân tích các câu S làm sai trong khi R làm đúng, đối chiếu từng lỗi và seed. |
+
+**Các phân tích bổ trợ.** Báo trung bình $\Delta m^T$ cho H1a, Spearman cho H1b và chênh lệch mức giảm cho H2, kèm số cặp và khoảng tin cậy theo cụm như trên. Tính lại hạng trong mỗi mẫu bootstrap. Ghi số lần không xác định nếu có biến hằng. Nêu rõ các phân tích theo lỗi, độ dài, mức thay đổi token và biên F dùng để giải thích kết quả. Không chọn lại chỉ số chính theo kết quả test.
+
+H1a và H1b dùng một bộ điểm F chung. Với H2, tính hiệu trong từng seed rồi lấy trung bình qua các seed cho từng loại lỗi. So sánh C với F phản ánh cả quy trình lượng tử hóa và cấu hình số học khi chạy. Ghi rõ khác biệt FP16/BF16 khi diễn giải.
+
+**Mở rộng sau CT08 nếu còn thời gian.** Trên kho độc lập với hiệu chuẩn và test, có thể khảo sát tương quan giữa $s_T$ và $q_T=\ell_C(t\mid T(x))-\ell_F(t\mid T(x))$. Hai hiệu chứa cùng hạng $\ell_F(t\mid T(x))$ với dấu trái nhau, có thể tạo tương quan do cách tính. Chỉ dùng để thăm dò.
+
+## 5. Phân công và bàn giao
+
+TV3 điều phối một phiên GPU Kaggle khoảng 16 GB VRAM, mỗi lượt có một người vận hành. TV4 quản lý bộ chấm và tổng hợp kết quả. Các thành viên còn lại phân tích bằng CPU và viết báo cáo trong thời gian máy chạy.
+
+| Thành viên | Trách nhiệm và kiểm tra chéo | Phần trình bày |
+|---|---|---|
+| TV1 | Thiết kế RQ, CT04–06, kiểm tra chọn mẫu với TV3, cùng TV2 phân xử, lập bảng S so với R cùng TV4. | Slide 1–3, động cơ, nghiên cứu liên quan, điểm nhạy và giả thuyết. |
+| TV2 | Dữ liệu, CT01–03, đọc độc lập, kiểm tra ID với TV4, phân tích hiện tượng mất dấu, bộ kiểm thử hành vi. | Slide 4–5, dữ liệu, lỗi tiếng Việt, kiểm nghĩa và sai lệch chọn mẫu. |
+| TV3 | CT07–08 cùng TV1, kiểm manifest, chạy AWQ, lưu và nạp lại checkpoint, đo chi phí theo giao thức TV4. | Slide 6–7, cấu hình thực nghiệm, GPU và minh họa suy luận. |
+| TV4 | CT09–10, kiểm checkpoint với TV3, tính thống kê, ghép biểu đồ, báo cáo, slide và nhật ký tái lập. | Slide 8–11, kết quả, độ bất định, hạn chế và kết luận. |
+
+| Bàn giao | Hạn | Điều kiện nhận |
+|---|---|---|
+| TV1 → TV2, TV3 | Trước lượt chính tương ứng | ID mẫu, loại lỗi, seed, nguồn, điểm, token ID, thứ tự, hạn ngạch và mã kiểm tra khớp manifest. Không dùng dữ liệu thử. |
+| TV2 → TV1, TV4 | Sau phân xử, trước khi chốt ngày 14 | Phiếu độc lập, tỷ lệ đồng thuận, ID bị loại và lý do, số câu từng điều kiện, phiên bản và mã kiểm tra. |
+| TV3 → TV4 | Sau từng lượt | Thư mục riêng theo phương pháp, seed và mã lượt. Có checkpoint, log nạp lại, revision, thư viện, phần cứng, cấu hình, thời gian, VRAM và mã kiểm tra. |
+| TV4 → cả nhóm | Ngày 10, 14, 18 | Dự đoán theo `item_id`, `passage_id`, tập, điều kiện, mô hình, seed, nhãn, bốn điểm, đáp án và phiên bản prompt. Bảng phân tích ghép thêm biên, TIR và loại chuyển đáp án. |
+
+## 6. Lịch thực hiện ngày 8–21
+
+Tuần 1 đã được tổng kết ở mục 1. Hai tuần còn lại dự kiến **14 giờ/người/tuần**, tổng cộng 112 giờ công cho bốn người. Thời gian máy chạy tự động tính riêng. Ưu tiên khóa dữ liệu, đối chứng C/R/S đủ ngân sách và kiểm tra bộ chấm. Mục tiêu theo ngày có thể điều chỉnh theo tốc độ thực và quota.
+
+### Tuần 2 · Hoàn tất kiểm duyệt, chạy 9 checkpoint và khóa giao thức
+
+| Ngày | Giờ/người | TV1 · Phương pháp | TV2 · Dữ liệu | TV3 · AWQ và GPU | TV4 · Đánh giá |
+|---|---:|---|---|---|---|
+| 8 | 2,5 | Kiểm 9 manifest đã có, ưu tiên C17/R17/S17 và các ID chuẩn dùng chung. | Đọc độc lập 100 cặp, ghi quyết định trên phiếu thứ hai. | Soát mã kiểm tra, dung lượng, quota. Chạy C17 đủ ngân sách, nạp lại, ghi chi phí. | Dùng dự đoán dev đã lưu để kiểm tra phép ghép ID, biên, bảng đổi đáp án ở mục 1.2. |
+| 9 | 2 | Đối chiếu hai phiếu sau khi TV2 đọc xong. Rà tỷ lệ trùng quyết định và lý do bất đồng. | Hoàn tất lượt đọc và phân xử với TV1. Cập nhật nhật ký và khóa dữ liệu nếu đủ điều kiện. | Chạy R17, nạp lại. Cập nhật dự toán bằng số đo C17. | Kiểm lại dữ liệu sau lọc, số cặp và dự đoán F. Chấm dev C17 và R17 theo lịch GPU. |
+| 10 | 2 | Rà nhóm 25%, độ dài, số lần sửa, mức trùng giữa seed. Soạn 5 nhóm câu. | Kiểm 6 manifest còn lại, đối chiếu dữ liệu thực đưa vào AWQ. Soạn 5 nhóm câu. | Chạy S17, nạp lại và chấm dev cùng TV4. Soạn 5 nhóm câu. | Xác nhận đủ C/R/S seed 17 trên cùng bản dev. Soạn 5 nhóm câu. |
+| 11 | 2 | Tính TIR và tương quan với điểm nhạy trên kho, tách từng lỗi. | Ghép 20 nhóm câu, rà nhãn và phân bố đáp án. | Khi vòng đầu hợp lệ, chạy C42, R42. Nạp lại và bàn giao từng bản. | Chấm dev, thử bootstrap theo cụm. Kiểm tra trường hợp rút lặp một đoạn. |
+| 12 | 2 | Viết CT04–06. Chọn lớp và lập dự toán CT08 với TV3. | Hoàn thiện 80 đầu vào phụ. Tính TIR riêng câu hỏi dev, xác nhận ID với TV4. | Chạy S42, C2026. Kiểm log và dung lượng checkpoint. | Chấm dev, thử H1a/H1b và CT10. Kiểm tra $G$, $B_T$ bằng ví dụ giả định. |
+| 13 | 2 | Đối chiếu R/S qua ba seed, viết nghiên cứu liên quan và giới hạn tính mới. | Kiểm số cặp, phiên bản, danh sách loại, giao ID, giấy phép và nguồn. | Chạy R2026, S2026. Kiểm tra đủ 9 thư mục và khả năng nạp lại. | Chấm dev còn lại, kiểm đủ dự đoán. Tự nạp lại một checkpoint và đối chiếu mẫu. |
+| 14 | 1,5 | Chốt giả thuyết, phép đo, phân tích bổ sung và lịch sử thay đổi. | Xác nhận `frozen`, bàn giao manifest cuối và mã kiểm tra. | Chạy bù lỗi, xác nhận quota tuần 3. Chạy CT08 nếu còn giờ. | Chốt prompt, quy tắc chấm, seed bootstrap, mẫu số và kế hoạch biểu đồ. |
+
+Các lượt AWQ chỉ dùng kho hiệu chuẩn đã kiểm tra, có thể chạy song song với việc rà soát câu hỏi. Nếu chưa phân xử xong, ghi rõ bản dev tạm khi kiểm tra kỹ thuật. Áp dụng mục 1.3 để đồng bộ toàn bộ kết quả dev trước khi chốt. Chỉ mở rộng từ seed 17 khi ba bản chính đều nạp được, có điểm hữu hạn và qua kiểm tra dev.
+
+**Điều kiện trước lần chấm test đầu tiên** · Cả nhóm ghi biên bản ngày 14, lưu cùng cấu hình và mã phiên bản. Nếu thiếu một mục, giữ khóa test cho đến khi xử lý xong.
+
+- [ ] Hoàn tất hai phiếu độc lập, phân xử và kiểm tra dữ liệu `frozen`. Không có đoạn đọc chung giữa dev và test.
+- [ ] Đủ 9 checkpoint chính, mỗi bản khớp manifest, nạp lại được và đã chấm dev. Nếu phải thu hẹp theo mục 7, ký nhận phạm vi sửa đổi trước test.
+- [ ] Khóa model revision, tokenizer, tham số AWQ, seed, nguồn, tỷ lệ và cách chọn mẫu, biến thể, danh sách ID và quy tắc loại.
+- [ ] Khóa prompt, bộ chấm, cách xử lý hòa, cách ghép cặp, giả thuyết, $G$, $B_T$, bootstrap và phạm vi bộ câu phụ. Lưu mọi điều chỉnh dựa trên dev.
+- [ ] Xác nhận quota và người vận hành. [Bộ chấm](eval/src/run_eval.py) yêu cầu dữ liệu đã khóa chính thức, cấu hình cho phép test và cờ `--allow_test`. Trong giai đoạn phát triển giữ `allow_test_eval: false`.
+
+### Tuần 3 · Đánh giá, phân tích và bảo vệ
+
+| Ngày | Giờ/người | TV1 · Phương pháp | TV2 · Dữ liệu | TV3 · AWQ và GPU | TV4 · Đánh giá |
+|---|---:|---|---|---|---|
+| 15 | 2 | Đọc các cặp R17/S17 cải thiện hoặc giảm chất lượng sau khi có kết quả. | Đối chiếu phiên bản, vị trí lỗi và số cặp hợp lệ. | Vận hành GPU cho F, C17, R17, S17, lưu log. | Chấm test các bản này trên ba điều kiện. Nếu đã chốt, chấm 80 đầu vào phụ mỗi bản. |
+| 16 | 2 | Phân tích ví dụ theo biên F và điểm nhãn, viết phần phương pháp. | Phân tích TIR, nhập nhằng khi khôi phục dấu và đổi đáp án. | Vận hành C42, R42, S42. Bắt đầu đo tài nguyên khi GPU rảnh. | Chấm ba bản seed 42, kiểm ghép cặp và bảng chuyển đáp án. |
+| 17 | 2,5 | Đối chiếu ba seed, kiểm tra đánh đổi trên câu chuẩn, tổng hợp CT08 nếu có. | Rà ví dụ đổi nghĩa phát hiện muộn, ghi hạn chế và giữ tập chính đã khóa. | Vận hành C2026, R2026, S2026. Hoàn tất benchmark. | Chấm ba bản cuối, kiểm đủ ID, tính $G$, $B_T$, độ lệch chuẩn và khoảng tin cậy. |
+| 18 | 2 | Đối chiếu bằng chứng với H1a, H1b, H2 và H3, kể cả kết quả âm. | Kiểm mẫu số từng cột, hoàn tất phần dữ liệu. | Đối chiếu log, bảng chi phí, cung cấp cấu hình tái lập. | Chạy lại đánh giá một checkpoint độc lập với TV3. Chốt bảng và ba biểu đồ. |
+| 19 | 2 | Giao lý thuyết, phương pháp, thảo luận và đối chiếu trích dẫn. | Giao ví dụ có nguồn, kiểm nghĩa và tái lập một bước tiền xử lý. | Giao cấu hình, hướng dẫn chạy, bảng checkpoint và log. | Ghép báo cáo, viết kết quả, hạn chế và nhật ký tái lập. |
+| 20 | 2 | Hoàn tất slide 1–3. Kiểm phát biểu về tính mới và KL. | Hoàn tất slide 4–5. Rà nguồn và gói dữ liệu. | Hoàn tất slide 6–7. Thử demo và chuẩn bị kết quả dự phòng. | Hoàn tất slide 8–11. Kiểm số liệu giữa báo cáo và slide, đóng gói. |
+| 21 | 1,5 | Giải thích quan hệ giữa điểm nhạy và AWQ. | Trình bày các trường hợp nhập nhằng tiếng Việt. | Minh họa chạy mô hình và chi phí thực. | Trình bày độ bất định, kiểm tệp nộp và cùng nhóm diễn tập. |
+
+## 7. Tài nguyên, dự phòng và nghiệm thu
+
+### 7.1. Ngân sách GPU và khối lượng chấm
+
+- **Dự toán ban đầu.** Lượt T4 tuần 1 mất 344,31 giây để chấm kho, 0,60 giây để chọn mẫu và 247,19 giây để lượng tử hóa bản thử. Ước tính ban đầu cho toàn kế hoạch là **13,17 giờ GPU, đã gồm 25% dự phòng**. Cập nhật sau C17 và sau cả vòng seed 17. Tính riêng thời gian còn lại của AWQ, lưu/nạp, dev, test, đo tài nguyên, tái lập và các phép thử bổ sung. Chỉ cộng dự phòng một lần.
+- **Khối lượng test tạm tính.** Với F và chín bản chính, số dự đoán là $10\times(718+717+710)=21\,450$. Tính lại theo số ID thực từng điều kiện sau phân xử. Mỗi câu chuẩn chỉ cần chấm một lần trên mỗi mô hình rồi ghép với từng loại lỗi. Tách tối đa 320 dự đoán phụ và chi phí CT08.
+- **Đo chi phí.** So F với C17, R17, S17 trên cùng GPU, cùng bộ 20 prompt cố định, 3 prompt khởi động và 3 lượt đo. Giữ chế độ sinh 64 token cho phép so tốc độ, ghi số token sinh thực tế. Báo VRAM sau nạp và đỉnh khi sinh, thời gian đến token đầu, tốc độ sinh sau token đầu, dtype và khác biệt backend. Tách chi phí chọn mẫu, hiệu chuẩn và suy luận.
+
+### 7.2. Xử lý rủi ro
+
+| Tình huống | Hành động |
+|---|---|
+| Hết phiên, thiếu VRAM hoặc lỗi số học | TV3 lưu tiến độ từng lượt, kiểm tra cấu hình và mã đầu vào trước khi tiếp tục. Thử giảm batch hoặc offload. Nếu ảnh hưởng phép so sánh, chạy lại các bản liên quan với cùng thiết lập. |
+| Thiếu giờ GPU | Giữ ưu tiên cho đối chứng chính và kiểm tra tái lập. Thu hẹp bộ câu bổ sung, ưu tiên CT08 trên R17/S17 nếu còn giờ rồi mới mở rộng các seed. Nếu vẫn thiếu, bỏ CT08 trước khi thu hẹp thí nghiệm chính. |
+| Buộc phải giảm quy mô chính | Quyết định trước test. Dùng cùng tập seed cho C/R/S, tính $G$ theo số seed thực tế, điều chỉnh báo cáo độ dao động. Nếu đổi ngân sách hoặc độ dài, áp dụng thống nhất và chạy lại phần liên quan. Công bố rõ giới hạn mới. |
+| Nhiễu làm đổi nghĩa hoặc nhãn nguồn mơ hồ | Trước khi chấm test, xử lý theo mục 1.3. Sau khi xem kết quả, ghi nhận trường hợp mới trong phần hạn chế, không tùy chỉnh mẫu số để cải thiện kết quả. |
+| S ngang hoặc kém R | TV1 và TV4 kiểm tra giao ID, độ dài, mật độ lỗi, biên nhãn đúng, phân bố điểm và chi phí chọn mẫu. Báo đầy đủ mọi seed, cả kết quả bất lợi. |
+
+### 7.3. Danh sách bàn giao ngày 20
+
+- [ ] **TV1** bàn giao câu hỏi, lý thuyết có nguồn, mã chấm và chọn mẫu, bảng điểm, manifest và kết luận theo từng giả thuyết. Trình bày CT08 hoặc ghi rõ lý do chưa chạy.
+- [ ] **TV2** bàn giao nguồn, giấy phép, quy tắc chia và tạo nhiễu, các phiếu, nhật ký phân xử, phiên bản chốt, số cặp hợp lệ và ví dụ tiếng Việt.
+- [ ] **TV3** bàn giao môi trường, lệnh chạy, checkpoint, mã kiểm tra, log tài nguyên, hướng dẫn khôi phục và minh họa một câu chuẩn cùng biến thể.
+- [ ] **TV4** bàn giao dự đoán từng câu, mã phân tích, bảng chuyển đáp án, kết quả ghép cặp và ba biểu đồ về độ chính xác theo lỗi, chênh lệch kèm khoảng tin cậy và chi phí.
+- [ ] **Cả nhóm** kiểm tra có thể truy từ từng kết luận về dự đoán hoặc log, xác nhận thành viên khác đã tái lập đánh giá một checkpoint. Báo cáo và 11 slide thống nhất về đơn vị, phạm vi và giới hạn.
+
+## 8. Tài liệu và khóa trích dẫn
+
+Số trong ngoặc vuông dẫn đến danh mục dưới đây. Khóa cuối mỗi mục dùng khi lập thư mục BibTeX cho báo cáo. TV1 đối chiếu vị trí công thức với đúng phiên bản tài liệu và chỉ trích dẫn các nguồn thực sự sử dụng.
+
+1. **Kernighan và cs. (1990).** [A Spelling Correction Program Based on a Noisy Channel Model](https://aclanthology.org/C90-2036/). Tóm tắt và §1, PDF tr. 1. `kernighan1990`
+
+2. **Nguyen và cs. (2018).** [A Fast and Accurate Vietnamese Word Segmenter](https://aclanthology.org/L18-1410/). §1, PDF tr. 1. `nguyen2018`
+
+3. **Le-Hong (2021).** [Diacritics generation and application in hate speech detection on Vietnamese social networks](https://doi.org/10.1016/j.knosys.2021.107504). Phần mở đầu về khôi phục dấu tiếng Việt. `lehong2021`
+
+4. **Ribeiro và cs. (2020).** [Beyond Accuracy: Behavioral Testing of NLP Models with CheckList](https://aclanthology.org/2020.acl-main.442/). §2.2, tr. 4904, INV và DIR. `ribeiro2020`
+
+5. **Chai và cs. (2024).** [Tokenization Falling Short: On Subword Robustness in Large Language Models](https://aclanthology.org/2024.findings-emnlp.86/). §5, tr. 1587–1589, nhiễu ký tự và token. `chai2024`
+
+6. **Bengio và cs. (2003).** [A Neural Probabilistic Language Model](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf). Tr. 1138, 1141–1142, quy tắc chuỗi và log-likelihood trung bình. `bengio2003`
+
+7. **Moore và Lewis (2010).** [Intelligent Selection of Language Model Training Data](https://aclanthology.org/P10-2041/). §2, tr. 221, so sánh hai mô hình ngôn ngữ. `moore2010`
+
+8. **Fernandes và cs. (2021).** [Measuring and Increasing Context Usage in Context-Aware Machine Translation](https://aclanthology.org/2021.acl-long.505/). §3.1, tr. 6469 và Phụ lục A, CXMI. `fernandes2021`
+
+9. **Kullback và Leibler (1951).** [On Information and Sufficiency](https://doi.org/10.1214/aoms/1177729694). Tr. 79–86, nguồn gốc đại lượng thông tin tương đối. `kullback1951`
+
+10. **van Erven và Harremoës (2014).** [Rényi Divergence and Kullback-Leibler Divergence](https://arxiv.org/pdf/1206.2459). PDF tr. 6, định nghĩa ngay trước Định lý 5. `vanerven2014`
+
+11. **Lin và cs. (2024).** [AWQ: Activation-aware Weight Quantization for On-Device LLM Compression and Acceleration](https://arxiv.org/html/2306.00978v6). MLSys 2024. Số phương trình theo bản arXiv v6, §3.2 (4)–(5) và §5.3. `lin2024`
+
+12. **He và cs. (2025).** [Preserving LLM Capabilities through Calibration Data Curation: From Analysis to Optimization](https://proceedings.neurips.cc/paper_files/paper/2025/hash/54dcf25318f9de5a7a01f0a4125c541e-Abstract-Conference.html). Phần tóm tắt về tính đại diện và đa dạng của activation. `he2025`
+
+13. **Bandarkar và cs. (2024).** [The Belebele Benchmark: a Parallel Reading Comprehension Dataset in 122 Language Variants](https://aclanthology.org/2024.acl-long.44/). §4.2 và Phụ lục A.4.2, tr. 767, chọn nhãn A–D. `bandarkar2024`
+
+14. **Bartlett và cs. (2017).** [Spectrally-normalized margin bounds for neural networks](https://arxiv.org/pdf/1706.08498). Bản arXiv v2, §3.1 tr. 6 và Bổ đề A.3 tr. 13. `bartlett2017`
+
+15. **Yang và cs. (2026).** [Target-Aware Calibration Data Selection for Preserving Uncertainty in Quantized Language Models](https://aclanthology.org/2026.findings-emnlp.670/). §3.2, Mệnh đề 1 tr. 14076 và §C.2, Mệnh đề 3 tr. 14089. `yang2026`
+
+16. **Koehn (2004).** [Statistical Significance Tests for Machine Translation Evaluation](https://aclanthology.org/W04-3250/). §6, tr. 393–394, bootstrap ghép cặp. `koehn2004`
+
+17. **Zar (2014).** [Spearman Rank Correlation: Overview](https://doi.org/10.1002/9781118445112.stat05964). Mục tổng quan về tương quan hạng và trường hợp đồng hạng. `zar2014`
+
+18. **Nayak và Raghavan.** [CS276, Lecture 7: Scoring and Results Assembly](https://web.stanford.edu/class/cs276/handouts/lecture7-vectorspace-1per.pdf#page=5). Tài liệu giảng dạy, tr. 5, công thức cosine. `stanfordCosine`
+
+**Tài liệu triển khai.** [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) · [Belebele](https://huggingface.co/datasets/facebook/belebele) · [Ví dụ AWQ trong LLM Compressor](https://docs.vllm.ai/projects/llm-compressor/en/stable/examples/awq/). Khi chạy, TV3 ghi lại phiên bản thực tế của mô hình và thư viện.
 

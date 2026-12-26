@@ -1,6 +1,12 @@
 # Typo-aware calibration data selection for 4-bit LLM quantization, evaluated on Vietnamese reading comprehension.
 Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho lượng tử hóa LLM tiếng Việt 4-bit.
 
+## TV1 — tuần 2
+
+[Báo cáo và biên bản phương pháp](docs/tv1_week2.md) tổng hợp kiểm tra 9 manifest, so sánh R/S, tương quan TIR với điểm nhạy, CT04–06 và dự toán CT08. Có [5 nhóm câu phụ cho TV2](data/tv1/behavioral.jsonl) và [cấu hình trước test](configs/tv1_week2.json). Chưa có phiếu độc lập thứ hai hoặc dự đoán R/S đủ ngân sách. Test vẫn khóa.
+
+Sau khi giải nén kết quả Kaggle tuần 1 vào `outputs/week1/`, chạy `python scripts/tv1_week2.py --bundle dist/tv1_week2.zip` trên CPU. Để chỉ đối chiếu hai phiếu, chạy `python scripts/tv1_week2.py --reviews-only`.
+
 ## Kết quả Kaggle tuần 1 — 15/12/2026
 
 **Vòng chạy kỹ thuật đã đạt.** Đã xác minh bảng điểm Qwen của 1.000 đoạn, 9 manifest, một checkpoint AWQ thử và 6 lượt chấm dev. [Bản khóa tạm và kết quả sau lọc](docs/week1_review.md) đã xử lý nhãn dev bị đánh dấu sai. Codex AI đã đọc 100/100 cặp trên phiếu thứ nhất. Cần lượt đọc độc lập thứ hai và phân xử trước khi khóa chính thức. Test vẫn khóa. Xem [lượt Kaggle gốc và chi phí GPU](docs/week1_kaggle_results.md).

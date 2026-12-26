@@ -41,6 +41,10 @@ def _matches_source(row, sources):
 
 
 def review_status(tv2_dir):
+    return _review_details(tv2_dir)[0]
+
+
+def _review_details(tv2_dir):
     tv2 = Path(tv2_dir)
     sources = {r["question_id"]: r for s in ("dev", "test") for r in read_jsonl(tv2 / f"{s}.jsonl")}
     sheets = {m: read_sheet(tv2 / f"review_{m}.csv") for m in MEMBERS}
@@ -73,10 +77,37 @@ def review_status(tv2_dir):
                 continue
             final[key] = x["adjudication"]
     unresolved = len(a.keys() | b.keys()) - len(final)
-    return {"sample_valid": valid, "completed_by_member": completed, "reviewers": reviewers,
-            "distinct_reviewers": distinct, "disagreements": disagreements,
-            "unresolved_pairs": unresolved, "adjudicated": dict(Counter(final.values())),
-            "review_complete": valid and unresolved == 0 and distinct}
+    status = {"sample_valid": valid, "completed_by_member": completed, "reviewers": reviewers,
+              "distinct_reviewers": distinct, "disagreements": disagreements,
+              "unresolved_pairs": unresolved, "adjudicated": dict(Counter(final.values())),
+              "review_complete": valid and unresolved == 0 and distinct}
+    return status, indices, duplicated
+
+
+def compare_reviews(tv2_dir):
+    """Compare original decisions by pair_id only after both independent readings."""
+    status, sheets, duplicated = _review_details(tv2_dir)
+    if not status["sample_valid"]:
+        raise ValueError("Expected the same 100 source pairs, 50 per noise type")
+    result = {"completed_by_member": status["completed_by_member"], "reviewers": status["reviewers"],
+              "unresolved_pairs": status["unresolved_pairs"], "agreement": None, "disagreements": None}
+    if any(n < 100 for n in status["completed_by_member"].values()):
+        return result
+    if not status["distinct_reviewers"] or duplicated:
+        raise ValueError("Two distinct reviewers and independently completed sheets required")
+
+    a, b = sheets["tv1"], sheets["tv2"]
+    result["agreement"] = {}
+    for kind in ("all", *NOISE_TYPES):
+        keys = [k for k, row in a.items() if kind == "all" or row["noise_type"] == kind]
+        same = sum(a[k]["decision"] == b[k]["decision"] for k in keys)
+        result["agreement"][kind] = {"pairs": len(keys), "same": same, "rate": same / len(keys)}
+    result["disagreements"] = [
+        {"pair_id": k, "noise_type": a[k]["noise_type"],
+         **{m: {field: rows[k][field] for field in ("decision", "reason")} for m, rows in sheets.items()}}
+        for k in status["disagreements"]
+    ]
+    return result
 
 
 def active_manifest(tv2_dir, decisions, *, candidate=False):

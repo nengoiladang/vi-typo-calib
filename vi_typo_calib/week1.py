@@ -109,8 +109,8 @@ class PassageIndex:
 
 
 class Qwen:
-    def __init__(self):
-        self.tokenizer = Tokenizer.from_file(str(CACHE / "tokenizer.json"))
+    def __init__(self, tokenizer_path=None):
+        self.tokenizer = Tokenizer.from_file(str(tokenizer_path or CACHE / "tokenizer.json"))
         self.all_special_ids = list(self.tokenizer.get_added_tokens_decoder())
 
     def encode(self, text, add_special_tokens=False):
