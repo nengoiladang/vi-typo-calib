@@ -1,0 +1,117 @@
+{
+  "source_commit": "217665253f455ce97865c634f0c81b79da266b6a",
+  "source_notebook": "notebooks/week1_acceptance_kaggle.ipynb",
+  "source_table": "docs/tv1_week2.md",
+  "score_run_id": "3a6a2173a69c6d1dd5ac3101feb5349d7b52c33ac52be9cbeacadb5c15d75a7e",
+  "status": "dry_run",
+  "runs": {
+    "clean_random.seed-17": {
+      "method": "clean_random",
+      "seed": 17,
+      "manifest_sha256": "db9274a767c92638a101567ea7cfced92dfe22a4342952950c8daf8944d41b6e",
+      "counts": [
+        160,
+        0,
+        0
+      ],
+      "sequences": 160,
+      "unique_ids": 160
+    },
+    "mixed_random.seed-17": {
+      "method": "mixed_random",
+      "seed": 17,
+      "manifest_sha256": "2f716fe0d5ca1eca39427dae501b0b51e8d586505ad881dd9a49e60108d7f482",
+      "counts": [
+        79,
+        39,
+        41
+      ],
+      "sequences": 159,
+      "unique_ids": 152
+    },
+    "mixed_sensitive.seed-17": {
+      "method": "mixed_sensitive",
+      "seed": 17,
+      "manifest_sha256": "99644b61e242fffe1ea633a659f4dc1c0da13a4649c29ff48585ab6a21d0f0a0",
+      "counts": [
+        79,
+        40,
+        40
+      ],
+      "sequences": 159,
+      "unique_ids": 152
+    },
+    "clean_random.seed-42": {
+      "method": "clean_random",
+      "seed": 42,
+      "manifest_sha256": "4e3cde88a03b53a2204850cb013cb1f6613b9d943beacdc17afe60a129bd7dab",
+      "counts": [
+        158,
+        0,
+        0
+      ],
+      "sequences": 158,
+      "unique_ids": 158
+    },
+    "mixed_random.seed-42": {
+      "method": "mixed_random",
+      "seed": 42,
+      "manifest_sha256": "08e5c2af70b111623b4df2211b71bf4362e9d7dfbdb2220ace65775dd62e40af",
+      "counts": [
+        80,
+        39,
+        40
+      ],
+      "sequences": 159,
+      "unique_ids": 153
+    },
+    "mixed_sensitive.seed-42": {
+      "method": "mixed_sensitive",
+      "seed": 42,
+      "manifest_sha256": "4b73906c5693dc5ee662e38979f03c364995ae5716bc566f00a87741b919b405",
+      "counts": [
+        80,
+        41,
+        40
+      ],
+      "sequences": 161,
+      "unique_ids": 153
+    },
+    "clean_random.seed-2026": {
+      "method": "clean_random",
+      "seed": 2026,
+      "manifest_sha256": "09d86ea0e5a2d3190f00dc416f49896b4b873555e3ff5f35bbe670b3a540f8d3",
+      "counts": [
+        159,
+        0,
+        0
+      ],
+      "sequences": 159,
+      "unique_ids": 159
+    },
+    "mixed_random.seed-2026": {
+      "method": "mixed_random",
+      "seed": 2026,
+      "manifest_sha256": "956b2f9b2954a8002a468d0e8085efa3e36e493b0de1f7b0cbfdeae26b615c86",
+      "counts": [
+        81,
+        39,
+        40
+      ],
+      "sequences": 160,
+      "unique_ids": 146
+    },
+    "mixed_sensitive.seed-2026": {
+      "method": "mixed_sensitive",
+      "seed": 2026,
+      "manifest_sha256": "f73dcbdcff615538ab8c75c24bfbc873d101c1491149e5f20535f8a6f9012aff",
+      "counts": [
+        81,
+        42,
+        39
+      ],
+      "sequences": 162,
+      "unique_ids": 156
+    }
+  }
+}

@@ -1,6 +1,12 @@
 # Typo-aware calibration data selection for 4-bit LLM quantization, evaluated on Vietnamese reading comprehension.
 Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho lượng tử hóa LLM tiếng Việt 4-bit.
 
+## TV2 — tuần 2
+
+[Báo cáo dữ liệu](docs/tv2_week2.md) và [bảng TIR cho 356 cặp dev](data/tv2/week2/dev_tir.csv). Đã ghép 10 nhóm câu của TV1 và TV2, mỗi nhãn có 10/40 đầu vào. Chờ 5 nhóm của TV3, 5 nhóm của TV4 và lượt đọc độc lập thứ hai. Dữ liệu đang khóa tạm.
+
+Chạy `python -X utf8 scripts/tv2_week2.py` để kiểm lại dữ liệu, tạo bảng dev và ghép bộ câu phụ. Kết quả ở `outputs/week2/tv2/`.
+
 ## TV1 — tuần 2
 
 [Báo cáo và biên bản phương pháp](docs/tv1_week2.md) tổng hợp kiểm tra 9 manifest, so sánh R/S, tương quan TIR với điểm nhạy, CT04–06 và dự toán CT08. Có [5 nhóm câu phụ cho TV2](data/tv1/behavioral.jsonl) và [cấu hình trước test](configs/tv1_week2.json). Chưa có phiếu độc lập thứ hai hoặc dự đoán R/S đủ ngân sách. Test vẫn khóa.
