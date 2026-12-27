@@ -1,6 +1,32 @@
 # TV3 · Chạy AWQ trên Kaggle và bàn giao tuần 2
 
-**Trạng thái ngày 27/12/2026** · Đã kiểm tra dữ liệu, xác minh đầu vào của chín lượt trên CPU và chuẩn bị [notebook](../notebooks/tv3_week2_kaggle.ipynb). Còn phải chạy AWQ, kiểm tra nạp lại, chấm dev trên GPU và xác nhận hạn mức thực của tài khoản. Chưa có checkpoint chính. Test vẫn khóa.
+**Kết quả Kaggle đã đối chiếu** · 9/9 checkpoint đúng manifest, mỗi bản dùng 65.536 token. [Nhật ký tiến độ](../eval/results/current/progress_manifest.json) ghi đủ 30 lượt dev, có ba lượt F kế thừa tuần 1. Cả chín log nạp lại đều xác nhận W4A16, logits hữu hạn và tham số dấu phẩy động ở BF16. [TV4 đã kiểm chứng S17](tv4_week2.md#kiem-chung) và đối chiếu 81 mã tệp trên cả chín bản. Giữ **Output đầy đủ** cho tuần 3. Test vẫn khóa.
+
+### Kết quả thực đo trên Tesla T4
+
+| Khoản đo | Số liệu từ các lượt hoàn tất |
+|---|---:|
+| AWQ trên chín bản | 6,09 giờ |
+| Các bước ngoài AWQ do bộ lượng tử hóa ghi nhận | 5,24 phút |
+| Chấm 4.761 dự đoán AWQ dev | 37,23 phút |
+| Đỉnh VRAM khi AWQ / khi nạp lại | 5.101,6 / 4.661,1 MiB |
+| Dung lượng checkpoint từng bản / tổng | 1.550,03 MiB / 13,62 GiB |
+| CT08 đủ ba seed | 104,89 giây, đỉnh 3.013,2 MiB |
+
+Nhật ký R42 dùng `mixed_random.seed-42/attempt-2/checkpoint`. ZIP báo cáo đặt metadata R42 ở cấp trên. Mã kiểm tra đã đối chiếu đường dẫn thực của cả ba lượt dev với log AWQ và lưu lại đúng thư mục lần chạy thứ hai. Các số đo trên chỉ cộng lượt thành công. Không suy ra tổng thời gian trừ vào quota từ bảng này.
+
+Dự toán cập nhật cho tuần 3 là 3,10 giờ để chấm 21.230 dự đoán và benchmark, tương ứng **3,88 giờ khi dự phòng 25%**. Cần cộng thời gian thiết lập, nạp lại, kiểm chứng độc lập và bộ phụ nếu chạy. Nhóm cần xác nhận quota thực tế trước khi mở test.
+
+### CT08 trên dev
+
+Đã kiểm tra [18 chênh lệch cosine](../eval/results/current/ct08_all.json) từ các vector trung bình được lưu. Cùng một F đo độ gần giữa kích hoạt trên mẫu hiệu chuẩn R hoặc S và câu hỏi dev nhiễu. Bảng dưới ghi trung bình ba seed của cosine S trừ cosine R.
+
+| Lỗi | Lớp 0 | Lớp 14 | Lớp 27 |
+|---|---:|---:|---:|
+| Mất dấu | +0,001589 | +0,000967 | +0,000360 |
+| Đảo ký tự | +0,001454 | +0,001001 | +0,000374 |
+
+Cả 18 giá trị đều dương và nhỏ. Phép đo mô tả độ gần của kích hoạt. [Độ chính xác S so với R](tv4_week2.md) đổi chiều theo seed nên CT08 chưa cho thấy lợi thế dự đoán ổn định.
 
 ## Chạy lần đầu
 

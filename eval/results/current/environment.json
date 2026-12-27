@@ -1,0 +1,24 @@
+{
+  "data": "1a4acbe69b3dfe3f38840d056b52666804d5ea49353c664835148424d333d267",
+  "protocol": "6b97a5c39370097e8154c5e0bbbe805bb115129646d1a183c41b3231c6e23ca1",
+  "prompt": "2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d",
+  "gpu": "Tesla T4",
+  "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.1",
+    "tokenizers": "0.22.2",
+    "safetensors": "0.8.0",
+    "accelerate": "1.13.0",
+    "datasets": "4.8.5",
+    "llmcompressor": "0.11.0",
+    "compressed-tensors": "0.16.0",
+    "autoawq": null
+  },
+  "code": {
+    "week2.py": "3b5369b523de278fadd5a0141235f1bc23a7c6db2e2cf60d81ec52bf4b4ce022",
+    "run_eval.py": "f5d9f2a2e6fa991b6e4c8350b28e67188eca25c532c5412c6dcbe88afad64c83",
+    "scoring.py": "b7291560d0c530282486a0cf5159ecaff5056d79e7f6139bbee20e52656b9fa8",
+    "prompt.py": "7b8fab25505df5d3ded1763ec45d5cb91b045901e1cb3299be0d986bba026055",
+    "eval.yaml": "46665666cd955d1bde11a589ce61f544b8155ed98b4378781f470a3e53eabdf0"
+  }
+}

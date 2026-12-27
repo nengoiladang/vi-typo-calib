@@ -94,7 +94,7 @@ def paired_analysis(tables, items, weights, fp_seed, seeds, tir=None, csv_path=N
                              out=np.full(len(w), np.nan))
 
         pairs = {}
-        section = {"n_pairs": len(ids), "runs": {}}
+        section = {"n_pairs": len(ids), "n_passages": len(set(pids.values())), "runs": {}}
         report["by_error"][kind] = section
         token_change = tir.loc[kind].loc[ids].to_numpy() if tir is not None else None
         for method, seed, cond in sorted(tables):

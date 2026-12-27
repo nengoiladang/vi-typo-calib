@@ -1,4 +1,6 @@
-# TV4 — Bộ đánh giá Belebele tiếng Việt (Tuần 1)
+# TV4 — Bộ đánh giá Belebele tiếng Việt
+
+Tuần 2 đã có [30 lượt dev và phân tích ghép cặp](../docs/tv4_week2.md). [Notebook nạp lại S17](notebooks/tv4_week2_reload.ipynb) đã tái lập đủ 224 điểm trên 56 câu. [Biên bản kỹ thuật](qa/day14_protocol_freeze.md) đạt 6/6 mục. Giữ khóa test trong lúc chờ [nhóm xác nhận](qa/day14_team_decision.md).
 
 Bộ mã đánh giá đọc hiểu tiếng Việt (Belebele `vie_Latn`) cho dự án **Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ**, khớp trực tiếp với dữ liệu `data/tv2/` của TV2 và quy ước hash/ID cấu hình của TV1.
 

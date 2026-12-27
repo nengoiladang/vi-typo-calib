@@ -377,6 +377,13 @@ class FullMatrixQualityReloadAndPlotTests(unittest.TestCase):
             fmeta = json.loads((rdir / f"{src_key}.meta.json").read_text(encoding="utf-8"))
             fmeta.update(n_items=50, jsonl_sha256=file_digest(rj), csv_sha256=file_digest(rc))
             write_json(rm, fmeta)
+            copied = week2_quality.verify_reload_runs(rdir, reload_dir)
+            self.assertFalse(copied["all_ok"])
+            self.assertIn("missing_independent_execution", copied["runs"][0]["issues"])
+            # The positive fixture simulates a fresh process. A copied prefix alone is insufficient.
+            fmeta.update(execution_sha256=digest(["fixture", "reload"]),
+                         started_at_utc="2026-12-28T10:00:00+00:00", resumed_rows=0)
+            write_json(rm, fmeta)
 
             qrep = week2_quality.build_quality_report(
                 rdir, parquet, cfg, split="dev", stage="full", reload_dir=reload_dir, min_reload_items=20

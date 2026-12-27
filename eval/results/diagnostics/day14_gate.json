@@ -1,6 +1,34 @@
 {
-  "gate_passed": false,
+  "gate_passed": true,
   "requires_team_approval": true,
+  "reload_verification": {
+    "checked": 1,
+    "quant_reload_verified_count": 1,
+    "all_ok": true,
+    "runs": [
+      {
+        "run_key": "mixed_sensitive__seed-17__clean__dev",
+        "config_id": "mixed_sensitive",
+        "seed": 17,
+        "condition": "clean",
+        "n_reloaded_items": 56,
+        "n_passages": 32,
+        "n_logp_compared": 224,
+        "n_correct": 34,
+        "max_logp_tol": 0.01,
+        "max_abs_dlogp": 0.0,
+        "pred_changed": 0,
+        "quant_run_id": "29da85f6cd1073979677f156ebd93a31a4efcd54c4b1bd7281b9cb308543a40d",
+        "ok": true,
+        "issues": []
+      }
+    ],
+    "checkpoint_audit": {
+      "ok": true,
+      "matched": 9,
+      "files": 81
+    }
+  },
   "gates": [
     {
       "gate": "1_tv2_data_frozen_and_reviewed",
@@ -14,23 +42,23 @@
     },
     {
       "gate": "3_all_30_dev_runs_valid",
-      "ok": false,
-      "detail": "valid=0/30 (synthetic=False)"
+      "ok": true,
+      "detail": "valid=30/30 (synthetic=False)"
     },
     {
       "gate": "4_nine_distinct_awq_checkpoints",
-      "ok": false,
-      "detail": "distinct_quant_run_ids=0/9, manifests=0/9"
+      "ok": true,
+      "detail": "distinct_quant_run_ids=9/9, manifests=9/9"
     },
     {
       "gate": "5_partial_reload_reproducibility",
-      "ok": false,
-      "detail": "quant_reload_verified=0"
+      "ok": true,
+      "detail": "quant_reload_verified=1"
     },
     {
       "gate": "6_test_split_untouched_before_freeze",
       "ok": true,
-      "detail": "allow_test_eval=False, test_outputs_present=False"
+      "detail": "active_split=dev, TV2=locked, allow_test_eval=False, test_outputs_present=False"
     }
   ],
   "frozen_protocol_spec": {
@@ -42,6 +70,27 @@
     "tv2_test_jsonl_sha256": "1811fac343057686d99680f91447a38ae17ddf537fb3637b56bdd8cfe4df92ae",
     "tv2_test_manifest_sha256": "9f4d20bbc195bf02874388ae82cacbb633493222e0890ec8ddf55b7a43496025",
     "tv2_active_manifest_sha256": "9d9654e4467b73c0a858a2a636ec174e1dcb7306c564fa4e9001e71aab620bde",
+    "tv2_version_sha256": "4f6fe4759c57dc193bab8dfd8b8992ac8e53195a0fe80854c191c2d0f7f8b0da",
+    "active_counts": {
+      "dev": {
+        "clean": 177,
+        "strip_diacritics": 177,
+        "swap_adjacent": 175
+      },
+      "test": {
+        "clean": 711,
+        "strip_diacritics": 709,
+        "swap_adjacent": 703
+      }
+    },
+    "fp16_reference_seed": 0,
+    "benchmark": {
+      "num_prompts": 20,
+      "warmup_prompts": 3,
+      "num_runs": 3,
+      "natural_max_new_tokens": 16,
+      "forced_new_tokens": 64
+    },
     "prompt_version": "belebele-vi-mc-v1",
     "scoring": {
       "labels": [

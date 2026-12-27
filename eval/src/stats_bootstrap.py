@@ -531,7 +531,7 @@ def write_bootstrap_csv(path: Path, report: dict[str, Any]) -> None:
             seeds = estimate.get("per_seed") or [str(report["fp16_reference_seed"])]
             rows.append(dict(record_type="paired", subset="error_specific_pairs", condition=kind,
                              name=name, n_seeds=len(seeds), seeds=",".join(seeds),
-                             n_passages=paired["n_passages"], n_items=section.get("n_pairs", ""),
+                             n_passages=section.get("n_passages", paired["n_passages"]), n_items=section.get("n_pairs", ""),
                              estimate=estimate["point"], std_across_seeds=estimate.get("sample_sd"),
                              ci95_low=estimate["ci95_low"], ci95_high=estimate["ci95_high"]))
     fields = [
@@ -572,6 +572,50 @@ def render_bootstrap_markdown(report: dict[str, Any]) -> str:
         f"- **Bootstrap**: `{b['method']}`, `B={b['n_boot']}`, `seed={b['seed']}`, CI 95% (`{b['ci_type']}`)\n",
         f"- **Số câu giao cả 3 điều kiện**: `{report['common_3condition_items']}`\n\n",
     ])
+
+    paired = report["paired"]
+    if paired.get("G"):
+        g = paired["G"]
+        lines.extend([
+            "## Chỉ số chính và phân tích ghép cặp theo PLAN\n\n",
+            f"**G = {100*g['point']:+.2f} điểm phần trăm** với CI 95% "
+            f"[{100*g['ci95_low']:+.2f}, {100*g['ci95_high']:+.2f}]. "
+            "Mỗi lỗi và mỗi seed có trọng số như nhau. "
+            f"Độ lệch chuẩn mẫu giữa ba seed bằng {100*g['sample_sd']:.2f} điểm phần trăm.\n\n",
+            "| Seed | S − R bỏ dấu | S − R đảo ký tự | G theo seed |\n| --- | ---: | ---: | ---: |\n",
+        ])
+        errors = paired["by_error"]
+        for seed, score in g["per_seed"].items():
+            diff = [a["G_T"]["per_seed"][seed] for a in errors.values()]
+            lines.append(f"| {seed} | {diff[0]*100:+.2f} | {diff[1]*100:+.2f} | {score*100:+.2f} |\n")
+        lines.extend([
+            "\nCùng một lần rút từ toàn bộ đoạn văn cho hai lỗi, tính lại mẫu số riêng từng lỗi. "
+            "Các bảng mô tả bên dưới có thể khác nhẹ về CI vì lấy mẫu riêng từng điều kiện.\n\n",
+            "| Lỗi | Cặp | Phép đo | Ước lượng | CI 95% |\n| --- | ---: | --- | ---: | --- |\n",
+        ])
+        for kind, section in errors.items():
+            for metric, label, scale in (
+                ("H1a_margin_drop", "Giảm biên nhãn đúng F", 1), ("H1b_spearman", "Spearman TIR và giảm biên F", 1),
+                ("H2_D_C_minus_D_F", "D_C − D_F (pp)", 100), ("D_C_minus_D_R", "D_C − D_R (pp)", 100),
+                ("G_T", "S − R (pp)", 100), ("B_T", "D_R − D_S (pp)", 100),
+            ):
+                if metric not in section:
+                    continue
+                effect = section[metric]
+                fmt = lambda x: f"{scale*x:+.3f}" if x is not None else "không xác định"
+                lines.append(f"| {kind} | {section['n_pairs']} | {label} | {fmt(effect['point'])} | "
+                             f"[{fmt(effect['ci95_low'])}, {fmt(effect['ci95_high'])}] |\n")
+        lines.extend([
+            "\n### Thay đổi quyết định từ câu chuẩn sang câu nhiễu\n\n",
+            "| Lỗi | Mô hình.seed | Cặp | Đúng → sai | Sai → đúng | Sai → sai khác | Giữ đáp án | Giữ đáp án và giảm biên | Hòa trên câu nhiễu |\n",
+            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n",
+        ])
+        for kind, section in errors.items():
+            for name, run in section["runs"].items():
+                lines.append(f"| {kind} | {name} | {section['n_pairs']} | {run['correct_to_wrong']} | "
+                             f"{run['wrong_to_correct']} | {run['wrong_to_other_wrong']} | "
+                             f"{run['CR']:.2%} | {run['margin_down_same_pred']} | {run['noisy_ties']} |\n")
+        lines.append("\n")
 
     for title, key in (
         ("1. Bảng chính theo từng điều kiện (`per_condition_all`)", "per_condition_all"),

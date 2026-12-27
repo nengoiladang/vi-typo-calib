@@ -1,0 +1,32 @@
+{
+  "protocol_version": "tv4-week1-v1",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "dtype": "float16",
+  "config_id": "fp16",
+  "seed": 0,
+  "condition": "strip_diacritics",
+  "split": "dev",
+  "prompt_hash": "2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d",
+  "trial_run": false,
+  "quant_run_id": null,
+  "synthetic_run": false,
+  "status": "complete",
+  "record_type": "dev_subset_without_new_inference",
+  "source_run": {
+    "meta_sha256": "3354e78fe7fcc602e4f3a841fa0366423816e0282de290837046dbd6e6b193ac",
+    "jsonl_sha256": "c5d0f143a52df4300667264da93655a32ddb623c39b5fc2b5b0ad8dff123d041",
+    "csv_sha256": "4e97993911edde22671357f1685561a6fc5fd84dadbc21137f6e9d3ffd140619",
+    "execution_sha256": "d540b258afeb69956dc399b765cc4cf38c4842e2a343d024ee3ef3363409151e"
+  },
+  "source_parquet_sha256": "44b3d889e4f52e058ceecbbe16a82d560013f680113cbfbdadb59533182cb486",
+  "data_sha256": "1a4acbe69b3dfe3f38840d056b52666804d5ea49353c664835148424d333d267",
+  "tv2_data_status": "frozen",
+  "split_status": "official_tv2_frozen",
+  "item_ids_sha256": "f47211e45cd00ac64823dcab1d9ed31bb8e0549929a3cf73e7b179886561b5bb",
+  "n_items": 177,
+  "accuracy": 0.6892655367231638,
+  "n_truncated": 0,
+  "jsonl_sha256": "c2f3e618cdfaa1dac588ed1deb3d9fa45ca982f86b6138f928c77ac004a27917",
+  "csv_sha256": "0a4acd0e001964ea52bc4219c8e9ef6db7bb37cfaaf8a48bc7ecbefadba125f7"
+}

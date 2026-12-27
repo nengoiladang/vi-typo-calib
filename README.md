@@ -5,7 +5,9 @@ Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho l�
 
 [Notebook Kaggle](notebooks/tv3_week2_kaggle.ipynb) · [Hướng dẫn và tiêu chí nghiệm thu](docs/tv3_week2.md)
 
-Dùng `dist/vi-typo-calib-tv3-week2.zip` làm Dataset riêng tư. Tạo lại bằng `python -X utf8 scripts/build_tv3_week2.py` khi đã giải nén kết quả tuần 1 vào `outputs/week1/`. Đã kiểm tra 9 manifest trên CPU. Notebook thực hiện AWQ, nạp lại, chấm dev, kiểm tra và bàn giao. Chưa có kết quả GPU chính. Test vẫn khóa.
+TV3 đã chạy 9 checkpoint chính trên Tesla T4, nạp lại từng bản và đo CT08. TV4 xác minh [30 lượt dev](eval/qa/week2_run_quality.md) và [5.290 dự đoán](eval/results/current/per_item/). [Phân tích ghép cặp](docs/tv4_week2.md) cho G = +0,19 điểm phần trăm, CI 95% [−1,94, +2,32]. **Test vẫn khóa.**
+
+**TV4 đã hoàn thành tuần 2.** [Kiểm chứng độc lập S17](docs/tv4_week2.md#kiem-chung) khớp 56/56 đáp án và 224/224 điểm log-xác suất. [Biên bản kỹ thuật](eval/qa/day14_protocol_freeze.md) đạt 6/6 mục. Có thể chuẩn bị tuần 3. [Quyết định trước test](eval/qa/day14_team_decision.md) còn chờ xử lý tính độc lập của hai phiếu, phê duyệt giao thức, xác nhận quota và người chạy.
 
 ## TV2 — tuần 2
 
@@ -15,7 +17,7 @@ Chạy `python -X utf8 scripts/tv2_week2.py --handoff outputs/week1` để kiể
 
 ## TV1 — tuần 2
 
-[Báo cáo và biên bản phương pháp](docs/tv1_week2.md) tổng hợp kiểm tra 9 manifest, so sánh R/S, tương quan TIR với điểm nhạy, CT04–06 và dự toán CT08. Có [5 nhóm câu phụ cho TV2](data/tv1/behavioral.jsonl) và [cấu hình trước test](configs/tv1_week2.json). Bản bàn giao TV1 có trước lần phân xử của TV2. Chưa có dự đoán R/S đủ ngân sách. Test vẫn khóa.
+[Báo cáo và biên bản phương pháp](docs/tv1_week2.md) tổng hợp kiểm tra 9 manifest, tương quan TIR với điểm nhạy, CT04–06 và dự toán CT08. Có [5 nhóm câu phụ cho TV2](data/tv1/behavioral.jsonl) và [cấu hình trước test](configs/tv1_week2.json). Sau phân xử của TV2, nhóm đã đối chiếu [R/S ở đủ ba seed](eval/results/current/rs_dev.json).
 
 Sau khi giải nén kết quả Kaggle tuần 1 vào `outputs/week1/`, chạy `python scripts/tv1_week2.py --bundle dist/tv1_week2.zip` trên CPU. Để chỉ đối chiếu hai phiếu, chạy `python scripts/tv1_week2.py --reviews-only`.
 
@@ -52,14 +54,14 @@ Belebele có 180 câu dev và 720 câu test gốc. Sau lọc tuần 2 còn 177 c
 - [Hướng dẫn chạy và cấu trúc bộ chấm](eval/README.md)
 - [Checklist nghiệm thu ngày 7](eval/qa/week1_acceptance.md), [bảng kiểm tuần 2](eval/qa/week2_run_quality.md), [cổng ngày 14](eval/qa/day14_protocol_freeze.md) và [nhật ký kiểm tra chéo](eval/qa/cross_check_log.md)
 
-## Chạy trên Kaggle
+## Tái lập tuần 1 trên Kaggle
 
 1. Chạy `python scripts/build_week1_bundle.py` để tạo `dist/vi-typo-calib-week1.zip` gồm mã TV1–TV4 và dữ liệu TV2.
 2. Import `notebooks/week1_acceptance_kaggle.ipynb`; thêm ZIP trên dưới dạng Kaggle Dataset.
 3. Bật GPU và Internet; chạy các ô theo thứ tự. Notebook dừng khi có bước kiểm tra thất bại.
 4. Tải `week1_acceptance_outputs.zip`, gồm điểm, manifest, checkpoint thử, dự đoán dev, môi trường và báo cáo còn thiếu gì.
 
-Notebook riêng của từng thành viên vẫn dùng được; notebook chung mới chạy đủ đường đi TV1 → TV3 → TV4. Chỉ có một checkpoint trial, chưa chạy 9 checkpoint của tuần 2.
+Notebook chung tuần 1 tạo một checkpoint thử. Nhóm giữ riêng kết quả này với chín checkpoint chính của tuần 2.
 
 ## Chạy cục bộ
 

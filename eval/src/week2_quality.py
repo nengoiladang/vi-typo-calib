@@ -47,7 +47,18 @@ def tv3_handoffs(quant_dir: Path | None, seeds: list[int]):
     progress = quant_dir / "progress_manifest.json"
     entries = {}
     if progress.is_file():
-        entries = {e["run_name"]: e for e in json.loads(progress.read_text(encoding="utf-8"))["runs"]}
+        runs = json.loads(progress.read_text(encoding="utf-8"))["runs"]
+        if runs and "code" in runs[0]:  # quant.week2, including resumed attempts.
+            quant_dir = quant_dir / "quant"
+            for e in runs:
+                path = Path(e["checkpoint"])
+                if (len(path.parts) not in (3, 4) or path.parts[0] != "quant" or path.parts[1] not in refs
+                        or path.name != "checkpoint" or ".." in path.parts or path.parts[1] in entries):
+                    raise ValueError("Invalid or duplicate TV3 checkpoint path")
+                entries[path.parts[1]] = dict(e, status="complete",
+                    meta_path=path.relative_to("quant").parent / "run_meta.json")
+        else:
+            entries = {e["run_name"]: e for e in runs}
     for name, ref in refs.items():
         if ref["seed"] not in seeds:
             continue
@@ -71,6 +82,7 @@ def tv3_handoffs(quant_dir: Path | None, seeds: list[int]):
             if meta.get("status") != "complete":
                 continue
             if (any(meta.get(k) != ref[k] for k in ("method", "seed", "manifest_sha256"))
+                    or (entry and any(entry[k] != meta.get(k) for k in ("run_id", "manifest_sha256") if k in entry))
                     or not meta.get("checkpoint_files_sha256") or not meta.get("run_id")
                     or not (meta.get("reload_verification") or {}).get("reload_verified")
                     or meta.get("audit", {}).get("trial_run") is not False
@@ -194,6 +206,8 @@ def inspect_run_slot(
         else:
             base["ids_and_hashes_ok"] = True
             base["accuracy"] = sum(row["correct"] for row in rows) / len(rows)
+            if meta.get("accuracy") != base["accuracy"] or meta.get("n_truncated") != 0:
+                issues.append("summary_mismatch")
 
     base["issues"] = issues
     base["valid"] = len(issues) == 0
@@ -234,6 +248,15 @@ def verify_reload_runs(
             continue
 
         fmeta = json.loads(full_meta_path.read_text(encoding="utf-8"))
+        if not include_smoke:
+            if (rmeta.get("synthetic_run") is not False or rmeta.get("trial_run") is not False
+                    or not rmeta.get("execution_sha256") or not rmeta.get("started_at_utc")
+                    or rmeta["started_at_utc"] == fmeta.get("started_at_utc")
+                    or rmeta.get("resumed_rows") != 0):
+                issues.append("missing_independent_execution")
+            if cfg_id != "fp16" and (not rmeta.get("quant_run_id") or not rmeta.get("checkpoint_files_sha256")
+                                     or rmeta.get("calibration_seed") != seed):
+                issues.append("missing_checkpoint_identity")
         for k in ("prompt_hash", "data_sha256", "model_revision", "quant_run_id", "checkpoint_files_sha256"):
             if rmeta.get(k) != fmeta.get(k):
                 issues.append(f"{k}_mismatch")
@@ -249,6 +272,9 @@ def verify_reload_runs(
         }
         try:
             validate_saved_rows(r_rows, list(f_rows.values()), fmeta)
+            if not include_smoke and (rmeta.get("n_items") != len(r_rows)
+                    or any(r.get("n_prompt_tokens") != f_rows[r["item_id"]].get("n_prompt_tokens") for r in r_rows)):
+                issues.append("reload_count_or_tokens_mismatch")
         except (KeyError, ValueError):
             records.append({"run_key": full_key, "ok": False, "issues": ["invalid_reload_predictions"]})
             continue
@@ -281,6 +307,10 @@ def verify_reload_runs(
             "seed": seed,
             "condition": cond,
             "n_reloaded_items": len(r_rows),
+            "n_passages": len({r["passage_id"] for r in r_rows}),
+            "n_logp_compared": len(r_rows) * len(LABELS),
+            "n_correct": sum(r["correct"] for r in r_rows),
+            "max_logp_tol": max_logp_tol,
             "max_abs_dlogp": max_diff,
             "pred_changed": pred_changed,
             "quant_run_id": rmeta.get("quant_run_id"),
@@ -344,6 +374,25 @@ def build_quality_report(
         results_dir, reload_dir,
         split=split, include_smoke=include_smoke, min_items=min_reload_items,
     )
+    if reload_dir and not include_smoke and stage == "full" and tv3_index:
+        audit_path = reload_dir / "checkpoint_audit.json"
+        receipt = reload_dir / "import.json"
+        if audit_path.is_file() or receipt.is_file():
+            audit = json.loads(audit_path.read_bytes()) if audit_path.is_file() else {}
+            expected = {m["run_id"]: m["checkpoint_files_sha256"] for m in tv3_index.values()}
+            matches = {k for k, v in audit.items() if k in expected and v == expected[k]}
+            ok = len(matches) == len(audit) and all(
+                r.get("quant_run_id") in matches for r in reload_rep["runs"] if r.get("config_id") != "fp16")
+            if receipt.is_file():
+                evidence = json.loads(receipt.read_bytes())
+                names = {"checkpoint_audit.json"} | {
+                    r["run_key"] + ext for r in reload_rep["runs"] for ext in (".jsonl", ".csv", ".meta.json")
+                }
+                ok = ok and all((reload_dir / name).is_file() and
+                                file_digest(reload_dir / name) == evidence["files_sha256"].get(name) for name in names)
+            reload_rep["checkpoint_audit"] = dict(ok=ok, matched=len(matches),
+                                                  files=sum(len(audit[k]) for k in matches))
+            reload_rep["all_ok"] = reload_rep["all_ok"] and ok
 
     for row in rows:
         key = (row["config_id"], row["seed"])
@@ -422,10 +471,10 @@ def evaluate_day14_gate(
     if results_dir.resolve() == (ROOT / cfg["paths"]["per_item"]).resolve() and legacy_dir.exists():
         scan_dirs.append(legacy_dir)
     any_test_outputs = any(
-        "__test" in p.name and not p.name.endswith("__smoke.meta.json")
+        "__test" in p.name and "__smoke." not in p.name
         for d in scan_dirs
         if d.exists()
-        for p in d.glob("*.meta.json")
+        for p in d.glob("*__test*") if p.is_file()
     )
 
     frozen = version.get("status") == "frozen" and bool(sem_review.get("review_complete"))
@@ -465,14 +514,17 @@ def evaluate_day14_gate(
         },
         {
             "gate": "6_test_split_untouched_before_freeze",
-            "ok": cfg["evaluation"].get("allow_test_eval") is False and not any_test_outputs,
-            "detail": f"allow_test_eval={cfg['evaluation'].get('allow_test_eval')}, test_outputs_present={any_test_outputs}",
+            "ok": cfg["evaluation"].get("allow_test_eval") is False and cfg["evaluation"]["active_split"] == "dev"
+                  and version.get("test_evaluation") == "locked" and not any_test_outputs,
+            "detail": f"active_split={cfg['evaluation']['active_split']}, TV2={version.get('test_evaluation')}, "
+                      f"allow_test_eval={cfg['evaluation'].get('allow_test_eval')}, test_outputs_present={any_test_outputs}",
         },
     ]
 
     return {
         "gate_passed": all(g["ok"] for g in gates),
         "requires_team_approval": True,
+        "reload_verification": quality_report["reload_verification"],
         "gates": gates,
         "frozen_protocol_spec": {
             "protocol_version": cfg["protocol_version"],
@@ -483,6 +535,10 @@ def evaluate_day14_gate(
             "tv2_test_jsonl_sha256": file_digest(tv2_dir / "test.jsonl"),
             "tv2_test_manifest_sha256": file_digest(tv2_dir / "test_manifest.jsonl"),
             "tv2_active_manifest_sha256": file_digest(act_path) if act_path.is_file() else None,
+            "tv2_version_sha256": file_digest(tv2_dir / "version.json"),
+            "active_counts": version["active_counts"],
+            "fp16_reference_seed": cfg["evaluation"]["fp16_reference_seed"],
+            "benchmark": cfg["benchmark"],
             "prompt_version": cfg["prompt"]["prompt_version"],
             "scoring": cfg["scoring"],
             "manifest_refs_sha256": file_digest(tv2_dir / "week2_manifest_refs.json"),
@@ -529,7 +585,8 @@ def render_quality_markdown(rep: dict[str, Any]) -> str:
     rel = rep["reload_verification"]
     lines.append("\n## 2. Kiểm chứng chạy lại một phần trên checkpoint đã tải lại (Reload Reproducibility)\n\n")
     if not rel["runs"]:
-        lines.append("_Chưa có lượt chạy kiểm chứng reload trong `eval/results/reload_check/` (chờ checkpoint 4-bit của TV3)._\n")
+        lines.append("Chưa có kết quả chấm lại độc lập trong `eval/results/reload_check/`. "
+                     "Dùng [notebook TV4](../notebooks/tv4_week2_reload.ipynb) với checkpoint S17 gốc.\n")
     else:
         lines.append("| Lượt đối chiếu | Số câu chạy lại | `max \\|Δ logp\\|` | Số câu đổi nhãn | `quant_run_id` | Kết quả |\n")
         lines.append("| --- | ---: | ---: | ---: | --- | --- |\n")
@@ -545,26 +602,62 @@ def render_quality_markdown(rep: dict[str, Any]) -> str:
 
 def render_day14_markdown(gate_rep: dict[str, Any]) -> str:
     spec = gate_rep["frozen_protocol_spec"]
-    status_banner = "**ĐẠT KIỂM TRA TỰ ĐỘNG — CHỜ NHÓM CHỐT GIAO THỨC, QUOTA VÀ NGƯỜI VẬN HÀNH**" if gate_rep["gate_passed"] else "**CHƯA ĐẠT — GIỮ KHÓA TẬP TEST (`allow_test_eval: false`)**"
-    lines = [
-        "# Biên bản kiểm tra Cổng Ngày 14 (Protocol Freeze trước khi mở `test`)\n\n",
-        f"- **Trạng thái cổng ngày 14**: {status_banner}\n\n",
-        "## 1. Bảng kiểm 6 điều kiện bắt buộc\n\n",
-        "| Hạng mục cổng ngày 14 | Đạt? | Chi tiết thực tế |\n",
-        "| --- | --- | --- |\n",
+    passed = sum(g["ok"] for g in gate_rep["gates"])
+    labels = [
+        "Dữ liệu TV2 đã khóa, hết cặp chờ phân xử",
+        "Đã rà 20 nhãn và xử lý câu mơ hồ",
+        "Đủ 30 lượt dev hợp lệ",
+        "Chín checkpoint khớp manifest",
+        "Đã đối chiếu lượt nạp lại độc lập",
+        "Tập test vẫn khóa, chưa thấy dự đoán test",
     ]
-    for g in gate_rep["gates"]:
-        lines.append(f"| `{g['gate']}` | {'ĐẠT' if g['ok'] else 'CHƯA'} | {g['detail']} |\n")
-
+    lines = [
+        "# Biên bản kỹ thuật ngày 14\n\n",
+        f"**Đạt {passed}/{len(labels)} kiểm tra kỹ thuật.** ",
+        "Có thể chuẩn bị tuần 3. " if gate_rep["gate_passed"] else "Cần xử lý mục còn thiếu. ",
+        "Việc chấm test cần [quyết định của nhóm](day14_team_decision.md).\n\n",
+        "## 1. Kiểm tra trước test\n\n",
+        "| Hạng mục | Kết quả | Bằng chứng |\n|---|---|---|\n",
+    ]
+    for label, g in zip(labels, gate_rep["gates"], strict=True):
+        lines.append(f"| {label} | {'Đạt' if g['ok'] else 'Chưa đạt'} | {g['detail']} |\n")
+    reload = gate_rep["reload_verification"]
+    for r in reload["runs"]:
+        if r.get("ok"):
+            lines.append(f"\nLượt `{r['run_key']}` gồm {r['n_reloaded_items']} câu từ {r['n_passages']} đoạn. "
+                         f"Có {r['pred_changed']} đáp án thay đổi. Sai lệch tuyệt đối lớn nhất của "
+                         f"{r['n_logp_compared']} điểm log-xác suất bằng {r['max_abs_dlogp']:.6g} "
+                         f"với ngưỡng {r['max_logp_tol']:.2f}.\n")
+    audit = reload.get("checkpoint_audit")
+    if audit:
+        lines.append(f"\nBảng SHA-256 từ Kaggle khớp {audit['files']} tệp thuộc {audit['matched']} checkpoint. "
+                     f"Kiểm tra toàn vẹn bằng chứng {'đạt' if audit['ok'] else 'không đạt'}.\n")
     lines.extend([
-        "\n## 2. Thông số Protocol khóa cố định cho lần chạy `test` ở Tuần 3\n\n",
-        f"- **Model & Revision**: `{spec['model_id']}@{spec['model_revision']}`\n",
-        f"- **Prompt hash cố định**: `{spec['prompt_hash']}`\n",
-        f"- **Parquet dữ liệu chuẩn hóa SHA-256**: `{spec['parquet_sha256']}`\n",
-        f"- **Nguồn `data/tv2/test.jsonl` SHA-256**: `{spec['tv2_test_jsonl_sha256']}`\n",
-        f"- **Nguồn `data/tv2/test_manifest.jsonl` SHA-256**: `{spec['tv2_test_manifest_sha256']}`\n",
-        f"- **Cấu hình đánh giá**: `{spec['config_ids']}` × seeds `{spec['seeds']}` × điều kiện `{spec['conditions']}`\n",
-        f"- **Quy trình thống kê**: `{spec['bootstrap']['method']}` (`B={spec['bootstrap']['n_boot']}`, `seed={spec['bootstrap']['seed']}`, CI 95%)\n",
+        "\n## 2. Cấu hình và mẫu số\n\n",
+        f"- Mô hình `{spec['model_id']}@{spec['model_revision']}`\n",
+        f"- Prompt `{spec['prompt_version']}` · SHA-256 `{spec['prompt_hash']}`\n",
+        f"- Parquet · SHA-256 `{spec['parquet_sha256']}`\n",
+        f"- ID và quy tắc loại · SHA-256 `{spec['tv2_active_manifest_sha256']}`\n",
+        f"- F dùng chung seed {spec['fp16_reference_seed']}. C, R và S dùng các seed `{spec['seeds']}`.\n",
+        f"- Bootstrap ghép cặp theo đoạn văn với B = {spec['bootstrap']['n_boot']}, "
+        f"seed {spec['bootstrap']['seed']}, CI 95% theo phân vị.\n\n",
+        "| Tập | Chuẩn | Mất dấu | Đảo ký tự | Dự đoán trên 10 mô hình |\n|---|---:|---:|---:|---:|\n",
+    ])
+    for split, counts in spec["active_counts"].items():
+        lines.append(f"| {split} | {counts['clean']} | {counts['strip_diacritics']} | {counts['swap_adjacent']} "
+                     f"| {10*sum(counts.values())} |\n")
+    lines.extend([
+        "\nSố dự đoán test là dự toán. [Bản cấu hình chi tiết](../results/diagnostics/day14_gate.json) "
+        "lưu thêm mã kiểm tra tệp test, manifest và thông số benchmark.\n",
+        "\n## 3. Quy tắc chấm và tổng hợp\n\n",
+        "Chấm từng nhãn A–D ngay sau prompt bằng log-xác suất FP32. Khi hòa, chọn nhãn đầu tiên theo thứ tự A–D. "
+        "Loại lượt có điểm không hữu hạn hoặc có prompt bị cắt.\n\n",
+        "Ghép câu chuẩn với từng lỗi trên ID còn hiệu lực của lỗi đó. Dùng giao ba điều kiện khi so chéo lỗi. "
+        "G là trung bình đều của S trừ R trên hai lỗi và ba seed. Mỗi lần bootstrap rút lại đoạn văn, "
+        "giữ nguyên các câu cùng đoạn, các cấu hình và seed, rồi tính lại mẫu số cho từng lỗi. "
+        "Tách bộ INV/DIR khỏi G.\n\n",
+        "Ba biểu đồ trình bày [độ chính xác theo điều kiện, chênh lệch kèm CI và chi phí GPU](../../docs/tv4_week2.md). "
+        "Kiểm tra tự động xác nhận dữ liệu đã phân xử. Tính độc lập của hai phiếu cần nhóm xem xét riêng.\n",
     ])
     return "".join(lines)
 
@@ -610,12 +703,15 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     qa_dir.mkdir(parents=True, exist_ok=True)
     diag_dir.mkdir(parents=True, exist_ok=True)
 
+    quant_dir = Path(args.quant_dir) if args.quant_dir else None
+    if not args.results_dir and not args.include_smoke and quant_dir is None and (res_dir.parent / "quant").is_dir():
+        quant_dir = res_dir.parent
     rep = build_quality_report(
         res_dir, pq_path, cfg,
         split="dev",
         stage=args.stage,
         include_smoke=args.include_smoke,
-        quant_dir=Path(args.quant_dir) if args.quant_dir else None,
+        quant_dir=quant_dir,
         reload_dir=Path(args.reload_dir) if args.reload_dir else None,
         min_reload_items=args.min_reload_items,
     )

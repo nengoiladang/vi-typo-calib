@@ -1,4 +1,13 @@
-# Nhật ký Kiểm tra Chéo (Cross-Check Log) — TV4 Tuần 1
+# Nhật ký kiểm tra chéo TV4
+
+## Tuần 2 sau Kaggle
+
+- Dùng tên C/R/S của TV1 và revision Qwen đã ghim. TV2 đã khóa phiên bản, có 177/177/175 câu dev. [Thông tin kiểm duyệt](../../docs/tv2_week2.md) nêu rõ giới hạn về tính độc lập của hai phiếu.
+- [TV3](../../docs/tv3_week2.md) đã hoàn tất chín checkpoint và CT08. Đã đối chiếu R42 với lần chạy thứ hai và kiểm tra lại metadata AWQ qua 27 mã thực thi. Các bản chép dự đoán trong thư mục mốc tiến độ chỉ dùng kiểm tính nhất quán.
+- [TV4](../../docs/tv4_week2.md) đã kiểm tra toàn bộ dự đoán và đối chiếu G với TV1. Ngày 28/12/2026, lượt nạp lại S17 trên T4 khớp 56 đáp án và 224 điểm. [Bản ghi nhập](../results/reload_check/import.json) lưu mã ZIP, bốn tệp nguồn và các mã thực thi. Kết quả chạy lại chỉ dùng kiểm chứng, không cộng thêm vào 5.290 dự đoán dev.
+- Chạy lại kiểm tra của TV2 với metadata AWQ chính. Đủ 9 mã lượt, khớp 352 cặp TIR và 80 đầu vào phụ. Bảng R/S của TV1 và bốn tệp thống kê dev tính lại khớp bản đã lưu. [Biên bản kỹ thuật](day14_protocol_freeze.md) đạt 6/6. [Quyết định mở test](day14_team_decision.md) vẫn chờ nhóm.
+
+## Tuần 1 tại thời điểm bàn giao
 
 Ghi nhận các điểm lệch/phụ thuộc giữa các thành viên (TV4 không tự ý đổi quy tắc của TV1/TV2/TV3).
 

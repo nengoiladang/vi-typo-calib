@@ -1,6 +1,28 @@
 {
-  "checked": 0,
-  "all_ok": false,
-  "runs": [],
-  "note": "No reload verification directory found yet."
+  "checked": 1,
+  "quant_reload_verified_count": 1,
+  "all_ok": true,
+  "runs": [
+    {
+      "run_key": "mixed_sensitive__seed-17__clean__dev",
+      "config_id": "mixed_sensitive",
+      "seed": 17,
+      "condition": "clean",
+      "n_reloaded_items": 56,
+      "n_passages": 32,
+      "n_logp_compared": 224,
+      "n_correct": 34,
+      "max_logp_tol": 0.01,
+      "max_abs_dlogp": 0.0,
+      "pred_changed": 0,
+      "quant_run_id": "29da85f6cd1073979677f156ebd93a31a4efcd54c4b1bd7281b9cb308543a40d",
+      "ok": true,
+      "issues": []
+    }
+  ],
+  "checkpoint_audit": {
+    "ok": true,
+    "matched": 9,
+    "files": 81
+  }
 }

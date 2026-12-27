@@ -1,92 +1,102 @@
-# TV4 — Bàn giao tuần 2
+# TV4 · Bàn giao tuần 2 sau Kaggle
 
-**Cập nhật ngày 27/12/2026** · Đã đồng bộ với [dữ liệu TV2 sau phân xử](tv2_week2.md) (`frozen`) và ghép [5 nhóm câu hỏi TV4](../data/tv4/behavioral.jsonl) vào [80 đầu vào phụ](../data/tv2/week2/behavioral_inputs.jsonl). Các thống kê dưới đây dùng dự đoán FP16 tuần 1 đã lọc theo danh sách ID hiện hành. Chưa chạy lại mô hình trên GPU.
+**Đã hoàn thành công việc tuần 2 của TV4 ngày 28/12/2026.** Đủ 30 lượt dev, [kiểm chứng độc lập S17](#kiem-chung) đạt và [cổng kỹ thuật ngày 14](../eval/qa/day14_protocol_freeze.md) đạt 6/6. Nhóm có thể chuẩn bị tuần 3. Giữ khóa test trong khi chờ [quyết định của nhóm](../eval/qa/day14_team_decision.md) về hai phiếu kiểm nghĩa, giao thức và điều kiện vận hành.
 
-## Trạng thái và giới hạn nghiệm thu tuần 2
+## Kết quả chính trên dev
 
-| Đầu việc Tuần 2 (Ngày 8–14) | Bàn giao | Trạng thái |
-| --- | --- | --- |
-| Phân xử nhãn `bele-e4963e8206d39259-2` trong phiếu 20 câu | [label_check_20.csv](../eval/qa/label_check_20.csv), [adjudication.json](../data/tv2/adjudication.json), [label_adjudication.md](../eval/qa/label_adjudication.md) | Đã xác nhận ánh xạ `3 -> C` đúng nguồn Belebele, giữ nguyên phiếu gốc (`label_records_sha256` khớp `version.json`) và loại đồng nhất câu lỗi khỏi cả 3 điều kiện theo `active_manifest.jsonl` (`dev` còn `177 / 177 / 175` câu) |
-| Ngày 8–10: mã thống kê & paired cluster bootstrap theo đoạn văn | [stats_bootstrap.py](../eval/src/stats_bootstrap.py), [week2_dev_bootstrap.md](../eval/qa/week2_dev_bootstrap.md), `eval/results/stats/bootstrap__dev.{json,csv,md}` | Đã triển khai & kiểm chứng bằng đối chiếu vét cạn theo đoạn văn; đã chạy trên dữ liệu FP16 `dev` thật |
-| Ngày 11–13: bảng kiểm chất lượng 30 lượt chạy & kiểm chứng reload | [week2_quality.py](../eval/src/week2_quality.py), [week2_run_quality.md](../eval/qa/week2_run_quality.md), `eval/results/diagnostics/week2_run_quality__full.{json,csv}` | Đã triển khai đầy đủ (hỗ trợ cả `stage=seed17` 12 lượt và `stage=full` 30 lượt + đối chiếu `progress_manifest.json` của TV3); **chờ TV3 bàn giao 9 checkpoint AWQ** |
-| Ngày 11–13: ba biểu đồ thử trên `dev` có truy vết SHA-256 | [plot_results.py](../eval/src/plot_results.py), `eval/results/figures/fig{1,2,3}*__dev.png`, `figure_manifest__dev.json` | Đã sinh trên dữ liệu FP16 + benchmark T4 thật; tự động bổ sung các cột/khoảng tin cậy AWQ ngay khi có 9 checkpoint |
-| Ngày 8–13: runner & notebook Kaggle chấm 9 checkpoint TV3 + reload | [eval_week2_batch.py](../eval/scripts/eval_week2_batch.py), [tv4_week2_kaggle.ipynb](../eval/notebooks/tv4_week2_kaggle.ipynb) | Đã sẵn sàng chạy trên Kaggle GPU (`--stage seed17` và `--stage full`, tự đồng bộ lại FP16 khớp Parquet SHA) |
-| Ngày 14: cổng khóa protocol trước khi chạy `test` | [day14_protocol_freeze.md](../eval/qa/day14_protocol_freeze.md), `eval/results/diagnostics/day14_gate.json` | **Chưa đạt**. Đã xác minh dữ liệu TV2. Còn thiếu kết quả cho 30 lượt dev, 9 checkpoint và kiểm chứng nạp lại |
+**G = +0,19 điểm phần trăm, CI 95% [−1,94, +2,32].** Kết quả dev chưa đủ để kết luận chọn theo độ nhạy cải thiện độ chính xác trên câu nhiễu. S kém R ở seed 17 và 42, hơn R ở seed 2026. Độ lệch chuẩn giữa ba seed là 3,60 điểm phần trăm. Giữ cả ba seed và giao thức theo [PLAN](../PLAN.md).
 
-Tập `test` vẫn **khóa tuyệt đối** (`allow_test_eval: false` và `0` file kết quả `test` trong repo). Không có bất kỳ con số giả định nào cho 9 checkpoint AWQ khi TV3 chưa bàn giao.
+| Cấu hình | Chuẩn, 177 câu | Mất dấu, 177 câu | Đảo ký tự, 175 câu |
+|---|---:|---:|---:|
+| F · FP16 tham chiếu | 71,75% | 68,93% | 72,57% |
+| C · AWQ, mẫu chuẩn ngẫu nhiên | 64,41% | 64,03% | 63,05% |
+| R · AWQ, mẫu hỗn hợp ngẫu nhiên | 64,03% | 63,28% | 64,57% |
+| S · AWQ, mẫu hỗn hợp theo độ nhạy | 64,97% | 63,84% | 64,38% |
 
-## Phương pháp thống kê: Paired Cluster Bootstrap theo đoạn văn
+F là một lượt tham chiếu chung cho mỗi điều kiện. Các hàng AWQ là trung bình ba seed. F cao hơn cả ba phương pháp AWQ trên mọi điều kiện. Các log ghi F ở FP16 và tham số dấu phẩy động của bản W4A16 khi nạp ở BF16. Khi so F với AWQ cần lưu ý đồng thời hai thay đổi này.
 
-Cài đặt trong [eval/src/stats_bootstrap.py](../eval/src/stats_bootstrap.py) bám sát yêu cầu mục Tuần 2–3 của `PLAN.md`:
+| Câu hỏi | Quan sát trên dev | Diễn giải |
+|---|---|---|
+| H1a · Biên nhãn đúng của F | Mất dấu làm giảm trung bình 0,410 đơn vị log-xác suất, CI 95% [0,199, 0,654]. Với 103/177 câu, biên giảm nhưng đáp án giữ nguyên. | Dấu hiệu nhất quán với H1a. Chỉ nhìn accuracy sẽ bỏ sót nhiều thay đổi về điểm. |
+| H1b · TIR và giảm biên | Spearman 0,004 khi mất dấu và 0,023 khi đảo ký tự. Hai khoảng tin cậy đều chứa 0. | Chưa thấy mối liên hệ đơn điệu rõ ràng. TIR chỉ tính token của câu hỏi. |
+| H2 · D của C trừ D của F | −2,45 điểm khi mất dấu và +2,10 điểm khi đảo ký tự. Hai CI 95% đều chứa 0. | Mức giảm do nhiễu chưa cho thấy một chiều nhất quán. D là accuracy chuẩn trừ accuracy nhiễu trên cùng ID. |
+| H3 · S so với R | G theo seed 17, 42, 2026 lần lượt −1,14, −2,56, +4,26 điểm. Bằng cách lấy D của R trừ D của S, B đạt −0,38 điểm khi mất dấu và −1,14 điểm khi đảo ký tự. | CI của G và cả hai B đều chứa 0. [CT08](tv3_week2.md) chỉ mô tả độ gần của kích hoạt. |
 
-1. **Đơn vị lấy mẫu lại (cluster resampling)**:
-   - Tập `dev` sau lọc có 177 câu chuẩn thuộc 98 đoạn văn. Trong đó, 175 câu thuộc 97 đoạn có đủ ba điều kiện. Mỗi đoạn được xác định bằng `passage_id` của TV4, tương ứng `document_id` của TV2.
-   - Ở mỗi lần lặp $b \in \{1, \dots, B\}$ ($B = 5.000$, `seed = 2026`), rút có hoàn lại $M$ đoạn văn $P_{i_1}, \dots, P_{i_M}$ (vector trọng số đa thức $w^{(b)} \in \mathbb{N}^M$, $\sum_m w_m^{(b)} = M$). Toàn bộ câu hỏi thuộc đoạn được rút đi cùng nhau, giữ nguyên ghép cặp từng `item_id` giữa mọi cấu hình, mọi seed và mọi điều kiện:
-     $$\mathrm{Acc}_r^{(b)} = \frac{\sum_{m=1}^{M} w_m^{(b)} c_{r,m}}{\sum_{m=1}^{M} w_m^{(b)} n_m}$$
-     trong đó $n_m$ là số câu của đoạn $m$ và $c_{r,m}$ là số câu trả lời đúng của lượt chạy $r$ trên đoạn $m$.
-2. **Tổng hợp qua ba seed (`17, 42, 2026`) và các phép so sánh chính**:
-   - Báo cáo trung bình và độ lệch chuẩn mẫu ($s$, `ddof=1` khi $\ge 2$ seed) qua các seed hiện có cho từng phương pháp `clean_random`, `mixed_random`, `mixed_sensitive`.
-   - Chỉ số chính $G$ trong [kế hoạch](../PLAN.md) là trung bình của sáu hiệu S trừ R, tính riêng cho mỗi loại lỗi và seed. Mỗi hiệu dùng các ID có đủ bản chuẩn và bản lỗi tương ứng. Chỉ tính $G$ khi có đủ kết quả chính thức.
-   - Chênh lệch S trừ R cho từng điều kiện $T$ được tính theo ba seed.
-     $$\Delta_T = \frac{1}{3}\sum_{s\in\{17,42,2026\}}\left(\mathrm{Acc}_{S,s,T}-\mathrm{Acc}_{R,s,T}\right)$$
-   - Các đối chứng gồm `mixed_random - clean_random`, `mixed_sensitive - clean_random` và `method - fp16`. Mức giảm do nhiễu trên tập giao được tính bằng `Acc_clean - Acc_noisy`. Cả ba điều kiện dùng chung một ma trận trọng số bootstrap trên 175 câu.
-   - Khoảng tin cậy 95% tính theo phân vị `[2.5%, 97.5%]` của $B = 5.000$ bản sao bootstrap.
-3. **Hai tập báo cáo song song**:
-   - `per_condition_all` dùng toàn bộ câu hợp lệ của từng điều kiện theo `active_manifest.jsonl` (177 / 177 / 175 câu trên `dev`).
-   - `common_3conditions` dùng 175 ID có đủ ba điều kiện để đối chiếu mức giảm giữa câu chuẩn, bỏ dấu và đảo ký tự.
+Một ví dụ cho thấy vì sao cần báo bảng chuyển đáp án. Khi đảo ký tự, F tăng từ 126 lên 127 câu đúng trên 175 cặp. Có sáu câu đúng thành sai và bảy câu sai thành đúng. Mức tăng ròng một câu che khuất 13 lần đổi đáp án.
 
-### Kết quả bootstrap hiện có trên FP16 `dev` sau lọc ([week2_dev_bootstrap.md](../eval/qa/week2_dev_bootstrap.md))
+### Vì sao cần xem riêng từng seed
 
-| Tập câu | Điều kiện | Đoạn văn | Số câu | Accuracy FP16 | Cluster Bootstrap CI 95% | Mức giảm so với `clean` (CI 95%) |
-| --- | --- | ---: | ---: | ---: | --- | --- |
-| Đủ theo điều kiện | `clean` | 98 | 177 | 71.75% | [65.12%, 78.09%] | — |
-| Đủ theo điều kiện | `strip_diacritics` | 98 | 177 | 68.93% | [62.50%, 75.28%] | — |
-| Đủ theo điều kiện | `swap_adjacent` | 97 | 175 | 72.57% | [66.10%, 78.82%] | — |
-| Giao 3 điều kiện | `clean` | 97 | 175 | 72.00% | [65.54%, 78.33%] | mốc 0.00 pp |
-| Giao 3 điều kiện | `strip_diacritics` | 97 | 175 | 69.14% | [62.79%, 75.29%] | +2.86 pp [-0.58, +6.63] |
-| Giao 3 điều kiện | `swap_adjacent` | 97 | 175 | 72.57% | [66.10%, 78.82%] | -0.57 pp [-4.62, +3.47] |
+[Bảng giao ID của TV1](../eval/results/current/tv1_overlap.csv) cho thấy R và S cùng dùng toàn bộ phần chuẩn theo seed, lần lượt 79, 80 và 81 chuỗi. Phần mất dấu chỉ trùng 2, 4 và 2 ID. Phần đảo ký tự trùng 2 ID ở mỗi seed. Mỗi nhóm nhiễu đều dùng 16.384 token.
 
-Khi dùng `--allow-historical-parquet`, bộ chấm lọc ba bảng FP16 trong `eval/results/per_item/` và đối chiếu từng câu với bản hiện hành. Có 127/177 câu chuẩn, 122/177 câu bỏ dấu và 127/175 câu đảo ký tự được dự đoán đúng. Các lượt này vẫn mang mã kiểm tra Parquet cũ. Khi có 9 checkpoint, `eval_week2_batch.py --refresh-fp16` ghi 30 lượt mới vào `eval/results/current/per_item/`.
+Từ [thống kê chọn mẫu](../eval/results/current/tv1_selections.csv), bảng dưới lấy trung bình đều qua ba seed. Điểm nhạy cao hơn ở S đúng như thiết kế. Độ dài trung bình và số chuỗi vẫn có thể khác dù cùng ngân sách token.
 
-## Bảng kiểm chất lượng lượt chạy, kiểm chứng reload và Cổng ngày 14
+| Lỗi | Token hữu ích mỗi chuỗi R / S | Mật độ sửa R / S | Điểm nhạy trung bình R / S |
+|---|---:|---:|---:|
+| Mất dấu | 420,1 / 399,8 | 10,05% / 10,06% | 0,0311 / 0,0998 |
+| Đảo ký tự | 406,3 / 413,1 | 5,05% / 5,09% | 0,0078 / 0,0328 |
 
-[eval/src/week2_quality.py](../eval/src/week2_quality.py) kiểm tra toàn diện hai giai đoạn của Tuần 2:
-- **Ngày 8–10 (`--stage seed17`, 12 lượt `dev`)**: kiểm tra FP16 + 3 phương pháp ở `seed 17` trước khi TV3 chạy tiếp `seed 42, 2026`.
-- **Ngày 11–14 (`--stage full`, 30 lượt `dev`)**: kiểm tra đủ `1 FP16 + 9 AWQ × 3 điều kiện`, đối chiếu chéo `quant_run_id` và `checkpoint_files_sha256` với `progress_manifest.json` của TV3, từ chối mọi lượt `synthetic_run` hoặc `trial_run`.
-- **Kiểm chứng nạp lại checkpoint (`verify_reload_runs`)**: đối chiếu lượt chấm lại một phần (mặc định 50 câu `dev` trên checkpoint tải lại độc lập vào `eval/results/reload_check/`) với lượt đầy đủ trong `eval/results/current/per_item/`, yêu cầu `pred_changed == 0` và khớp tuyệt đối `quant_run_id`, `checkpoint_files_sha256`, `prompt_hash`.
-- **[Cổng ngày 14](../eval/qa/day14_protocol_freeze.md)** đã đạt 3/6 điều kiện. Dữ liệu TV2 đã khóa, phiếu 20 nhãn đã phân xử và tập `test` vẫn nguyên vẹn. Ba điều kiện còn lại yêu cầu 30 lượt dev hợp lệ, 9 checkpoint AWQ khớp manifest và bằng chứng nạp lại.
+Biên nhãn đúng trung bình trên câu nhiễu của S trừ R theo seed 17, 42, 2026 lần lượt là −0,140, +0,047, +0,177 khi mất dấu và −0,149, +0,062, +0,104 khi đảo ký tự. Ở seed 42, S có biên trung bình cao hơn nhưng trả lời đúng ít câu hơn ở cả hai lỗi. Cần báo đồng thời hai thước đo. Chi phí chấm điểm nhạy trên 1.000 đoạn là 344,31 giây, dùng chung cho các seed.
 
-## Ba biểu đồ thử trên `dev` và truy vết nguồn log
+### Bằng chứng và biểu đồ
 
-Sinh bởi [eval/src/plot_results.py](../eval/src/plot_results.py) vào `eval/results/figures/` kèm [figure_manifest__dev.json](../eval/results/figures/figure_manifest__dev.json) ghi SHA-256 của từng file log đầu vào và từng ảnh PNG đầu ra:
-1. `fig1_accuracy_by_condition__dev.png`: Accuracy theo 3 điều kiện đầu vào (vẽ thanh `mean ± SD` và chấm từng seed, kèm mốc ngẫu nhiên 25%).
-2. `fig2_method_contrasts_ci95__dev.png`: Chênh lệch trung bình qua seed kèm thanh sai số CI 95% của RQ3 (`mixed_sensitive - mixed_random`) và RQ2 (`mixed_random - clean_random`).
-3. `fig3_cost_and_resources__dev.png`: Bộ nhớ GPU (sau nạp & peak allocated), độ trễ TTFT / tốc độ decode 64 token từ `bench__*.json`, và tổng thời gian chạy từ metadata của TV1/TV3/TV4.
+- [Bảng từng lượt](../eval/qa/week2_run_quality.md) và [5.290 dự đoán có bốn log-xác suất](../eval/results/current/per_item/).
+- [Bảng ghép 3.520 cặp](../eval/results/stats/pairs__dev.csv) gồm ID đoạn, ID câu, TIR, biên nhãn đúng, khoảng cách hai điểm cao nhất và loại chuyển đáp án.
+- [Thống kê, CI và bảng chuyển đáp án](../eval/qa/week2_dev_bootstrap.md), [JSON](../eval/results/stats/bootstrap__dev.json), [CSV](../eval/results/stats/bootstrap__dev.csv) và [đối chiếu TV1](../eval/results/current/rs_dev.json).
+- [Độ chính xác](../eval/results/figures/fig1_accuracy_by_condition__dev.png), [chênh lệch ghép cặp](../eval/results/figures/fig2_method_contrasts_ci95__dev.png), [chi phí GPU](../eval/results/figures/fig3_cost_and_resources__dev.png) và [mã kiểm tra nguồn](../eval/results/figures/figure_manifest__dev.json). Chi phí gồm thời gian AWQ, chấm dev, điểm nhạy và đỉnh VRAM. TTFT và tốc độ giải mã của các checkpoint chính cần đo theo lịch tuần 3.
 
-## Bộ kiểm thử tự động và cách chạy lại
+![Chênh lệch ghép cặp và khoảng tin cậy trên dev](../eval/results/figures/fig2_method_contrasts_ci95__dev.png)
 
-Bộ test mới [tests/test_tv4_week2.py](../tests/test_tv4_week2.py) kiểm chứng:
-- Kết quả bootstrap ma trận khớp chính xác đến $10^{-12}$ với thuật toán vét cạn lấy mẫu lại từng danh sách đoạn văn.
-- Hai cấu hình giống nhau cho $\Delta = 0$, CI 95% $= [0, 0]$; khi các câu trong cùng đoạn văn có tương quan, sai số chuẩn của cluster bootstrap lớn hơn bootstrap độc lập từng câu.
-- Từ chối chạy trên `test` khi chưa mở khóa và từ chối `trial_run` trong thống kê chính.
-- Ma trận 30 lượt, phát hiện sai lệch khi sửa dự đoán reload, kiểm tra 6 điều kiện Cổng ngày 14, kiểm tra header PNG & SHA-256 của 3 biểu đồ và kiểm tra cú pháp AST cho [tv4_week2_kaggle.ipynb](../eval/notebooks/tv4_week2_kaggle.ipynb).
+## Đối chiếu TV1, TV2 và TV3
 
-### Lệnh chạy cục bộ (CPU)
+| Mốc | Bằng chứng |
+|---|---|
+| Ngày 8–9 | Kiểm tra [phiếu 20 nhãn](../eval/qa/label_check_20.csv) và [loại câu mơ hồ](../eval/qa/label_adjudication.md). Dữ liệu TV2 đã khóa. Hai phiếu ngữ nghĩa có chung nguồn hỗ trợ AI, cần nêu giới hạn này khi báo cáo. F dùng lại 529 dự đoán tuần 1 sau lọc theo ID. |
+| Ngày 10–12 | Đối chiếu lần lượt 300/300, 516/516 và 732/732 phép kiểm ở các mốc 12, 21 và 30 lượt. [Năm nhóm TV4](../data/tv4/behavioral.jsonl) đã ghép vào [80 đầu vào phụ](../data/tv2/week2/behavioral_inputs.jsonl). Bộ INV/DIR phân tích riêng với F, C17, R17, S17 và loại khỏi G. |
+| Ngày 13 | Chín manifest khớp TV1/TV2. Kiểm lại 27 mã thực thi, chín mã lượt AWQ, chín SHA-256 trọng số phân biệt do TV3 báo cáo và 18 phép so sánh CT08. G của TV4 khớp TV1 đến sai số làm tròn. [Biên bản nhập](../eval/results/current/review.json). |
+| Ngày 14 | [Bản kỹ thuật](../eval/results/diagnostics/day14_gate.json) ghi prompt, quy tắc xử lý hòa, mẫu số, seed bootstrap và kế hoạch biểu đồ. [Quyết định trước test](../eval/qa/day14_team_decision.md) tách phần chờ xác nhận chung của nhóm. |
+
+**Nguồn dữ liệu.** Bản gốc `tv3_week2_reports.zip` có SHA-256 `e4ba7a43541a5e82991475bd698c79de83d9950d5563ad1147342e33c274533d`. [Mã kiểm tra](../eval/scripts/review_tv3.py) giữ nguyên byte CSV và JSONL. Bộ chấm cũ lưu mã thực thi nhưng bỏ sót seed hiệu chuẩn, mã tệp checkpoint, tên lớp và mã từ vựng tokenizer trong metadata. Chỉ bổ sung bốn trường này vào bản phân tích sau khi tái tạo đúng từng `execution_sha256`. Mỗi bản lưu cả `source_meta_sha256`. Mã nguồn [run_eval.py](../eval/src/run_eval.py) đã ghi trực tiếp các trường này cho các lần chạy mới.
+
+**Quy tắc chấm.** Dùng prompt `belebele-vi-mc-v1`, nhãn A–D, FP32 khi tính log-xác suất và nhãn đầu tiên khi hòa. Kiểm lại độ dài của toàn bộ 5.290 prompt. Dài nhất 534 token, không có prompt bị cắt. Có 30 trường hợp hòa điểm cao nhất, gồm 8 chuẩn, 10 mất dấu và 12 đảo ký tự. Cả 30 đều theo đúng quy tắc.
+
+**Ghép cặp và bootstrap.** [Mã CT09–10](../eval/src/paired_metrics.py) ghép theo ID câu, xác nhận đoạn và nhãn. Mỗi lần lấy mẫu có hoàn lại 98 đoạn, giữ các câu, điều kiện, cấu hình và seed cùng nhau. Nếu một đoạn được rút lặp, số câu đúng và số câu hợp lệ cùng được nhân với số lần xuất hiện. Tính lại accuracy từng lỗi, rồi lấy trung bình đều S trừ R trên hai lỗi và ba seed để có G. Khoảng tin cậy dùng phân vị 2,5% và 97,5% sau 5.000 lần, seed 2026. Khoảng này phản ánh bất định theo đoạn văn với ba seed đã chạy. Bảng so chéo ba điều kiện dùng riêng 175 ID chung của 97 đoạn.
+
+<a id="kiem-chung"></a>
+## Kiểm chứng S17 trên Kaggle
+
+Ngày 28/12/2026 theo giờ Việt Nam, TV4 dùng một tiến trình mới nạp `mixed_sensitive.seed-17` từ Output TV3 trên Tesla T4. Mô hình chấm 7 batch, mỗi batch 8 câu, không tiếp tục từ dự đoán cũ. Thời gian chấm là 21,731 giây. Đỉnh VRAM do PyTorch cấp phát là 3.232,2 MiB.
+
+| Kiểm tra lại trên CPU | Kết quả |
+|---|---|
+| Tệp và nguồn chạy | [Bản ghi nhập](../eval/results/reload_check/import.json) lưu SHA-256 của ZIP, tệp gốc và bộ chấm. Tái tạo đúng mã thực thi, đúng revision, cấu hình, tokenizer và prompt. |
+| Trọng số và tệp đi kèm | [Bảng kiểm Kaggle](../eval/results/reload_check/checkpoint_audit.json) khớp đủ 81 mã tệp của 9 checkpoint. TV4 chỉ nạp S17 để chấm lại. |
+| Dữ liệu | Đúng 56 ID đầu tiên của `clean/dev` thuộc 32 đoạn, không cắt prompt. CSV khớp JSONL. |
+| Dự đoán | [Kết quả kiểm tra](../eval/results/diagnostics/reload_verification.json) có 0/56 đáp án đổi và 224/224 điểm log-xác suất trùng nhau. Sai lệch tuyệt đối lớn nhất bằng 0, ngưỡng 0,01. |
+
+Cả hai lượt đều đúng 34/56 câu trên cùng mẫu (60,71%). Accuracy của lượt đầy đủ là 113/177 (63,84%). Hai tỷ lệ dùng mẫu số khác nhau. Chỉ lượt đầy đủ đi vào thống kê. Kết quả này hoàn tất việc nạp lại của ngày 13 và không thay thế kiểm chứng tuần 3 ngày 18.
+
+### Tái lập khi cần
+
+1. Import [tv4_week2_reload.ipynb](../eval/notebooks/tv4_week2_reload.ipynb), chọn GPU T4 và bật Internet để cài thư viện.
+2. Dùng **Add Input** cho Dataset riêng tư tạo từ `dist/vi-typo-calib-tv4-reload.zip` và **Output gốc của notebook TV3**. Cần ít nhất `mixed_sensitive.seed-17/run_meta.json` cùng toàn bộ `checkpoint/` của nó. Nên gắn đủ chín bản để kiểm tra tất cả tệp. ZIP báo cáo không chứa trọng số.
+3. Chọn **Run All**. Notebook so khớp tệp, nạp S17 từ đĩa, chấm 56 câu đầu `clean/dev` theo ID với batch 8. Ngưỡng đạt là 0 lần đổi đáp án và sai lệch tuyệt đối lớn nhất của 224 log-xác suất không quá 0,01.
+4. Tải `tv4_reload.zip` trong Output. Lệnh sau kiểm tra lại kết quả rồi cập nhật biên bản trên CPU. Nếu sai khác vượt ngưỡng, giữ kết quả để điều tra. Không hạ ngưỡng hay thay mẫu.
 
 ```powershell
-# 1. Chạy các kiểm thử TV4 tuần 1 và tuần 2
-python -X utf8 -m unittest discover -s tests -p "test_tv4*.py" -v
-
-# 2. Xuất bảng kiểm chất lượng 30 lượt dev và kiểm tra Cổng ngày 14
-python eval/src/week2_quality.py --stage full
-
-# 3. Chạy thống kê paired cluster bootstrap và sinh 3 biểu đồ thử trên dev
-python eval/src/stats_bootstrap.py --split dev --allow-historical-parquet --qa-md eval/qa/week2_dev_bootstrap.md
-python eval/src/plot_results.py
+python -X utf8 eval/scripts/reload_tv4.py --import-zip "$HOME/Downloads/tv4_reload.zip"
 ```
 
-Khi có dự đoán mới khớp Parquet hiện hành, bỏ `--allow-historical-parquet` để kiểm tra nghiêm ngặt mã SHA-256.
+## Tái lập phần CPU
 
-### Lệnh chạy trên Kaggle GPU khi TV3 bàn giao checkpoint Tuần 2
+Có thể chạy trực tiếp các lệnh dưới từ thư mục gốc với dữ liệu trong `eval/results/current/`. Lệnh cuối tạo lại Dataset cho bước kiểm chứng.
 
-Upload gói ZIP tạo bởi `python eval/scripts/build_tv4_bundle.py --week2`, mở [eval/notebooks/tv4_week2_kaggle.ipynb](../eval/notebooks/tv4_week2_kaggle.ipynb), đặt `TV3_QUANT_DIR` trỏ tới Dataset chứa các checkpoint `<method>.seed-<seed>/checkpoint` của TV3 (`STAGE = "seed17"` ở Ngày 8–10, `STAGE = "full"` ở Ngày 11–14), chạy toàn bộ rồi tải `tv4_week2_outputs.zip` về giải nén vào repo.
+```powershell
+python -X utf8 eval/src/week2_quality.py --stage full --strict-exit
+python -X utf8 eval/src/stats_bootstrap.py --split dev --qa-md eval/qa/week2_dev_bootstrap.md
+python -X utf8 eval/src/plot_results.py --tv1-score-run eval/results/current/tv1_score_run.json --tv3-progress eval/results/current/progress_manifest.json
+python -X utf8 eval/scripts/build_tv4_bundle.py --reload
+```
+
+Để nhập lại từ ZIP gốc cần `outputs/week1/` có tokenizer tuần 1 và thư mục `week2_inputs/` đã tạo bởi [bộ đóng gói TV3](../scripts/build_tv3_week2.py). Sau đó chạy `python -X utf8 eval/scripts/review_tv3.py "$HOME/Downloads/tv3_week2_reports.zip"` trước các lệnh trên. Bộ kiểm thử dùng `python -X utf8 -m unittest discover -s tests`.
+
+[Notebook đầy đủ](../eval/notebooks/tv4_week2_kaggle.ipynb) và [bộ chấm theo lô](../eval/scripts/eval_week2_batch.py) dành cho việc tái lập toàn bộ. Không cần chạy thêm GPU để hoàn thành tuần 2 của TV4.

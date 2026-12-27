@@ -245,6 +245,10 @@ def main(argv: list[str] | None = None) -> dict:
     use_cuda = device.startswith("cuda") and torch.cuda.is_available()
     bs = int(args.batch_size or cfg["scoring"]["batch_size"])
     meta = {**ident, "model_id": bmeta["model_id"], "backend": bmeta["backend"], "dtype": bmeta["dtype"],
+            "calibration_seed": bmeta.get("calibration_seed"),
+            "checkpoint_files_sha256": bmeta.get("checkpoint_files_sha256"),
+            "tokenizer_class": bmeta.get("tokenizer_class"),
+            "tokenizer_vocab_sha256": bmeta.get("tokenizer_vocab_sha256"),
             "quantization_config": bmeta["quantization_config"], "chat_template_sha256": bmeta["chat_template_sha256"],
             "padding_side": getattr(tok, "padding_side", cfg["model"]["padding_side"]), "batch_size": bs,
             "max_input_tokens": cfg["model"]["max_input_tokens"], "device": device,

@@ -1,0 +1,22 @@
+{
+  "source_sha256": "e4ba7a43541a5e82991475bd698c79de83d9950d5563ad1147342e33c274533d",
+  "qa_checks_by_run_count": {
+    "12": 300,
+    "21": 516,
+    "30": 732
+  },
+  "verified_execution_digests": 27,
+  "original_evaluator_sha256": {
+    "run_eval.py": "f5d9f2a2e6fa991b6e4c8350b28e67188eca25c532c5412c6dcbe88afad64c83",
+    "scoring.py": "b7291560d0c530282486a0cf5159ecaff5056d79e7f6139bbee20e52656b9fa8",
+    "prompt.py": "7b8fab25505df5d3ded1763ec45d5cb91b045901e1cb3299be0d986bba026055",
+    "data_belebele.py": "f1de8289dfafb86a4ed626734d54d7e1307f874741744ff1255c37ae65607ef0"
+  },
+  "verified_awq_run_ids": 9,
+  "distinct_reported_weight_hashes": 9,
+  "checkpoint_bytes_in_archive": false,
+  "ct08_recomputed_comparisons": 18,
+  "verified_prompt_lengths": 5290,
+  "fp16_source": "frozen dev subset of week 1",
+  "test_evaluation": "locked"
+}

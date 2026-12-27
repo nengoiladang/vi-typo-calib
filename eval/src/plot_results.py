@@ -51,7 +51,7 @@ def _status_tag(bootstrap_rep: dict[str, Any]) -> str:
     if bootstrap_rep.get("synthetic_run"):
         parts.append("SMOKE TEST - KHÔNG PHẢI KẾT QUẢ THẬT")
     elif bootstrap_rep["split"] == "dev":
-        parts.append("VALIDATION TRIAL")
+        parts.append("kiểm tra trước khi chấm test")
     if not bootstrap_rep.get("parquet_sha_matches", True):
         parts.append("HISTORICAL PARQUET")
     if not bootstrap_rep.get("matrix_complete", False):
@@ -102,11 +102,11 @@ def plot_fig1_accuracy(bootstrap_rep: dict[str, Any], out_path: Path) -> None:
                     zorder=5,
                     alpha=0.75,
                 )
-        for bar, val in zip(bars, means):
+        for bar, val, err in zip(bars, means, errs):
             if not np.isnan(val):
                 ax.text(
                     bar.get_x() + bar.get_width() / 2.0,
-                    val + 1.2,
+                    val + err + 1.8,
                     f"{val:.1f}%",
                     ha="center",
                     va="bottom",
@@ -122,8 +122,8 @@ def plot_fig1_accuracy(bootstrap_rep: dict[str, Any], out_path: Path) -> None:
     subtitle = _status_tag(bootstrap_rep)
     if len(methods_present) == 1 and methods_present[0] == "fp16":
         subtitle += " — Chờ 9 checkpoint 4-bit của TV3"
-    ax.set_title(f"Biểu đồ 1: Accuracy đọc hiểu Belebele theo điều kiện đầu vào\n[{subtitle}]", fontsize=11.5)
-    ax.legend(loc="upper right", fontsize=8.5, framealpha=0.92)
+    ax.set_title(f"Độ chính xác đọc hiểu Belebele theo điều kiện đầu vào\n[{subtitle}] · Chấm đen là từng seed, thanh sai số là ±1 SD", fontsize=11.5)
+    ax.legend(loc="upper center", ncol=3, fontsize=8.2, frameon=False)
     fig.tight_layout()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path)
@@ -140,8 +140,34 @@ def plot_fig2_contrasts(bootstrap_rep: dict[str, Any], out_path: Path) -> None:
     by_id_cond = {(legacy.get(c["contrast_id"], c["contrast_id"]), c["condition"]): c for c in contrasts}
     gain = bootstrap_rep.get("paired", {}).get("G")
     if gain:
-        by_id_cond["S_minus_R", "G"] = gain
-    categories = [*CONDITIONS, "G"] if gain else CONDITIONS
+        rows = [("G  ·  S − R trên hai lỗi", gain, "#00785b")]
+        for key, label, color in (("G_T", "S − R", "#00785b"), ("B_T", "D_R − D_S", "#3477aa"),
+                                  ("H2_D_C_minus_D_F", "D_C − D_F", "#ae5b12"),
+                                  ("D_C_minus_D_R", "D_C − D_R", "#75529a")):
+            for kind, error in (("strip_diacritics", "bỏ dấu"), ("swap_adjacent", "đảo ký tự")):
+                rows.append((f"{label}  ·  {error}", bootstrap_rep["paired"]["by_error"][kind][key], color))
+        fig, ax = plt.subplots(figsize=(10.2, 5.4), dpi=160)
+        ax.axhspan(-.45, .45, color="#e6f4ef")
+        ax.axvline(0, color="#586472", linestyle="--", linewidth=1)
+        for y, (_, rec, color) in enumerate(rows):
+            p, low, high = [rec[k]*100 for k in ("point", "ci95_low", "ci95_high")]
+            ax.hlines(y, low, high, color=color, lw=2)
+            ax.scatter([p], [y], color=color, s=45, zorder=3)
+            ax.scatter(np.array(list(rec["per_seed"].values()))*100, [y+.16]*3, s=14, color=color, alpha=.55)
+            ax.text(1.02, y, f"{p:+.2f}   [{low:+.2f}, {high:+.2f}]", va="center",
+                    transform=ax.get_yaxis_transform(), fontsize=9, color=color)
+        ax.set_yticks(range(len(rows)), [r[0] for r in rows], fontsize=9)
+        ax.invert_yaxis()
+        ax.set_xlabel("Điểm phần trăm   ·   Đường ngang là CI 95%   ·   Chấm nhỏ là từng seed", fontsize=9)
+        ax.set_title(f"Chênh lệch ghép cặp theo đoạn văn   ·   {bootstrap_rep['split'].upper()}", pad=12)
+        ax.grid(axis="x", alpha=.2)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        fig.subplots_adjust(left=.23, right=.78, bottom=.14, top=.9)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(out_path)
+        plt.close(fig)
+        return
+    categories = CONDITIONS
 
     fig, ax = plt.subplots(figsize=(8.8, 5.0), dpi=160)
     x = np.arange(len(categories))
@@ -220,6 +246,37 @@ def plot_fig3_cost_and_resources(
 ) -> list[Path]:
     """Plot VRAM, inference TTFT/decode speed, and preparation/eval wall-time from saved logs."""
     consumed: list[Path] = []
+    if tv3_progress and tv3_progress.is_file() and split == "dev" and not include_smoke:
+        progress = json.loads(tv3_progress.read_text(encoding="utf-8"))
+        runs = progress["runs"]
+        if progress.get("status") == "complete" and len(runs) == 9 and "quant_seconds" in runs[0]:
+            consumed.append(tv3_progress)
+            y = np.arange(len(runs))
+            fig, axes = plt.subplots(1, 3, figsize=(11, 5), dpi=155, sharey=True)
+            axes[0].set_yticks(y, [r["code"] for r in runs])
+            axes[0].invert_yaxis()
+            for ax, key, unit, label in zip(axes, ("quant_seconds", "dev_seconds", "peak_mib"),
+                    (60, 60, 1024), ("AWQ (phút)", "Chấm ba điều kiện (phút)", "VRAM đỉnh khi AWQ (GiB)")):
+                vals = [r[key]/unit for r in runs]
+                bars = ax.barh(y, vals, height=.58, color=[METHOD_COLORS[m] for m in METHOD_ORDER[1:]]*3)
+                ax.bar_label(bars, fmt="%.2f", padding=4, fontsize=8.5)
+                ax.set_xlim(0, max(vals)*1.25)
+                ax.set_title(label, fontsize=10)
+                ax.grid(axis="x", alpha=.2)
+                ax.spines[["top", "right", "left"]].set_visible(False)
+            note = f"Tổng AWQ {sum(r['quant_seconds'] for r in runs)/3600:.2f} giờ   ·   Tổng chấm dev AWQ {sum(r['dev_seconds'] for r in runs)/60:.1f} phút"
+            if tv1_score_run and tv1_score_run.is_file():
+                score = json.loads(tv1_score_run.read_text(encoding="utf-8"))
+                if score["synthetic_run"] is False and score["status"] == "complete":
+                    consumed.append(tv1_score_run)
+                    note += f"   ·   Chấm điểm nhạy một lần {sum(s['scoring_seconds'] for s in score['sessions'])/60:.2f} phút"
+            fig.suptitle(f"Chi phí của chín checkpoint trên {runs[0]['gpu']}   ·   DEV", fontsize=13)
+            fig.text(.5, .025, note, ha="center", fontsize=9)
+            fig.tight_layout(rect=(0, .065, 1, .97))
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            fig.savefig(out_path)
+            plt.close(fig)
+            return consumed
     bench_records: dict[str, dict[str, Any]] = {}
     if bench_dir.exists():
         for bp in sorted(bench_dir.glob("bench__*.json")):

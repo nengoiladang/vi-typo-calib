@@ -6,7 +6,7 @@
 
 Khi câu hỏi tiếng Việt bị mất dấu hoặc đảo ký tự, liệu mô hình 4-bit có trả lời đúng nhiều hơn nếu ưu tiên hiệu chuẩn bằng những đoạn mà mô hình FP16 nhạy với lỗi? Nhóm kiểm chứng bằng cách so sánh **chọn theo độ nhạy (S)** với **chọn ngẫu nhiên (R)** trên cùng ngân sách, nguồn, tỷ lệ nhiễu và seed. Phân tích riêng mức thay đổi so với câu chuẩn để đánh giá khả năng chống chịu lỗi.
 
-> **Cập nhật tuần 2 · 27/12/2026** · [TV2](docs/tv2_week2.md) đã hoàn tất phân xử có hỗ trợ AI và khóa phiên bản dữ liệu. Không diễn giải hai phiếu là hai lượt đọc độc lập của con người. Sau lọc còn 177 câu dev và 711 câu test chuẩn. [TV3](docs/tv3_week2.md) đã kiểm tra 9/9 manifest trên CPU. Còn phải chạy chín checkpoint chính bằng [notebook Kaggle](notebooks/tv3_week2_kaggle.ipynb). **Test vẫn khóa** đến khi nhóm chốt giao thức.
+> **Cập nhật ngày 28/12/2026** · [TV3](docs/tv3_week2.md) đã chạy 9 checkpoint và CT08. [TV4](docs/tv4_week2.md) đã hoàn tất 30 lượt dev, ghép cặp, bootstrap và kiểm chứng S17. [Cổng ngày 14](eval/qa/day14_protocol_freeze.md) đạt 6/6 kiểm tra kỹ thuật. Có thể chuẩn bị tuần 3. **Test vẫn khóa** trong khi nhóm [xử lý yêu cầu đọc độc lập, chốt giao thức, quota và người chạy](eval/qa/day14_team_decision.md).
 
 Mục 1 lưu số liệu lịch sử tại thời điểm bàn giao tuần 1. Dùng [thống kê hiện hành](eval/data/split_summary.json) cho các lượt tuần 2–3.
 
@@ -344,10 +344,10 @@ Các lượt AWQ chỉ dùng kho hiệu chuẩn đã kiểm tra, có thể chạ
 
 **Điều kiện trước lần chấm test đầu tiên** · Cả nhóm ghi biên bản ngày 14, lưu cùng cấu hình và mã phiên bản. Nếu thiếu một mục, giữ khóa test cho đến khi xử lý xong.
 
-- [ ] Hoàn tất hai phiếu độc lập, phân xử và kiểm tra dữ liệu `frozen`. Không có đoạn đọc chung giữa dev và test.
-- [ ] Đủ 9 checkpoint chính, mỗi bản khớp manifest, nạp lại được và đã chấm dev. Nếu phải thu hẹp theo mục 7, ký nhận phạm vi sửa đổi trước test.
-- [ ] Khóa model revision, tokenizer, tham số AWQ, seed, nguồn, tỷ lệ và cách chọn mẫu, biến thể, danh sách ID và quy tắc loại.
-- [ ] Khóa prompt, bộ chấm, cách xử lý hòa, cách ghép cặp, giả thuyết, $G$, $B_T$, bootstrap và phạm vi bộ câu phụ. Lưu mọi điều chỉnh dựa trên dev.
+- [ ] Hoàn tất hai phiếu độc lập, phân xử và kiểm tra dữ liệu `frozen`. Không có đoạn đọc chung giữa dev và test. [TV2](docs/tv2_week2.md) đã phân xử đủ, nhưng hai phiếu dùng chung nguồn hỗ trợ AI. Cần xử lý điều kiện độc lập trước test.
+- [x] Đủ 9 checkpoint chính, mỗi bản khớp manifest, nạp lại được và đã chấm dev. [TV4 nạp độc lập S17](eval/qa/week2_run_quality.md) và đối chiếu 56 câu, không có đáp án thay đổi.
+- [x] Đã cố định model revision, tokenizer, tham số AWQ, seed, nguồn, tỷ lệ và cách chọn mẫu, biến thể, danh sách ID và quy tắc loại theo [bản kỹ thuật](eval/qa/day14_protocol_freeze.md).
+- [ ] Nhóm chốt prompt, bộ chấm, cách xử lý hòa, cách ghép cặp, giả thuyết, $G$, $B_T$, bootstrap và phạm vi bộ câu phụ. TV4 đã ghi thông số và các điều chỉnh dựa trên dev trong [biên bản chờ xác nhận](eval/qa/day14_team_decision.md).
 - [ ] Xác nhận quota và người vận hành. [Bộ chấm](eval/src/run_eval.py) yêu cầu dữ liệu đã khóa chính thức, cấu hình cho phép test và cờ `--allow_test`. Trong giai đoạn phát triển giữ `allow_test_eval: false`.
 
 ### Tuần 3 · Đánh giá, phân tích và bảo vệ

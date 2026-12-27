@@ -1,0 +1,42 @@
+{
+  "archive_sha256": "0bb621d758c88b6f84938c620acecd7fc11b9c7c29164c939f8883deccc5cb9e",
+  "files_sha256": {
+    "mixed_sensitive__seed-17__clean__dev.meta.json": "6e846422a3b6a03e0ed18508e072dce4c96f48ccc96074adf0414b347e5db9f9",
+    "mixed_sensitive__seed-17__clean__dev.jsonl": "17febbc2027d9d891abe9183aa810081225e15b667d865821d4feae89d31a047",
+    "mixed_sensitive__seed-17__clean__dev.csv": "f053e353a9efd5314123f036d6c7f911bfb19022a156f5f09d2c5e71eec2a492",
+    "checkpoint_audit.json": "1988dd82019df62c521933a4d1d10f70d41d9e6be8d2d56c71daa79f57b0dc15"
+  },
+  "reference_jsonl_sha256": "5ac9a097a702ae72a8b5703e84d2f221ccb48273e642f7726f7efd8cadd7bd0d",
+  "evaluator_sha256": {
+    "run_eval.py": "37c04eda60cb4d1db7ca7185467b5d39ff233a695afc347b9393e42f39ee89a6",
+    "scoring.py": "b7291560d0c530282486a0cf5159ecaff5056d79e7f6139bbee20e52656b9fa8",
+    "prompt.py": "7b8fab25505df5d3ded1763ec45d5cb91b045901e1cb3299be0d986bba026055",
+    "data_belebele.py": "f1de8289dfafb86a4ed626734d54d7e1307f874741744ff1255c37ae65607ef0"
+  },
+  "execution_sha256": "a1ca2b850e102397fce9d887a8014be676ec619456f8e4e90cc877610be507a7",
+  "checkpoint_sets_matched": 9,
+  "checkpoint_files_matched": 81,
+  "verification": {
+    "checked": 1,
+    "quant_reload_verified_count": 1,
+    "all_ok": true,
+    "runs": [
+      {
+        "run_key": "mixed_sensitive__seed-17__clean__dev",
+        "config_id": "mixed_sensitive",
+        "seed": 17,
+        "condition": "clean",
+        "n_reloaded_items": 56,
+        "n_passages": 32,
+        "n_logp_compared": 224,
+        "n_correct": 34,
+        "max_logp_tol": 0.01,
+        "max_abs_dlogp": 0.0,
+        "pred_changed": 0,
+        "quant_run_id": "29da85f6cd1073979677f156ebd93a31a4efcd54c4b1bd7281b9cb308543a40d",
+        "ok": true,
+        "issues": []
+      }
+    ]
+  }
+}

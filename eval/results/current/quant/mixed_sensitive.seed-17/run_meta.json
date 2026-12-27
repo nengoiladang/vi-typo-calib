@@ -1,0 +1,189 @@
+{
+  "run_id": "29da85f6cd1073979677f156ebd93a31a4efcd54c4b1bd7281b9cb308543a40d",
+  "protocol_version": "tv3-awq-w4a16-v1",
+  "method": "mixed_sensitive",
+  "seed": 17,
+  "manifest_sha256": "99644b61e242fffe1ea633a659f4dc1c0da13a4649c29ff48585ab6a21d0f0a0",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "quantization": {
+    "backend": "llmcompressor",
+    "method": "awq",
+    "scheme": "W4A16",
+    "group_size": 128,
+    "symmetric": true,
+    "targets": [
+      "Linear"
+    ],
+    "ignore": [
+      "lm_head"
+    ],
+    "duo_scaling": "both",
+    "offload_to_cpu": false
+  },
+  "dtype": "bfloat16",
+  "attn_implementation": "sdpa",
+  "max_sequence_tokens": 512,
+  "runner_version": 2,
+  "selected_sequences": 159,
+  "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.1",
+    "tokenizers": "0.22.2",
+    "safetensors": "0.8.0",
+    "accelerate": "1.13.0",
+    "datasets": "4.8.5",
+    "llmcompressor": "0.11.0",
+    "compressed-tensors": "0.16.0",
+    "autoawq": null
+  },
+  "implementation_sha256": "52d22036b0edd07756d27ecb6ba5bff11a17aa126bad496f31504bbe1977c4f3",
+  "selected_useful_tokens": 65536,
+  "manifest_path": "/kaggle/temp/tv3/0bb386e8b76d86aa/tv3-week2/week2_inputs/selections/mixed_sensitive.seed-17.json",
+  "audit": {
+    "method": "mixed_sensitive",
+    "seed": 17,
+    "synthetic_run": false,
+    "trial_run": false,
+    "manifest_sha256": "99644b61e242fffe1ea633a659f4dc1c0da13a4649c29ff48585ab6a21d0f0a0",
+    "selected_sequences": 159,
+    "selected_useful_tokens": 65536,
+    "sequences_by_variant": {
+      "clean": 79,
+      "strip_diacritics": 40,
+      "swap_adjacent": 40
+    },
+    "tokens_by_variant": {
+      "clean": 32768,
+      "strip_diacritics": 16384,
+      "swap_adjacent": 16384
+    },
+    "min_seq_len": 236,
+    "max_seq_len": 457
+  },
+  "runtime": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "libraries": {
+      "torch": "2.11.0+cu130",
+      "transformers": "4.57.1",
+      "tokenizers": "0.22.2",
+      "safetensors": "0.8.0",
+      "accelerate": "1.13.0",
+      "datasets": "4.8.5",
+      "llmcompressor": "0.11.0",
+      "compressed-tensors": "0.16.0",
+      "autoawq": null
+    }
+  },
+  "device": "cuda:0",
+  "started_at_utc": "2026-12-27T09:52:14.631810+00:00",
+  "status": "complete",
+  "finished_at_utc": "2026-12-27T10:35:49.880498+00:00",
+  "gpu": "Tesla T4",
+  "gpu_vram_total_mb": 14911.7,
+  "resolved_commit": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "recipe": {
+    "modifiers": [
+      {
+        "class": "llmcompressor.modifiers.transform.awq.AWQModifier",
+        "kwargs": {
+          "duo_scaling": "both"
+        }
+      },
+      {
+        "class": "llmcompressor.modifiers.quantization.QuantizationModifier",
+        "kwargs": {
+          "ignore": [
+            "lm_head"
+          ],
+          "config_groups": {
+            "group_0": {
+              "targets": [
+                "Linear"
+              ],
+              "weights": {
+                "num_bits": 4,
+                "type": "int",
+                "strategy": "group",
+                "dynamic": false,
+                "group_size": 128,
+                "symmetric": true
+              },
+              "input_activations": null,
+              "output_activations": null
+            }
+          }
+        }
+      }
+    ],
+    "configured_group_size": 128
+  },
+  "load_seconds": 2.031,
+  "quantization_seconds": 2586.018,
+  "total_seconds": 2615.305,
+  "non_quantization_seconds": 29.287,
+  "peak_vram_allocated_mb": 5097.1,
+  "peak_vram_reserved_mb": 5412.0,
+  "checkpoint_dir": "/kaggle/working/tv3_week2/quant/mixed_sensitive.seed-17/checkpoint",
+  "checkpoint_size_mb": 1550.03,
+  "checkpoint_files_sha256": {
+    "added_tokens.json": "58b54bbe36fc752f79a24a271ef66a0a0830054b4dfad94bde757d851968060b",
+    "config.json": "e2c10695e42ba5ca332b8c0d3e6b955af322a7f53943e5de81c04c798f1e2ff8",
+    "generation_config.json": "cd5866254bd02b52464b75af06818afa882298a64d30a3819343a4fa4ed16ca9",
+    "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "model.safetensors": "ae04b75916094495d4e98c0050687781f4c82d7a2966e8be2c8fea1a2730e417",
+    "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+    "tokenizer.json": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa",
+    "tokenizer_config.json": "0a04a9d7d4a62b28482bdfe726c122756de85714fb64166ace92ae75b8f57614",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "reload_verification": {
+    "reload_verified": true,
+    "reload_seconds": 1.909,
+    "reload_peak_vram_allocated_mb": 4660.3,
+    "reload_peak_vram_reserved_mb": 4930.0,
+    "parameter_dtypes": [
+      "bfloat16"
+    ],
+    "quantization_config": {
+      "config_groups": {
+        "group_0": {
+          "targets": [
+            "Linear"
+          ],
+          "weights": {
+            "num_bits": 4,
+            "type": "int",
+            "symmetric": true,
+            "group_size": 128,
+            "strategy": "group",
+            "block_structure": null,
+            "dynamic": false,
+            "actorder": null,
+            "scale_dtype": null,
+            "zp_dtype": null,
+            "observer": "memoryless_minmax",
+            "observer_kwargs": {}
+          },
+          "input_activations": null,
+          "output_activations": null,
+          "format": "pack-quantized"
+        }
+      },
+      "quant_method": "compressed-tensors",
+      "kv_cache_scheme": null,
+      "format": "pack-quantized",
+      "quantization_status": "compressed",
+      "global_compression_ratio": null,
+      "ignore": [
+        "lm_head"
+      ],
+      "sparsity_config": {}
+    },
+    "finite_logits": true,
+    "compressed_w4a16_verified": true,
+    "sample_prompt": "Thủ đô của Việt Nam là",
+    "sample_generation": " thành phố nào? - Câu hỏi 102\nHome / Tin"
+  }
+}

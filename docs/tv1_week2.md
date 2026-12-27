@@ -2,7 +2,7 @@
 
 **Ngày 8–14 theo [kế hoạch](../PLAN.md) · 27/12/2026 · [tv1-week2-v1](../configs/tv1_week2.json)**
 
-> **Cập nhật sau bàn giao.** Các số về phiếu và dev bên dưới thuộc thời điểm TV1 bàn giao. [Bản TV2 đã phân xử](tv2_week2.md) có 352 cặp dev. [TV3](tv3_week2.md) đã đối chiếu lại 9 manifest và cập nhật khối lượng CT08. Giữ nguyên các giả thuyết, seed và lựa chọn lớp ban đầu.
+> **Cập nhật sau bàn giao.** Các số về phiếu và dev bên dưới thuộc thời điểm TV1 bàn giao. [Bản TV2 đã phân xử](tv2_week2.md) có 352 cặp dev. [TV3](tv3_week2.md) đã chạy 9 checkpoint và CT08. [Bảng R/S đủ ba seed](../eval/results/current/rs_dev.json) khớp với [phân tích của TV4](tv4_week2.md). Giữ nguyên các giả thuyết, seed và lựa chọn lớp ban đầu.
 
 **Đã xác nhận 9/9 manifest đủ ngân sách.** R và S dùng cùng phần chuẩn ở cả ba seed. Trong cả sáu cặp seed × loại lỗi, S có điểm nhạy trung bình cao hơn R. Mức tăng số token chỉ liên hệ yếu với điểm nhạy trên Wikipedia. Các kết quả này kiểm tra cách chọn mẫu. Để biết S có cải thiện đọc hiểu hay không, cần dự đoán từ các checkpoint chính.
 
@@ -208,7 +208,7 @@ TV4 dùng 5.000 lần bootstrap ghép cặp theo `passage_id`. Rút có hoàn l�
 
 - **15/12/2026** · [Tuần 1](tv1_week1.md) đặt ba câu hỏi về chênh lệch với F, trộn lỗi và chọn theo độ nhạy. Đã xem kết quả dev F và S17 thử. [Sau lọc](week1_review.md), khi đảo ký tự, 6 câu F chuyển đúng → sai và 7 câu sai → đúng dù chỉ tăng ròng một câu đúng.
 - **27/12/2026** · `tv1-week2-v1`, trên mã nền `bf65290` và bản `PLAN.md` hiện có. Sau khi xem dev và trước test, bổ sung H1a/H1b và phân tích biên, quy về RQ2–3 các so sánh cũ, cố định cách gộp $G$ và đối chiếu $B_T$. Giữ nguyên kho, biến thể, seed, tỷ lệ, ngưỡng 25% và ngân sách. Ghi trước lớp CT08 và 5 nhóm câu phụ. Chưa có kết quả dev R/S chính để điều chỉnh theo.
-- **Còn mở ở cấp nhóm** · Khóa hai phiếu và dữ liệu, đủ checkpoint chính cùng kết quả dev, xác nhận cấu hình cuối, seed bootstrap, quy tắc hòa, bộ câu phụ, quota và người vận hành theo mục 6 của [kế hoạch](../PLAN.md). Ghi phiên bản mới nếu có thay đổi. Giữ `allow_test_eval: false`.
+- **Cập nhật ngày 28/12/2026** · [TV4 đã chốt phần kỹ thuật](../eval/qa/day14_protocol_freeze.md) gồm quy tắc hòa và seed bootstrap 2026 cho 5.000 lần lấy mẫu. Giữ nguyên tệp cấu hình TV1 ban đầu để bảo toàn mã kiểm tra. [Phần nhóm còn xác nhận](../eval/qa/day14_team_decision.md) gồm tính độc lập của phiếu, giao thức, phạm vi bộ phụ, quota và người vận hành. Giữ `allow_test_eval: false`.
 
 ## 7. Tái lập và đầu ra
 

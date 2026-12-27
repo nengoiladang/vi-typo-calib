@@ -1,0 +1,111 @@
+{
+  "protocol_version": "tv4-week1-v1",
+  "config_id": "mixed_sensitive",
+  "seed": 17,
+  "condition": "swap_adjacent",
+  "split": "dev",
+  "prompt_hash": "2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d",
+  "data_sha256": "1a4acbe69b3dfe3f38840d056b52666804d5ea49353c664835148424d333d267",
+  "item_ids_sha256": "ec5d5d8ae17da89b3549b1e32112d053b73d10d5adf833308d0fb134fe6544d5",
+  "checkpoint_path": "/kaggle/working/tv3_week2/quant/mixed_sensitive.seed-17/checkpoint",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "synthetic_run": false,
+  "tv2_data_status": "frozen",
+  "split_status": "official_tv2_frozen",
+  "trial_run": false,
+  "quant_run_id": "29da85f6cd1073979677f156ebd93a31a4efcd54c4b1bd7281b9cb308543a40d",
+  "execution_sha256": "8be632f1056c506b991ee839f09bf66914732b455fe293d97b34fcec374c3130",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "backend": "transformers",
+  "dtype": "bfloat16",
+  "quantization_config": {
+    "config_groups": {
+      "group_0": {
+        "targets": [
+          "Linear"
+        ],
+        "weights": {
+          "num_bits": 4,
+          "type": "int",
+          "symmetric": true,
+          "group_size": 128,
+          "strategy": "group",
+          "block_structure": null,
+          "dynamic": false,
+          "actorder": null,
+          "scale_dtype": null,
+          "zp_dtype": null,
+          "observer": "memoryless_minmax",
+          "observer_kwargs": {}
+        },
+        "input_activations": null,
+        "output_activations": null,
+        "format": "pack-quantized"
+      }
+    },
+    "quant_method": "compressed-tensors",
+    "kv_cache_scheme": null,
+    "format": "pack-quantized",
+    "quantization_status": "compressed",
+    "global_compression_ratio": null,
+    "ignore": [
+      "lm_head"
+    ],
+    "sparsity_config": {}
+  },
+  "chat_template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+  "padding_side": "left",
+  "batch_size": 8,
+  "max_input_tokens": 2048,
+  "device": "cuda:0",
+  "gpu": "Tesla T4",
+  "gpu_vram_total_mb": 14911.7,
+  "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.1",
+    "tokenizers": "0.22.2",
+    "safetensors": "0.8.0",
+    "accelerate": "1.13.0",
+    "autoawq": null,
+    "llmcompressor": "0.11.0",
+    "compressed-tensors": "0.16.0",
+    "pandas": "2.2.3",
+    "pyarrow": "26.0.1",
+    "PyYAML": "6.0.3"
+  },
+  "python": "3.13.16",
+  "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+  "recovered_partial_line": false,
+  "resumed_rows": 0,
+  "started_at_utc": "2026-12-27T10:39:38.288866+00:00",
+  "status": "complete",
+  "finished_at_utc": "2026-12-27T10:41:07.820941+00:00",
+  "elapsed_seconds": 89.532,
+  "n_items": 175,
+  "accuracy": 0.64,
+  "n_truncated": 0,
+  "peak_vram_allocated_mb": 3422.6,
+  "jsonl_sha256": "4cfb219873885f2aa0aca9a086c3eb0f25df70bc5a413d2587a3c58c8a35266f",
+  "csv_sha256": "871639f6da334fbb181af4d20eba3c62b62980a4169bc8423a8a38c3e9dc02a2",
+  "tokenizer_class": "Qwen2TokenizerFast",
+  "tokenizer_vocab_sha256": "54a4e00eec5a8c5f40d137afdde38da75f4c46ffa802b509cb5fb2157b5a5b0d",
+  "checkpoint_files_sha256": {
+    "added_tokens.json": "58b54bbe36fc752f79a24a271ef66a0a0830054b4dfad94bde757d851968060b",
+    "config.json": "e2c10695e42ba5ca332b8c0d3e6b955af322a7f53943e5de81c04c798f1e2ff8",
+    "generation_config.json": "cd5866254bd02b52464b75af06818afa882298a64d30a3819343a4fa4ed16ca9",
+    "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "model.safetensors": "ae04b75916094495d4e98c0050687781f4c82d7a2966e8be2c8fea1a2730e417",
+    "special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+    "tokenizer.json": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa",
+    "tokenizer_config.json": "0a04a9d7d4a62b28482bdfe726c122756de85714fb64166ace92ae75b8f57614",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "calibration_seed": 17,
+  "recovered_from_execution_sha256": [
+    "calibration_seed",
+    "checkpoint_files_sha256",
+    "tokenizer_class",
+    "tokenizer_vocab_sha256"
+  ],
+  "source_meta_sha256": "e025e00829dcdf5b7cfca7eed6f80ca4efe715cc48da10c90c35a5243fe38ed7"
+}
