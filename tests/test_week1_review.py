@@ -38,7 +38,7 @@ class Week1ReviewTests(unittest.TestCase):
             self.assertTrue((df.loc[changed, col] == "").all())
             removed.update(qid + "/" + kind for qid in df.index[changed])
         self.assertEqual(removed, set(self.decisions["exclude_pairs"]))
-        self.assertEqual(len(df), 897)
+        self.assertEqual(len(df), 888)
 
     def test_label_flag_only_resolved_after_exclusion_of_original_question(self):
         report = label_status(self.raw, LABELS, self.decisions, set(self.active.item_id))
@@ -104,7 +104,7 @@ class Week1ReviewTests(unittest.TestCase):
             raw, active = p / "raw.parquet", p / "belebele_vie.parquet"
             self.raw.to_parquet(raw, index=False)
             self.active.to_parquet(active, index=False)
-            self.assertEqual(len(matching_ids(raw, active, "clean")), 179)
+            self.assertEqual(len(matching_ids(raw, active, "clean")), 177)
             altered = self.active.copy()
             altered.loc[altered.split == "dev", "choice_D"] = "changed"
             altered.to_parquet(active, index=False)

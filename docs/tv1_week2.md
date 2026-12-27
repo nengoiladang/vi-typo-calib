@@ -2,6 +2,8 @@
 
 **Ngày 8–14 theo [kế hoạch](../PLAN.md) · 27/12/2026 · [tv1-week2-v1](../configs/tv1_week2.json)**
 
+> **Cập nhật sau bàn giao.** Các số về phiếu và dev bên dưới thuộc thời điểm TV1 bàn giao. [Bản TV2 đã phân xử](tv2_week2.md) có 352 cặp dev. [TV3](tv3_week2.md) đã đối chiếu lại 9 manifest và cập nhật khối lượng CT08. Giữ nguyên các giả thuyết, seed và lựa chọn lớp ban đầu.
+
 **Đã xác nhận 9/9 manifest đủ ngân sách.** R và S dùng cùng phần chuẩn ở cả ba seed. Trong cả sáu cặp seed × loại lỗi, S có điểm nhạy trung bình cao hơn R. Mức tăng số token chỉ liên hệ yếu với điểm nhạy trên Wikipedia. Các kết quả này kiểm tra cách chọn mẫu. Để biết S có cải thiện đọc hiểu hay không, cần dự đoán từ các checkpoint chính.
 
 | Ngày | Kết quả của TV1 | Điều kiện còn thiếu |

@@ -4,7 +4,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-DIRECTORIES = ("vi_typo_calib", "quant", "eval", "configs", "data/tv1", "data/tv2", "docs", "examples", "notebooks", "scripts", "tests")
+DIRECTORIES = ("vi_typo_calib", "quant", "eval", "configs", "data/tv1", "data/tv2", "data/tv3", "data/tv4", "docs", "examples", "notebooks", "scripts", "tests")
 
 
 def build_bundle(destination=None):
@@ -13,7 +13,7 @@ def build_bundle(destination=None):
              if (ROOT / n).is_file()]
     for name in DIRECTORIES:
         for path in (ROOT / name).rglob("*"):
-            if not path.is_file() or any(p in ("__pycache__", ".ipynb_checkpoints") for p in path.parts):
+            if not path.is_file() or any(p in ("__pycache__", ".ipynb_checkpoints", "archive") for p in path.relative_to(ROOT).parts):
                 continue
             if path.suffix in (".pyc", ".pyo", ".safetensors", ".bin"):
                 continue

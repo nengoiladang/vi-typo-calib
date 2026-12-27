@@ -52,10 +52,10 @@ class DataTests(unittest.TestCase):
     def test_counts_match_tv2_and_ids_are_tv2_ids(self):
         s = self.summary
         self.assertEqual(s["source_items"], {"dev": 180, "test": 720})
-        self.assertEqual((s["dev"]["n_passages"], s["dev"]["n_items"]), (98, 179))
-        self.assertEqual((s["test"]["n_passages"], s["test"]["n_items"]), (390, 718))
-        self.assertEqual(s["dev"]["n_items_by_condition"], {"clean": 179, "strip_diacritics": 179, "swap_adjacent": 177})
-        self.assertEqual(s["test"]["n_items_by_condition"], {"clean": 718, "strip_diacritics": 717, "swap_adjacent": 710})
+        self.assertEqual((s["dev"]["n_passages"], s["dev"]["n_items"]), (98, 177))
+        self.assertEqual((s["test"]["n_passages"], s["test"]["n_items"]), (389, 711))
+        self.assertEqual(s["dev"]["n_items_by_condition"], {"clean": 177, "strip_diacritics": 177, "swap_adjacent": 175})
+        self.assertEqual(s["test"]["n_items_by_condition"], {"clean": 711, "strip_diacritics": 709, "swap_adjacent": 703})
         self.assertTrue(self.df["item_id"].str.startswith("bele-").all())
         self.assertIn(s["tv2_version_status"], ("frozen_candidate", "frozen"))
         self.assertEqual(s["split_status"], "official_tv2_" + s["tv2_version_status"])
@@ -72,7 +72,7 @@ class DataTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             _, parquet, _, _ = make_env(Path(t))
             base = {i["item_id"]: i for i in load_split(parquet, "dev", "clean")}
-            for cond, n in (("strip_diacritics", 179), ("swap_adjacent", 177)):
+            for cond, n in (("strip_diacritics", 177), ("swap_adjacent", 175)):
                 items = load_split(parquet, "dev", cond)
                 self.assertEqual(len(items), n)
                 for it in items:
@@ -233,9 +233,9 @@ class RunEvalAndQATests(unittest.TestCase):
         rep = qa_checks.run(self.out, self.parquet, self.cfg, "dev", include_smoke=True)
         self.assertTrue(rep["ok"], [c for c in rep["checks"] if not c["ok"]])
         self.assertEqual({(r["condition"], r["n"]) for r in rep["runs"] if r["config_id"] == "fp16"},
-                         {("clean", 179), ("strip_diacritics", 179), ("swap_adjacent", 177)})
+                         {("clean", 177), ("strip_diacritics", 177), ("swap_adjacent", 175)})
         self.assertTrue(rep["comparisons"])
-        self.assertEqual(rep["common_ids_across_conditions"], 177)
+        self.assertEqual(rep["common_ids_across_conditions"], 175)
         # smoke runs are ignored by default
         self.assertFalse(qa_checks.run(self.out, self.parquet, self.cfg, "dev")["ok"])
         # tamper: flip a prediction without updating argmax / checksum

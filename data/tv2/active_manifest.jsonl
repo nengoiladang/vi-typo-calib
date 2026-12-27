@@ -62,7 +62,6 @@
 {"question_id":"bele-c425d7d68e8f3b21-2","document_id":"bele-c425d7d68e8f3b21","split":"dev","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-eefc9df824aa4b1f-1","document_id":"bele-eefc9df824aa4b1f","split":"dev","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-06c09c461e5cb423-1","document_id":"bele-06c09c461e5cb423","split":"dev","conditions":["clean","strip_diacritics","swap_adjacent"]}
-{"question_id":"bele-06c09c461e5cb423-2","document_id":"bele-06c09c461e5cb423","split":"dev","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-206fa639bf77fa63-1","document_id":"bele-206fa639bf77fa63","split":"dev","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-206fa639bf77fa63-2","document_id":"bele-206fa639bf77fa63","split":"dev","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-30ce34a568ca4426-1","document_id":"bele-30ce34a568ca4426","split":"dev","conditions":["clean","strip_diacritics","swap_adjacent"]}
@@ -163,7 +162,6 @@
 {"question_id":"bele-94baa15a1c0b21ee-2","document_id":"bele-94baa15a1c0b21ee","split":"dev","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-117aca849f173d55-1","document_id":"bele-117aca849f173d55","split":"dev","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-117aca849f173d55-2","document_id":"bele-117aca849f173d55","split":"dev","conditions":["clean","strip_diacritics","swap_adjacent"]}
-{"question_id":"bele-35e17c546dd3c48a-1","document_id":"bele-35e17c546dd3c48a","split":"dev","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-35e17c546dd3c48a-2","document_id":"bele-35e17c546dd3c48a","split":"dev","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-437383f3db1b4f9f-1","document_id":"bele-437383f3db1b4f9f","split":"dev","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-437383f3db1b4f9f-2","document_id":"bele-437383f3db1b4f9f","split":"dev","conditions":["clean","strip_diacritics","swap_adjacent"]}
@@ -227,7 +225,6 @@
 {"question_id":"bele-0ac84b94b04beabd-2","document_id":"bele-0ac84b94b04beabd","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-704feaf88755579c-1","document_id":"bele-704feaf88755579c","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-704feaf88755579c-2","document_id":"bele-704feaf88755579c","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
-{"question_id":"bele-1512f19e67db6b66-1","document_id":"bele-1512f19e67db6b66","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-1512f19e67db6b66-2","document_id":"bele-1512f19e67db6b66","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-385273fc45870e47-1","document_id":"bele-385273fc45870e47","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-24cb09b6cb07a659-1","document_id":"bele-24cb09b6cb07a659","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
@@ -236,7 +233,6 @@
 {"question_id":"bele-5c996006f6111ba5-2","document_id":"bele-5c996006f6111ba5","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-c30d08e30fd7a16d-1","document_id":"bele-c30d08e30fd7a16d","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-d87bb0cfbccf85a3-1","document_id":"bele-d87bb0cfbccf85a3","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
-{"question_id":"bele-3fe50cb50ed6f227-1","document_id":"bele-3fe50cb50ed6f227","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-e951b42814467164-1","document_id":"bele-e951b42814467164","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-e951b42814467164-2","document_id":"bele-e951b42814467164","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-4cc0609bf6dab5d1-1","document_id":"bele-4cc0609bf6dab5d1","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
@@ -284,7 +280,6 @@
 {"question_id":"bele-989b5d6b142ba1a7-1","document_id":"bele-989b5d6b142ba1a7","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-989b5d6b142ba1a7-2","document_id":"bele-989b5d6b142ba1a7","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-4bbc35a83a33c181-1","document_id":"bele-4bbc35a83a33c181","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
-{"question_id":"bele-4bbc35a83a33c181-2","document_id":"bele-4bbc35a83a33c181","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-967bb21a1ed22899-1","document_id":"bele-967bb21a1ed22899","split":"test","conditions":["clean","strip_diacritics"]}
 {"question_id":"bele-967bb21a1ed22899-2","document_id":"bele-967bb21a1ed22899","split":"test","conditions":["clean","strip_diacritics"]}
 {"question_id":"bele-60fd2b681b615800-1","document_id":"bele-60fd2b681b615800","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
@@ -501,7 +496,6 @@
 {"question_id":"bele-b03bc7e56e69dd80-1","document_id":"bele-b03bc7e56e69dd80","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-b03bc7e56e69dd80-2","document_id":"bele-b03bc7e56e69dd80","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-d86e1e75690dff8c-1","document_id":"bele-d86e1e75690dff8c","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
-{"question_id":"bele-d86e1e75690dff8c-2","document_id":"bele-d86e1e75690dff8c","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-e7fd65a55f2d2ce4-1","document_id":"bele-e7fd65a55f2d2ce4","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-e7fd65a55f2d2ce4-2","document_id":"bele-e7fd65a55f2d2ce4","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-e2a9bfecf64c0a47-1","document_id":"bele-e2a9bfecf64c0a47","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
@@ -519,7 +513,7 @@
 {"question_id":"bele-a21bd34ba7fdb412-1","document_id":"bele-a21bd34ba7fdb412","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-a21bd34ba7fdb412-2","document_id":"bele-a21bd34ba7fdb412","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-2928eb0ab931b02a-1","document_id":"bele-2928eb0ab931b02a","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
-{"question_id":"bele-6b459405a9831b92-1","document_id":"bele-6b459405a9831b92","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
+{"question_id":"bele-6b459405a9831b92-1","document_id":"bele-6b459405a9831b92","split":"test","conditions":["clean","swap_adjacent"]}
 {"question_id":"bele-6b459405a9831b92-2","document_id":"bele-6b459405a9831b92","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-29c13524533c713d-1","document_id":"bele-29c13524533c713d","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-29c13524533c713d-2","document_id":"bele-29c13524533c713d","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
@@ -612,7 +606,6 @@
 {"question_id":"bele-782816e13e2eeda5-2","document_id":"bele-782816e13e2eeda5","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-acd9ec91015f2023-1","document_id":"bele-acd9ec91015f2023","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-acd9ec91015f2023-2","document_id":"bele-acd9ec91015f2023","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
-{"question_id":"bele-3771f5b85c2393ae-1","document_id":"bele-3771f5b85c2393ae","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-3771f5b85c2393ae-2","document_id":"bele-3771f5b85c2393ae","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-3e72d74c8c4407bc-1","document_id":"bele-3e72d74c8c4407bc","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-3e72d74c8c4407bc-2","document_id":"bele-3e72d74c8c4407bc","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
@@ -689,7 +682,6 @@
 {"question_id":"bele-2933eb712e6f29fc-1","document_id":"bele-2933eb712e6f29fc","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-fb38f509abfe0f01-1","document_id":"bele-fb38f509abfe0f01","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-fb38f509abfe0f01-2","document_id":"bele-fb38f509abfe0f01","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
-{"question_id":"bele-55a21e1f380991de-1","document_id":"bele-55a21e1f380991de","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-55a21e1f380991de-2","document_id":"bele-55a21e1f380991de","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-d502f9a54f25b633-1","document_id":"bele-d502f9a54f25b633","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-d502f9a54f25b633-2","document_id":"bele-d502f9a54f25b633","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
@@ -697,7 +689,6 @@
 {"question_id":"bele-638c8bdcdeee1141-2","document_id":"bele-638c8bdcdeee1141","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-2d8b5c254362b265-1","document_id":"bele-2d8b5c254362b265","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-2d8b5c254362b265-2","document_id":"bele-2d8b5c254362b265","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
-{"question_id":"bele-864a82a802cb67a7-1","document_id":"bele-864a82a802cb67a7","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-864a82a802cb67a7-2","document_id":"bele-864a82a802cb67a7","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-0bc4a9dde3e222d7-1","document_id":"bele-0bc4a9dde3e222d7","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}
 {"question_id":"bele-0bc4a9dde3e222d7-2","document_id":"bele-0bc4a9dde3e222d7","split":"test","conditions":["clean","strip_diacritics","swap_adjacent"]}

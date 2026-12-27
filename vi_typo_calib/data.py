@@ -19,7 +19,12 @@ def digest(value: Any) -> str:
 
 
 def file_digest(path: str | Path) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    # Checkpoints exceed 1 GiB. Keep memory bounded during repeated TV3/TV4 checks.
+    checksum = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            checksum.update(block)
+    return checksum.hexdigest()
 
 
 def read_jsonl(path: str | Path) -> list[dict]:

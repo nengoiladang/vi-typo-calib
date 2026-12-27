@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-15",
+  "date": "2026-12-27",
   "review_basis": "Câu gốc, biến thể, đoạn đọc, bốn lựa chọn và nhãn Belebele. Không dùng dự đoán test.",
   "scope": "Áp dụng cùng danh sách ID cho mọi mô hình và seed. Giữ nguyên văn bản và nhãn nguồn.",
   "exclude_questions": {
@@ -20,10 +20,79 @@
       "evidence": "semantic_review",
       "source_answer": "C",
       "reason": "Đoạn đọc không xác nhận chuyến xe đến đích và sau mốc giờ trong C. Cả A và D đều phù hợp với thông tin về tuyến, giờ hoặc đặt vé trước. Câu gốc không xác định được một đáp án duy nhất."
+    },
+    "bele-06c09c461e5cb423-2": {
+      "split": "dev",
+      "evidence": "semantic_review",
+      "source_answer": "B",
+      "reason": "Đoạn chỉ nêu khả năng cuốn vật nặng, không xác nhận tần suất “thường” trong B. A cũng thêm “luôn”. Loại câu gốc do thiếu đáp án đủ căn cứ."
+    },
+    "bele-1512f19e67db6b66-1": {
+      "split": "test",
+      "evidence": "semantic_review",
+      "source_answer": "D",
+      "reason": "Tên cuộc chiến cho biết vấn đề kế vị, không xác nhận quốc gia diễn ra giao tranh. Thiếu căn cứ để chọn duy nhất D."
+    },
+    "bele-35e17c546dd3c48a-1": {
+      "split": "dev",
+      "evidence": "semantic_review",
+      "source_answer": "A",
+      "reason": "Tình trạng ổn định vẫn có thể đi kèm sốt và đau họng. Không thể bác bỏ A một cách rõ ràng như câu phủ định yêu cầu."
+    },
+    "bele-3771f5b85c2393ae-1": {
+      "split": "test",
+      "evidence": "semantic_review",
+      "source_answer": "C",
+      "reason": "Câu hỏi không giới hạn ở biểu hiện quan sát được. Cả tạo nguyên tố nặng hơn (A) và phát sáng, tỏa nhiệt (C) đều có căn cứ."
+    },
+    "bele-3fe50cb50ed6f227-1": {
+      "split": "test",
+      "evidence": "semantic_review",
+      "source_answer": "D",
+      "reason": "Đoạn nhấn mạnh vật chứa đã mở. D bỏ chi tiết quyết định đó và thêm điều kiện thuốc kê đơn. Thiếu đáp án khớp đầy đủ."
+    },
+    "bele-4bbc35a83a33c181-2": {
+      "split": "test",
+      "evidence": "semantic_review",
+      "source_answer": "A",
+      "reason": "Đoạn xác định nhóm được ủng hộ theo quốc tịch. Không lựa chọn nào nêu nhóm đó và A không xác định cùng phạm vi."
+    },
+    "bele-55a21e1f380991de-1": {
+      "split": "test",
+      "evidence": "semantic_review",
+      "source_answer": "A",
+      "reason": "Chủ thể khuyến khích trong đoạn là nhà hát. Câu hỏi chuyển hành động sang người biểu diễn, nên tiền đề đã sai trước khi tạo lỗi."
+    },
+    "bele-864a82a802cb67a7-1": {
+      "split": "test",
+      "evidence": "semantic_review",
+      "source_answer": "C",
+      "reason": "Đoạn không gán cho phe bảo thủ việc chỉ trích B lẫn C. Câu hỏi phủ định cho phép nhiều lựa chọn."
+    },
+    "bele-d86e1e75690dff8c-2": {
+      "split": "test",
+      "evidence": "semantic_review",
+      "source_answer": "C",
+      "reason": "Hiểu tình hình trong bối cảnh lịch sử không xác định vị trí của một người như C. A chỉ gắn với ví dụ về tổ chức, không trả lời trực tiếp câu hỏi."
     }
   },
   "exclude_pairs": {
-    "bele-3dd82a422b462997-1/strip_diacritics": "Bỏ dấu tạo ra một động từ có nghĩa khác, có thể hiểu là nghi ngờ thay vì suy nghĩ. Giữ câu chuẩn và bản đảo ký tự."
+    "bele-3dd82a422b462997-1/strip_diacritics": "Bỏ dấu tạo ra một động từ có nghĩa khác, có thể hiểu là nghi ngờ thay vì suy nghĩ. Giữ câu chuẩn và bản đảo ký tự.",
+    "bele-6b459405a9831b92-1/strip_diacritics": "Giữ nguyên câu chuẩn và nhãn C. Loại riêng biến thể mất dấu vì vị trí sửa thuộc tên tổ chức “Hiệp sĩ dòng Đền”. Không tạo biến thể thay thế."
   },
-  "disagreement_reasons": {}
+  "disagreement_reasons": {
+    "bele-06c09c461e5cb423-2/strip_diacritics": "Đoạn chỉ nêu khả năng cuốn vật nặng, không xác nhận tần suất “thường” trong B. A cũng thêm “luôn”. Loại câu gốc do thiếu đáp án đủ căn cứ.",
+    "bele-1512f19e67db6b66-1/swap_adjacent": "Tên cuộc chiến cho biết vấn đề kế vị, không xác nhận quốc gia diễn ra giao tranh. Thiếu căn cứ để chọn duy nhất D.",
+    "bele-35e17c546dd3c48a-1/strip_diacritics": "Tình trạng ổn định vẫn có thể đi kèm sốt và đau họng. Không thể bác bỏ A một cách rõ ràng như câu phủ định yêu cầu.",
+    "bele-3771f5b85c2393ae-1/swap_adjacent": "Câu hỏi không giới hạn ở biểu hiện quan sát được. Cả tạo nguyên tố nặng hơn (A) và phát sáng, tỏa nhiệt (C) đều có căn cứ.",
+    "bele-3fe50cb50ed6f227-1/strip_diacritics": "Đoạn nhấn mạnh vật chứa đã mở. D bỏ chi tiết quyết định đó và thêm điều kiện thuốc kê đơn. Thiếu đáp án khớp đầy đủ.",
+    "bele-4bbc35a83a33c181-2/strip_diacritics": "Đoạn xác định nhóm được ủng hộ theo quốc tịch. Không lựa chọn nào nêu nhóm đó và A không xác định cùng phạm vi.",
+    "bele-55a21e1f380991de-1/swap_adjacent": "Chủ thể khuyến khích trong đoạn là nhà hát. Câu hỏi chuyển hành động sang người biểu diễn, nên tiền đề đã sai trước khi tạo lỗi.",
+    "bele-6b459405a9831b92-1/strip_diacritics": "Giữ nguyên câu chuẩn và nhãn C. Loại riêng biến thể mất dấu vì vị trí sửa thuộc tên tổ chức “Hiệp sĩ dòng Đền”. Không tạo biến thể thay thế.",
+    "bele-864a82a802cb67a7-1/strip_diacritics": "Đoạn không gán cho phe bảo thủ việc chỉ trích B lẫn C. Câu hỏi phủ định cho phép nhiều lựa chọn.",
+    "bele-d86e1e75690dff8c-2/swap_adjacent": "Hiểu tình hình trong bối cảnh lịch sử không xác định vị trí của một người như C. A chỉ gắn với ví dụ về tổ chức, không trả lời trực tiếp câu hỏi."
+  },
+  "adjudicator": "Codex AI",
+  "review_limitation": "TV1 do Codex AI đọc. TV2 xác nhận phiếu có gợi ý từ Codex AI. Tỷ lệ trùng chỉ mô tả hai phiếu, không đo đồng thuận độc lập giữa người đọc.",
+  "procedure": "Giữ kết luận trùng nhau. Với bất đồng, kiểm tra nhãn duy nhất từ đoạn gốc trước, sau đó kiểm nghĩa và vùng tên riêng. Phân xử bằng AI theo yêu cầu hoàn thiện dữ liệu. Chưa có biên bản chung ngày 14. Test vẫn khóa."
 }

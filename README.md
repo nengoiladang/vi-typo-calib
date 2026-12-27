@@ -1,21 +1,27 @@
 # Typo-aware calibration data selection for 4-bit LLM quantization, evaluated on Vietnamese reading comprehension.
 Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho lượng tử hóa LLM tiếng Việt 4-bit.
 
+## TV3 — tuần 2
+
+[Notebook Kaggle](notebooks/tv3_week2_kaggle.ipynb) · [Hướng dẫn và tiêu chí nghiệm thu](docs/tv3_week2.md)
+
+Dùng `dist/vi-typo-calib-tv3-week2.zip` làm Dataset riêng tư. Tạo lại bằng `python -X utf8 scripts/build_tv3_week2.py` khi đã giải nén kết quả tuần 1 vào `outputs/week1/`. Đã kiểm tra 9 manifest trên CPU. Notebook thực hiện AWQ, nạp lại, chấm dev, kiểm tra và bàn giao. Chưa có kết quả GPU chính. Test vẫn khóa.
+
 ## TV2 — tuần 2
 
-[Báo cáo dữ liệu](docs/tv2_week2.md) và [bảng TIR cho 356 cặp dev](data/tv2/week2/dev_tir.csv). Đã ghép 10 nhóm câu của TV1 và TV2, mỗi nhãn có 10/40 đầu vào. TV3 và TV4 còn thiếu 5 nhóm mỗi người. [Phiếu TV2](data/tv2/review_tv2.csv) đã đủ 100 cặp có gợi ý từ Codex AI. Hai phiếu khác nhau ở 10 cặp. Dữ liệu vẫn khóa tạm trong khi chờ phân xử.
+[Dữ liệu đã khóa](docs/tv2_week2.md) gồm 177 câu dev và 711 câu test chuẩn, [352 cặp TIR dev](data/tv2/week2/dev_tir.csv) và [80 đầu vào phụ](data/tv2/week2/behavioral_inputs.jsonl). Hai phiếu có chung nguồn hỗ trợ AI, đã phân xử 10 bất đồng bằng AI. Phiên bản `frozen` dùng để giữ cố định dữ liệu. Việc chấm test còn chờ giao thức ngày 14.
 
-Chạy `python -X utf8 scripts/tv2_week2.py` để kiểm lại dữ liệu, tạo bảng dev và ghép bộ câu phụ. Kết quả ở `outputs/week2/tv2/`.
+Chạy `python -X utf8 scripts/tv2_week2.py --handoff outputs/week1` để kiểm lại dữ liệu, tạo bảng dev và ghép bộ câu phụ. Kết quả ở `outputs/week2/tv2/`.
 
 ## TV1 — tuần 2
 
-[Báo cáo và biên bản phương pháp](docs/tv1_week2.md) tổng hợp kiểm tra 9 manifest, so sánh R/S, tương quan TIR với điểm nhạy, CT04–06 và dự toán CT08. Có [5 nhóm câu phụ cho TV2](data/tv1/behavioral.jsonl) và [cấu hình trước test](configs/tv1_week2.json). Chưa có phiếu độc lập thứ hai hoặc dự đoán R/S đủ ngân sách. Test vẫn khóa.
+[Báo cáo và biên bản phương pháp](docs/tv1_week2.md) tổng hợp kiểm tra 9 manifest, so sánh R/S, tương quan TIR với điểm nhạy, CT04–06 và dự toán CT08. Có [5 nhóm câu phụ cho TV2](data/tv1/behavioral.jsonl) và [cấu hình trước test](configs/tv1_week2.json). Bản bàn giao TV1 có trước lần phân xử của TV2. Chưa có dự đoán R/S đủ ngân sách. Test vẫn khóa.
 
 Sau khi giải nén kết quả Kaggle tuần 1 vào `outputs/week1/`, chạy `python scripts/tv1_week2.py --bundle dist/tv1_week2.zip` trên CPU. Để chỉ đối chiếu hai phiếu, chạy `python scripts/tv1_week2.py --reviews-only`.
 
 ## Kết quả Kaggle tuần 1 — 15/12/2026
 
-**Vòng chạy kỹ thuật đã đạt.** Đã xác minh bảng điểm Qwen của 1.000 đoạn, 9 manifest, một checkpoint AWQ thử và 6 lượt chấm dev. [Bản khóa tạm và kết quả sau lọc](docs/week1_review.md) đã xử lý nhãn dev bị đánh dấu sai. Codex AI đã đọc 100/100 cặp trên phiếu thứ nhất. Cần lượt đọc độc lập thứ hai và phân xử trước khi khóa chính thức. Test vẫn khóa. Xem [lượt Kaggle gốc và chi phí GPU](docs/week1_kaggle_results.md).
+**Vòng chạy kỹ thuật đã đạt.** Đã xác minh bảng điểm Qwen của 1.000 đoạn, 9 manifest, một checkpoint AWQ thử và 6 lượt chấm dev. [Bản khóa tạm và kết quả sau lọc](docs/week1_review.md) đã xử lý nhãn dev bị đánh dấu sai. Codex AI đã đọc 100/100 cặp trên phiếu thứ nhất. Xem [bản lưu nguyên kết quả](notebooks/archive/week1_acceptance_kaggle_20261215.ipynb) và cập nhật TV2 tuần 2 ở trên. Test vẫn khóa. Xem [lượt Kaggle gốc và chi phí GPU](docs/week1_kaggle_results.md).
 
 Chạy phần GPU bằng [notebook nghiệm thu chung trên Kaggle](notebooks/week1_acceptance_kaggle.ipynb), theo [hướng dẫn](docs/week1_kaggle.md). Máy cá nhân chỉ chạy kiểm tra CPU.
 
@@ -31,7 +37,7 @@ Chạy phần GPU bằng [notebook nghiệm thu chung trên Kaggle](notebooks/we
 ## TV2 — tuần 1
 
 Dùng [20 đoạn Wikipedia](data/tv2/pilot20.jsonl) để chạy thử trước khi chấm [kho 1.000 đoạn](data/tv2/candidates.jsonl).
-Belebele có 180 câu dev và 720 câu test gốc. Sau lọc còn 179 câu dev và 718 câu test. Dùng [manifest theo điều kiện](data/tv2/active_manifest.jsonl) và [hướng dẫn dữ liệu](docs/tv2_week1.md).
+Belebele có 180 câu dev và 720 câu test gốc. Sau lọc tuần 2 còn 177 câu dev và 711 câu test. Dùng [manifest theo điều kiện](data/tv2/active_manifest.jsonl) và [hướng dẫn dữ liệu](docs/tv2_week1.md).
 
 ## TV3 — tuần 1
 

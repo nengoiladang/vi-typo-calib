@@ -1,5 +1,5 @@
 {
-  "status": "frozen_candidate",
+  "status": "frozen",
   "seed": 17,
   "sources": {
     "wiki.parquet": [
@@ -41,23 +41,23 @@
     "pilot20.jsonl": "d66bcac59713a31858a6e4ca1ceb6405a8f0175fa0eeebbf9579d876bca7282b",
     "test.jsonl": "1811fac343057686d99680f91447a38ae17ddf537fb3637b56bdd8cfe4df92ae",
     "test_manifest.jsonl": "9f4d20bbc195bf02874388ae82cacbb633493222e0890ec8ddf55b7a43496025",
-    "active_manifest.jsonl": "51a72170ebee16957e30f7b88e4e418d44f0765d6f4efaa10a97c2303307c04c",
-    "adjudication.json": "dcd0b12ae1be876d2734fe5a3dd29d796ddd55c805dce1211768cd4f3806d1b8",
-    "review_tv1.csv": "f3a30566c8510f84157158c6b8498e5deb901acf40cbe1b2340de3fe159167b5",
-    "review_tv2.csv": "f35d5a38c1b425376fdb56337f7feae33f144d7d5a1a1728b2bb00b373ffa90e"
+    "active_manifest.jsonl": "9d9654e4467b73c0a858a2a636ec174e1dcb7306c564fa4e9001e71aab620bde",
+    "adjudication.json": "869f4279fb3536839ffeb242aa7fd1c90b16fd07de0e1ed76c21f7f215932ad2",
+    "review_tv1.csv": "42138f182ff0a4b1cc8620204b40dd666e91157b55025348a812e0967bb04cff",
+    "review_tv2.csv": "b289d39c89b23b26661b48b11ce2f60189e5cf0ed71bb3c3c76d094181b293d5"
   },
   "source_version_sha256": "d999d4124a10ccb7561984a171cb3580e6a2976fb027c9dcba14313085f92706",
-  "release_date": "2026-12-15",
+  "release_date": "2026-12-27",
   "active_counts": {
     "dev": {
-      "clean": 179,
-      "strip_diacritics": 179,
-      "swap_adjacent": 177
+      "clean": 177,
+      "strip_diacritics": 177,
+      "swap_adjacent": 175
     },
     "test": {
-      "clean": 718,
-      "strip_diacritics": 717,
-      "swap_adjacent": 710
+      "clean": 711,
+      "strip_diacritics": 709,
+      "swap_adjacent": 703
     }
   },
   "label_records_sha256": "4fde9290f0f554f640b0c4f0ac3c1a5cf657cb2118880750f42ba5249ec59f01",

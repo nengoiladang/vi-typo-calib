@@ -1,8 +1,8 @@
 {
-  "split_status": "official_tv2_frozen_candidate",
-  "tv2_version_status": "frozen_candidate",
+  "split_status": "official_tv2_frozen",
+  "tv2_version_status": "frozen",
   "tv2_seed": 17,
-  "tv2_version_json_sha256": "d89be7479bc2cd28366b4908df97d53c1dd8515b4d9adf07ca8bdd66c2907401",
+  "tv2_version_json_sha256": "4f6fe4759c57dc193bab8dfd8b8992ac8e53195a0fe80854c191c2d0f7f8b0da",
   "source_sha256": {
     "dev": "1bfcbe1d0478565b764efd6dc61285e09a2f6feec097809f680038b3053047c5",
     "test": "1811fac343057686d99680f91447a38ae17ddf537fb3637b56bdd8cfe4df92ae",
@@ -10,13 +10,13 @@
     "test_manifest": "9f4d20bbc195bf02874388ae82cacbb633493222e0890ec8ddf55b7a43496025",
     "missing_pairs": "5dd7798528e76f1eb56c6c901b6d6c6311c49f4e26f2ce41fa62eacf507b1d81"
   },
-  "note": "Provisional. Independent review pending. Test locked.",
+  "note": "Eligibility fixed by active_manifest.jsonl. Test remains locked until protocol approval.",
   "source_items": {
     "dev": 180,
     "test": 720
   },
-  "total_items": 897,
-  "total_passages": 488,
+  "total_items": 888,
+  "total_passages": 487,
   "missing_swap_adjacent_ids": [
     "bele-0746ff6511acf1be-2",
     "bele-4b9bccaf6180f4f1-1",
@@ -31,15 +31,15 @@
   ],
   "dev": {
     "n_passages": 98,
-    "n_items": 179,
+    "n_items": 177,
     "n_items_by_condition": {
-      "clean": 179,
-      "strip_diacritics": 179,
-      "swap_adjacent": 177
+      "clean": 177,
+      "strip_diacritics": 177,
+      "swap_adjacent": 175
     },
     "answer_distribution": {
-      "A": 47,
-      "B": 41,
+      "A": 46,
+      "B": 40,
       "C": 44,
       "D": 47
     },
@@ -145,18 +145,18 @@
     ]
   },
   "test": {
-    "n_passages": 390,
-    "n_items": 718,
+    "n_passages": 389,
+    "n_items": 711,
     "n_items_by_condition": {
-      "clean": 718,
-      "strip_diacritics": 717,
-      "swap_adjacent": 710
+      "clean": 711,
+      "strip_diacritics": 709,
+      "swap_adjacent": 703
     },
     "answer_distribution": {
-      "A": 158,
+      "A": 156,
       "B": 210,
-      "C": 200,
-      "D": 150
+      "C": 197,
+      "D": 148
     },
     "passage_ids": [
       "bele-000b5f89ed5f523b",
@@ -269,7 +269,6 @@
       "bele-3e72d74c8c4407bc",
       "bele-3f0e9407e58abc72",
       "bele-3f1e21eb68bef53a",
-      "bele-3fe50cb50ed6f227",
       "bele-40b92238d8b4bc5b",
       "bele-411aecce7961cf6d",
       "bele-43195259a9e6edb4",
@@ -551,7 +550,7 @@
       "bele-ffe2d680a5b5f56b"
     ]
   },
-  "active_manifest_sha256": "51a72170ebee16957e30f7b88e4e418d44f0765d6f4efaa10a97c2303307c04c",
-  "adjudication_sha256": "dcd0b12ae1be876d2734fe5a3dd29d796ddd55c805dce1211768cd4f3806d1b8",
-  "parquet_sha256": "63288639177f4af93507b3b9e2790621ca258ac03c14f8050c308b88f187c8d6"
+  "active_manifest_sha256": "9d9654e4467b73c0a858a2a636ec174e1dcb7306c564fa4e9001e71aab620bde",
+  "adjudication_sha256": "869f4279fb3536839ffeb242aa7fd1c90b16fd07de0e1ed76c21f7f215932ad2",
+  "parquet_sha256": "1a4acbe69b3dfe3f38840d056b52666804d5ea49353c664835148424d333d267"
 }

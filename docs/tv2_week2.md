@@ -1,6 +1,6 @@
 # TV2 · Dữ liệu tuần 2
 
-Bản đối chiếu dùng dữ liệu `frozen_candidate` ngày 15/12 và [kế hoạch ngày 27/12](../PLAN.md). Test vẫn khóa. Các kết quả dev dưới đây cần tính lại nếu danh sách giữ hoặc loại thay đổi sau phân xử.
+**Bản dữ liệu ngày 27/12/2026 đã khóa kỹ thuật (`frozen`). Test vẫn khóa.** Đã phân xử 100 cặp, đồng bộ manifest và Parquet, lọc lại dự đoán dev theo ID, tính lại TIR và kiểm tra cả 9 manifest AWQ. Xem [hướng dẫn TV3](tv3_week2.md).
 
 ## Kiểm duyệt và phạm vi dữ liệu
 
@@ -14,16 +14,16 @@ Ngày 27/12, TV2 đã rà và xác nhận đủ [100 cặp](../data/tv2/review_t
 | Đảo ký tự | 46/50 | 92% | 4 |
 | Tổng | 90/100 | 90% | 10 |
 
-Chạy `python scripts/tv1_week2.py --reviews-only` để tạo `outputs/week2/tv1/review.json`. Mục `disagreements` liệt kê 10 cặp cần TV1 và TV2 xem lại, gồm cả đề nghị sửa. Cả 100 cặp còn chờ ghi kết luận chung vào cột `adjudication` trên hai phiếu theo [quy trình phân xử](week1_review.md). Bản tạm vẫn dùng danh sách loại ngày 15/12.
+[Nhật ký phân xử](../data/tv2/adjudication.json) ghi người phân xử là Codex AI và lý do cho từng bất đồng. Đối chiếu đoạn đọc, câu gốc, biến thể và bốn lựa chọn trước khi xem bất kỳ dự đoán test nào. Với 90 cặp trùng, giữ quyết định ban đầu. Với 10 cặp bất đồng, loại thêm 9 câu gốc vì nhãn không đủ căn cứ hoặc có nhiều cách hiểu và loại riêng một biến thể sửa vào tên “Hiệp sĩ dòng Đền”. Giữ nguyên các trường nhận xét, quyết định, người đọc và ngày trên hai phiếu. Chỉ điền cột kết luận chung.
 
-Sau khi chốt, chạy `python scripts/freeze_week1.py`, dựng lại Parquet bằng `python eval/src/data_belebele.py` và tạo lại các bảng tuần 2. Nếu sửa nội dung biến thể, cần lập phiên bản mới và duyệt lại cặp đó trước khi khóa.
+Tổng cộng 87 cặp giữ, 13 cặp loại trong mẫu. Còn một câu dev có nhãn mơ hồ từ đợt kiểm nhãn 20 câu, nằm ngoài mẫu. Không thay đổi văn bản, nhãn nguồn, seed hay quy tắc tạo lỗi. Đã chạy `scripts/freeze_week1.py`, kiểm tra lại dữ liệu và phiên bản. Đây là phân xử có hỗ trợ AI, chưa có xác nhận độc lập bổ sung từ người đọc hoặc biên bản chung cho phép mở test.
 
 | Phạm vi | Chuẩn | Bỏ dấu | Đảo ký tự | Đủ ba điều kiện |
 | --- | ---: | ---: | ---: | ---: |
-| Dev | 179 | 179 | 177 | 177 |
-| Test, chỉ kiểm danh sách ID | 718 | 717 | 710 | 709 |
+| Dev | 177 | 177 | 175 | 175 |
+| Test, chỉ kiểm danh sách ID | 711 | 709 | 703 | 701 |
 
-Không có đoạn đọc chung giữa dev và test. Có 10 câu thiếu vị trí đảo hợp lệ. [Nhật ký tạm](../data/tv2/adjudication.json) loại thêm 3 câu gốc và 1 biến thể riêng. Các bảng dùng [manifest theo từng điều kiện](../data/tv2/active_manifest.jsonl). Mã kiểm tra phiên bản, Parquet, danh sách ID và các file bàn giao nằm trong [audit.json](../data/tv2/week2/audit.json).
+Không có đoạn đọc chung giữa dev và test. Có 10 câu thiếu vị trí đảo hợp lệ. [Nhật ký](../data/tv2/adjudication.json) loại tổng cộng 12 câu gốc và 2 biến thể riêng. Có 98 đoạn dev và 389 đoạn test còn ít nhất một câu. Các bảng dùng [manifest theo từng điều kiện](../data/tv2/active_manifest.jsonl). Mã kiểm tra phiên bản, Parquet, danh sách ID và các file bàn giao nằm trong [audit.json](../data/tv2/week2/audit.json).
 
 ## CT01 · Mật độ lỗi
 
@@ -54,22 +54,22 @@ Nguồn [Wikipedia tiếng Việt](https://huggingface.co/datasets/wikimedia/wik
 | tv2-04 | A · thứ tư | D · thứ năm |
 | tv2-05 | C · đội Xanh | B · đội Tím |
 
-[Bảng ghép hiện có](../data/tv2/week2/behavioral_inputs.jsonl) gồm 40 đầu vào, A/B/C/D mỗi nhãn 10 lần. Chờ mỗi thành viên TV3, TV4 đưa 5 nhóm theo cùng cấu trúc vào `data/tv3/behavioral.jsonl` và `data/tv4/behavioral.jsonl`. Dùng ID riêng có tiền tố thành viên và tạo lỗi với seed 17. Khi đủ 20 nhóm, script cân bằng vị trí nhãn nếu cần, giữ chung thứ tự lựa chọn trong mỗi nhóm. Rà nội dung và đáp án một lần nữa trên bản xuất 80 dòng trước khi chốt. Dùng các trường đoạn đọc, câu hỏi và lựa chọn cho prompt. Tính INV và DIR riêng, tách khỏi phép so sánh chính.
+[Bảng ghép](../data/tv2/week2/behavioral_inputs.jsonl) có 80 đầu vào từ 20 nhóm, mỗi nhãn A/B/C/D xuất hiện 5 lần cho từng điều kiện. Bổ sung [5 nhóm TV3](../data/tv3/behavioral.jsonl) và [5 nhóm dự thảo TV4](../data/tv4/behavioral.jsonl) do Codex soạn để đủ bộ. Các tiền tố ID chỉ phần phân công. TV4 chưa xác nhận riêng bản dự thảo. Mỗi nhóm dùng chung thứ tự đáp án, hai lỗi được tái tạo bằng seed 17. Đã kiểm tra nhãn và câu đổi nghĩa trên bản ghép. Chỉ đưa đoạn văn, câu hỏi và lựa chọn vào prompt. Tách INV/DIR khỏi phép so sánh chính, chốt việc sử dụng trong biên bản ngày 14.
 
 ## CT03 · TIR của câu hỏi dev
 
-[Bảng 356 cặp](../data/tv2/week2/dev_tir.csv) dùng `item_id`, `passage_id` và `condition` của TV4. Mã hóa riêng câu hỏi bằng tokenizer Qwen đã chốt, bỏ token đặc biệt. TIR bằng chênh lệch số token chia cho số token câu gốc. Trên từng cặp, lấy biên nhãn đúng của câu chuẩn trừ biên của câu lỗi. Biên là điểm log của nhãn đúng trừ điểm lớn nhất của ba nhãn còn lại.
+[Bảng 352 cặp](../data/tv2/week2/dev_tir.csv) dùng `item_id`, `passage_id` và `condition` của TV4. Mã hóa riêng câu hỏi bằng tokenizer Qwen đã chốt, bỏ token đặc biệt. TIR bằng chênh lệch số token chia cho số token câu gốc. Trên từng cặp, lấy biên nhãn đúng của câu chuẩn trừ biên của câu lỗi. Biên là điểm log của nhãn đúng trừ điểm lớn nhất của ba nhãn còn lại.
 
 | Lỗi | Cặp | TIR TB | TIR trung vị | Giảm biên TB | Spearman | Đổi đáp án |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Bỏ dấu | 179 | 2,333% | 0% | 0,4034 | −0,00167 | 12 |
-| Đảo ký tự | 177 | 9,399% | 8,333% | 0,2999 | 0,03390 | 13 |
+| Bỏ dấu | 177 | 2,371% | 0% | 0,4103 | 0,00414 | 12 |
+| Đảo ký tự | 175 | 9,384% | 8,333% | 0,2890 | 0,02300 | 13 |
 
-Có 104 cặp bỏ dấu và 101 cặp đảo ký tự bị giảm biên dù đáp án dự đoán giữ nguyên. Hai hệ số gần 0 cho thấy liên hệ theo hạng yếu trên dev. Dùng các dự đoán FP16 tuần 1 đã lưu, ghép lại theo ID còn hiệu lực sau lọc. Kiểm tra mã câu hỏi, mã đoạn, nhãn, prompt và SHA-256 từng tệp trước khi tính. Đây là phân tích thăm dò trên dev.
+Có 103 cặp bỏ dấu và 99 cặp đảo ký tự bị giảm biên dù đáp án dự đoán giữ nguyên. Hai hệ số gần 0 cho thấy liên hệ theo hạng yếu trên dev. Dùng các dự đoán FP16 tuần 1 đã lưu, ghép lại theo ID còn hiệu lực sau lọc. Kiểm tra mã câu hỏi, mã đoạn, nhãn, prompt và SHA-256 từng tệp trước khi tính. Đây là phân tích thăm dò trên dev.
 
 ## Đối chiếu đầu vào AWQ
 
-[9 mã tham chiếu](../data/tv2/week2_manifest_refs.json) lấy từ mục `manifest_dry_run` trong đầu ra Kaggle của [notebook tuần 1](../notebooks/week1_acceptance_kaggle.ipynb). Cả 9 tiền tố SHA-256 khớp [bảng TV1](tv1_week2.md). Thứ tự cột `counts` là chuẩn, bỏ dấu, đảo ký tự.
+[9 mã tham chiếu](../data/tv2/week2_manifest_refs.json) lấy từ mục `manifest_dry_run` trong [bản ghi Kaggle tuần 1](../notebooks/archive/week1_acceptance_kaggle_20261215.ipynb). Cả 9 tiền tố SHA-256 khớp [bảng TV1](tv1_week2.md). Thứ tự cột `counts` là chuẩn, bỏ dấu, đảo ký tự.
 
 Đã mã hóa lại 3.000 chuỗi từ kho, tái tạo phần chọn ngẫu nhiên C và R bằng bộ chọn TV1. Số chuỗi và số ID riêng khớp bảng TV1. Mỗi C có 65.536 token chuẩn. Mỗi R có 32.768 / 16.384 / 16.384 token. Phần chuẩn của S dùng chung với R theo từng seed.
 
@@ -79,15 +79,15 @@ Có 104 cặp bỏ dấu và 101 cặp đảo ký tự bị giảm biên dù đ�
 | 42 | 158 / 158 | 159 / 153 | 80 |
 | 2026 | 159 / 159 | 160 / 146 | 81 |
 
-Repo thiếu bảng điểm FP16 toàn kho, nội dung 9 manifest chính và log chạy AWQ chính. Do đó phần chọn theo điểm nhạy, thứ tự token thực nạp và số liệu từng lần chạy vẫn chờ đối chiếu. `verified_manifests` để trống đến khi có gói gốc. `input_digest` chỉ băm ID, biến thể và dãy token đã tái tạo.
+Đã dùng `outputs/week1/scoring/full` và `outputs/week1/selections` để tái tạo cả C/R/S. `verified_manifests` đã có 9 mục, bao gồm đối chiếu thứ tự từng dãy token và mặt nạ của bộ nạp. Chỉ có một bản thử tuần 1. Trường `run_id` của các lượt chính còn trống cho đến khi có log thực trên GPU.
 
 ## Chạy lại
 
 Từ gốc repo, dùng môi trường CPU của nhóm. Lần đầu script tải riêng tokenizer nếu chưa có trong `.cache/raw`. Kết quả mặc định ở `outputs/week2/tv2`.
 
 ```powershell
-python -X utf8 scripts/tv2_week2.py
+python -X utf8 scripts/tv2_week2.py --handoff outputs/week1
 python -X utf8 -m unittest discover -s tests -p test_tv2_week2.py -v
 ```
 
-Khi có gói TV1 đã giải nén chứa `scoring/full` và `selections`, thêm `--handoff outputs/week2/tv1`. Khi có log TV3 theo thư mục từng bản, thêm tiếp `--awq-runs outputs/week2/quant`. Script dựng lại manifest, đối chiếu token qua bộ nạp của TV3 và ghi mã lượt có log hoàn tất, nạp lại thành công. Thiếu log thì `run_id` là `null`. Để cập nhật bản bàn giao sau khi duyệt, thêm `--output data/tv2/week2` và kiểm tra thay đổi trước khi commit.
+Có thể thay `outputs/week1` bằng thư mục giải nén `dist/tv1_week2.zip` chứa `scoring/full` và `selections`. Khi có log TV3 theo thư mục từng bản, thêm tiếp `--awq-runs outputs/week2/quant`. Script dựng lại manifest, đối chiếu token qua bộ nạp của TV3 và ghi mã lượt có log hoàn tất, nạp lại thành công. Thiếu log thì `run_id` là `null`. Để cập nhật bản bàn giao sau khi duyệt, thêm `--output data/tv2/week2` và kiểm tra thay đổi trước khi commit.

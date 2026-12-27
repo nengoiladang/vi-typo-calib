@@ -6,9 +6,9 @@
 
 Khi câu hỏi tiếng Việt bị mất dấu hoặc đảo ký tự, liệu mô hình 4-bit có trả lời đúng nhiều hơn nếu ưu tiên hiệu chuẩn bằng những đoạn mà mô hình FP16 nhạy với lỗi? Nhóm kiểm chứng bằng cách so sánh **chọn theo độ nhạy (S)** với **chọn ngẫu nhiên (R)** trên cùng ngân sách, nguồn, tỷ lệ nhiễu và seed. Phân tích riêng mức thay đổi so với câu chuẩn để đánh giá khả năng chống chịu lỗi.
 
-> **Trạng thái sau tuần 1** · Vòng chạy kỹ thuật đã đạt. Đã có điểm của 1.000 đoạn, 9 danh sách hiệu chuẩn (manifest) và 1 checkpoint thử. Cả 9 checkpoint chính còn phải chạy. Dữ liệu đang ở trạng thái `frozen_candidate`, còn thiếu lượt đọc độc lập thứ hai và phân xử. **Test vẫn khóa.**
+> **Cập nhật tuần 2 · 27/12/2026** · [TV2](docs/tv2_week2.md) đã hoàn tất phân xử có hỗ trợ AI và khóa phiên bản dữ liệu. Không diễn giải hai phiếu là hai lượt đọc độc lập của con người. Sau lọc còn 177 câu dev và 711 câu test chuẩn. [TV3](docs/tv3_week2.md) đã kiểm tra 9/9 manifest trên CPU. Còn phải chạy chín checkpoint chính bằng [notebook Kaggle](notebooks/tv3_week2_kaggle.ipynb). **Test vẫn khóa** đến khi nhóm chốt giao thức.
 
-**Bắt đầu ngày 8** · TV2 đọc độc lập 100 cặp. TV1 và TV3 đối chiếu manifest để chạy C17. TV4 thử mã phân tích trên dự đoán dev đã lưu. Lịch chi tiết ở mục 6.
+Mục 1 lưu số liệu lịch sử tại thời điểm bàn giao tuần 1. Dùng [thống kê hiện hành](eval/data/split_summary.json) cho các lượt tuần 2–3.
 
 ## 1. Kết quả tuần 1 và việc cần hoàn tất
 
@@ -367,7 +367,7 @@ Các lượt AWQ chỉ dùng kho hiệu chuẩn đã kiểm tra, có thể chạ
 ### 7.1. Ngân sách GPU và khối lượng chấm
 
 - **Dự toán ban đầu.** Lượt T4 tuần 1 mất 344,31 giây để chấm kho, 0,60 giây để chọn mẫu và 247,19 giây để lượng tử hóa bản thử. Ước tính ban đầu cho toàn kế hoạch là **13,17 giờ GPU, đã gồm 25% dự phòng**. Cập nhật sau C17 và sau cả vòng seed 17. Tính riêng thời gian còn lại của AWQ, lưu/nạp, dev, test, đo tài nguyên, tái lập và các phép thử bổ sung. Chỉ cộng dự phòng một lần.
-- **Khối lượng test tạm tính.** Với F và chín bản chính, số dự đoán là $10\times(718+717+710)=21\,450$. Tính lại theo số ID thực từng điều kiện sau phân xử. Mỗi câu chuẩn chỉ cần chấm một lần trên mỗi mô hình rồi ghép với từng loại lỗi. Tách tối đa 320 dự đoán phụ và chi phí CT08.
+- **Khối lượng test sau phân xử tuần 2.** Với F và chín bản chính, số dự đoán là $10\times(711+709+703)=21\,230$. Mỗi câu chuẩn chỉ cần chấm một lần trên mỗi mô hình rồi ghép với từng loại lỗi. Tách tối đa 320 dự đoán phụ và chi phí CT08.
 - **Đo chi phí.** So F với C17, R17, S17 trên cùng GPU, cùng bộ 20 prompt cố định, 3 prompt khởi động và 3 lượt đo. Giữ chế độ sinh 64 token cho phép so tốc độ, ghi số token sinh thực tế. Báo VRAM sau nạp và đỉnh khi sinh, thời gian đến token đầu, tốc độ sinh sau token đầu, dtype và khác biệt backend. Tách chi phí chọn mẫu, hiệu chuẩn và suy luận.
 
 ### 7.2. Xử lý rủi ro
