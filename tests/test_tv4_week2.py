@@ -14,15 +14,19 @@ import math
 import tempfile
 import unittest
 from pathlib import Path
+from zipfile import ZipFile
 
 import numpy as np
 import pandas as pd
 import yaml
 
-from eval.src import plot_results, stats_bootstrap, week2_quality
+from eval.src import paired_metrics, plot_results, stats_bootstrap, week2_quality
+from eval.scripts.eval_week2_batch import discover_tv3_checkpoints
 from eval.src.data_belebele import CONDITIONS, load_split, load_tv2_dir
 from eval.src.prompt import LABELS, compute_prompt_hash, load_config
 from eval.src.run_eval import run_key
+from eval.src.smoke_backend import make_smoke_backend
+from scripts.build_week1_bundle import build_bundle
 from vi_typo_calib.data import digest, file_digest, write_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -131,6 +135,104 @@ def _write_synthetic_run(
     return jpath, mpath
 
 
+class PlanWeekTwoTests(unittest.TestCase):
+    def test_shared_bundle_preserves_sources_and_includes_dev_fixtures(self):
+        notebook = Path("notebooks/week1_acceptance_kaggle.ipynb")
+        original = (ROOT / notebook).read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            with ZipFile(build_bundle(Path(tmp) / "group.zip")) as archive:
+                prefix = "vi-typo-calib/"
+                self.assertEqual(len(archive.namelist()), len(set(archive.namelist())))
+                self.assertEqual(archive.read(prefix + "data/tv4/behavioral.jsonl"),
+                                 (ROOT / "data/tv4/behavioral.jsonl").read_bytes())
+                expected = {f"{prefix}eval/results/per_item/fp16__seed-0__{cond}__dev.{ext}"
+                            for cond in CONDITIONS for ext in ("jsonl", "meta.json", "csv")}
+                self.assertEqual({name for name in archive.namelist()
+                                  if name.startswith(prefix + "eval/results/") and not name.endswith(".gitkeep")},
+                                 expected)
+                cells = json.loads(archive.read(prefix + notebook.as_posix()))["cells"]
+                self.assertEqual([c["source"] for c in cells], [c["source"] for c in json.loads(original)["cells"]])
+                self.assertTrue(all(c["outputs"] == [] and c["execution_count"] is None
+                                    for c in cells if c["cell_type"] == "code"))
+        self.assertEqual((ROOT / notebook).read_bytes(), original)
+
+    def test_partial_smoke_reload_keeps_token_ids_and_scores(self):
+        from eval.src.scoring import score_prompts
+        cfg = load_config()
+        items = load_split(ROOT / cfg["data"]["parquet"], "dev", "clean")
+        scores = []
+        for subset in (items, items[:50]):
+            tok, model, _ = make_smoke_backend(subset, cfg)
+            prompt = tok.encode(items[0]["question"])
+            labels = {lab: tok.encode(lab) for lab in LABELS}
+            scores.append((prompt, labels, score_prompts(model, [prompt], labels, 0, "left", "cpu")))
+        self.assertEqual(scores[0], scores[1])
+
+    def test_midrank_spearman_repeats_ties_and_reports_constant_draws(self):
+        x = np.array([0, 0, 2, 3, 3])
+        y = np.array([2, 4, 1, 1, 2])
+        weights = np.array([[1, 1, 1, 1, 1], [3, 3, 0, 1, 2], [2, 2, 0, 0, 0]])
+        result = paired_metrics.weighted_spearman(x, y, weights)
+        for i, counts in enumerate(weights[:2]):
+            rx, ry = [pd.Series(np.repeat(v, counts)).rank() for v in (x, y)]
+            self.assertAlmostEqual(result[i], rx.corr(ry))
+        self.assertEqual(paired_metrics.summary(result)["undefined_draws"], 1)
+        self.assertTrue(np.isnan(result[-1]))
+
+    def test_plan_example_and_equal_weight_G_with_unequal_pair_counts(self):
+        # R 60% -> 52%, S 63% -> 54%. Swap has only 50 pairs and no gain.
+        clean, strip, swap = CONDITIONS
+        records = [{"item_id": i, "passage_id": i // 25} for i in range(100)]
+        items = {clean: records, strip: records, swap: records[:50]}
+        tables = {}
+        for method, correct in (("mixed_random", [60, 52, 20]), ("mixed_sensitive", [63, 54, 20]),
+                                ("clean_random", [60, 50, 20]), ("fp16", [60, 55, 20])):
+            for kind, n in zip(CONDITIONS, correct):
+                for seed in ([0] if method == "fp16" else [17, 42, 2026]):
+                    df = pd.DataFrame(items[kind]).set_index("item_id")
+                    hit = df.index < n
+                    tables[method, seed, kind] = df.assign(
+                        answer="A", pred=np.where(hit, "A", "B"), correct=hit,
+                        logp_A=np.where(hit, -1, -3), logp_B=-2, logp_C=-4, logp_D=-5)
+        weights = np.array([[2, 0, 2, 0], [0, 1, 3, 0]])
+        def analyze():
+            return paired_metrics.paired_analysis(tables, items, weights, 0, [17, 42, 2026])
+        result = analyze()
+        section = result["by_error"][strip]
+        self.assertAlmostEqual(section["G_T"]["point"], .02)
+        self.assertAlmostEqual(section["B_T"]["point"], -.01)
+        self.assertAlmostEqual(section["H2_D_C_minus_D_F"]["point"], .05)
+        self.assertAlmostEqual(section["D_C_minus_D_R"]["point"], .02)
+        self.assertAlmostEqual(result["G"]["point"], .01)
+        self.assertAlmostEqual(result["G"]["sample_sd"], 0)
+        self.assertAlmostEqual(result["G"]["ci95_low"], .02025)
+        del tables["mixed_random", 42, swap]
+        self.assertIsNone(analyze()["G"])
+
+    def test_tv4_behavioral_groups(self):
+        from scripts.tv1_week2 import check_behavioral
+        from vi_typo_calib.data import read_jsonl
+        groups = read_jsonl(ROOT / "data/tv4/behavioral.jsonl")
+        self.assertEqual(sum(check_behavioral(groups, 17).values()), 20)
+        self.assertTrue(all(g["group_id"].startswith("tv4-") for g in groups))
+
+    def test_relocated_tv3_attempt_requires_matching_manifest(self):
+        name = "clean_random.seed-17"
+        refs = json.loads((TV2 / "week2_manifest_refs.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as t:
+            folder = Path(t) / name / "attempt-2"
+            (folder / "checkpoint").mkdir(parents=True)
+            meta = dict(refs["runs"][name], status="complete", audit={"trial_run": False},
+                        reload_verification={"reload_verified": True}, run_id="run",
+                        checkpoint_files_sha256={"model.safetensors": "example"})
+            write_json(folder / "run_meta.json", meta)
+            job, = discover_tv3_checkpoints(Path(t), [17])
+            self.assertEqual(Path(job["checkpoint"]), folder / "checkpoint")
+            write_json(folder / "run_meta.json", dict(meta, manifest_sha256="changed"))
+            with self.assertRaisesRegex(ValueError, "manifest mismatch"):
+                discover_tv3_checkpoints(Path(t), [17])
+
+
 class ClusterBootstrapTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -169,7 +271,7 @@ class ClusterBootstrapTests(unittest.TestCase):
             )
             rq3 = next(
                 c for c in rep["per_condition_all"]["contrasts"]
-                if c["condition"] == "clean" and c["contrast_id"] == "RQ3_primary"
+                if c["condition"] == "clean" and c["contrast_id"] == "S_minus_R"
             )
 
             # Brute-force reference: explicitly resample passage lists and gather item rows
@@ -210,7 +312,7 @@ class ClusterBootstrapTests(unittest.TestCase):
             rep = stats_bootstrap.run_bootstrap_analysis(
                 rdir, self.parquet, self.cfg, split="dev", n_boot=2000, boot_seed=2026, seeds=[17]
             )
-            rq3 = next(c for c in rep["per_condition_all"]["contrasts"] if c["contrast_id"] == "RQ3_primary")
+            rq3 = next(c for c in rep["per_condition_all"]["contrasts"] if c["contrast_id"] == "S_minus_R")
             self.assertEqual(rq3["point"], 0.0)
             self.assertEqual(rq3["ci95_low"], 0.0)
             self.assertEqual(rq3["ci95_high"], 0.0)
@@ -334,6 +436,8 @@ class FullMatrixQualityReloadAndPlotTests(unittest.TestCase):
                 "--out-dir", str(stats_dir),
             ])
             self.assertTrue(boot["matrix_complete"])
+            self.assertEqual(set(boot["paired"]["G"]["per_seed"]), {"17", "42", "2026"})
+            self.assertEqual(len(pd.read_csv(stats_dir / "pairs__dev.csv")), 10 * (179 + 177))
             self.assertEqual(boot["n_runs_loaded"], 30)
             self.assertEqual(len(boot["per_condition_all"]["descriptive"]), 12)  # 4 methods x 3 conditions
 
@@ -362,6 +466,16 @@ class FullMatrixQualityReloadAndPlotTests(unittest.TestCase):
             legacy_dir, active_pq, cfg, split="dev", n_boot=500, boot_seed=2026, strict_data_sha=False
         )
         self.assertTrue(rep["historical_subset_filtered"])
+        self.assertIsNone(rep["paired"]["G"])
+        for kind, counts in zip(CONDITIONS[1:], [(8, 3, 1), (6, 7, 0)]):
+            section = rep["paired"]["by_error"][kind]
+            run = section["runs"]["fp16.0"]
+            self.assertEqual((run["correct_to_wrong"], run["wrong_to_correct"],
+                              run["wrong_to_other_wrong"]), counts)
+            audit = json.loads((TV2 / "week2/audit.json").read_text(encoding="utf-8"))["dev"][kind]
+            self.assertAlmostEqual(section["H1a_margin_drop"]["point"], audit["mean_margin_drop"])
+            self.assertAlmostEqual(section["H1b_spearman"]["point"], audit["spearman"])
+        self.assertEqual(rep["paired"]["by_error"]["strip_diacritics"]["runs"]["fp16.0"]["noisy_ties"], 1)
         self.assertEqual(rep["common_3condition_items"], 177)
         by_cond = {d["condition"]: d for d in rep["per_condition_all"]["descriptive"] if d["method"] == "fp16"}
         self.assertEqual(by_cond["clean"]["n_items"], 179)

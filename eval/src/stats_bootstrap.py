@@ -5,9 +5,8 @@ Protocol (PLAN.md, Week 2 & Week 3):
   - Paired cluster bootstrap by original passage (`passage_id`): resample M passages with replacement B times
     (fixed seed), keeping all items of each sampled passage and keeping item-level pairing across methods,
     seeds, and conditions.
-  - Primary contrast (RQ3): mixed_sensitive - mixed_random (mean difference across available seeds).
-  - Secondary contrasts: mixed_random - clean_random (RQ2), mixed_sensitive - clean_random, and
-    each quantized method - fp16 (RQ1), plus cross-condition noise-drop contrasts on the 3-condition common IDs.
+  - Primary G: equal weights across both errors and matched seeds. Per-condition accuracy
+    differences and the common-ID subset are descriptive checks only.
   - Reports both per-condition item sets (e.g. 179/179/177 on filtered dev) and the 3-condition intersection (177 on filtered dev).
 """
 
@@ -29,8 +28,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eval.src.data_belebele import CONDITIONS, load_split  # noqa: E402
-from eval.src.prompt import LABELS, compute_prompt_hash, load_config  # noqa: E402
-from vi_typo_calib.data import digest, file_digest, write_json  # noqa: E402
+from eval.src.paired_metrics import BOOT_SEED, N_BOOT, paired_analysis, read_dev_tir
+from eval.src.run_eval import validate_saved_rows
+from eval.src.prompt import compute_prompt_hash, load_config  # noqa: E402
+from vi_typo_calib.data import file_digest, write_json  # noqa: E402
 
 QUANT_METHODS = ("clean_random", "mixed_random", "mixed_sensitive")
 
@@ -83,6 +84,8 @@ def discover_completed_runs(
                 f"{mpath.name}: data_sha256 {meta.get('data_sha256')} != current parquet {parquet_sha}. "
                 "Re-run on the current parquet or pass --allow-historical-parquet for legacy inspection."
             )
+        if not include_smoke and meta.get("model_revision") != cfg["model"]["revision"]:
+            raise ValueError(f"{mpath.name}: model revision mismatch")
         if meta.get("prompt_hash") != expected_prompt_hash:
             raise ValueError(f"{mpath.name}: prompt_hash mismatch ({meta.get('prompt_hash')} != {expected_prompt_hash})")
 
@@ -106,18 +109,7 @@ def discover_completed_runs(
             meta = {**meta, "historical_filtered_from": len(rows), "historical_filtered_to": int(len(df))}
         if len(df) != len(exp_ids) or not df["item_id"].is_unique or set(df["item_id"]) != set(exp_ids):
             raise ValueError(f"{mpath.name}: item_id set does not match split={split!r}, condition={cond!r}")
-        exp_doc = {it["item_id"]: it["passage_id"] for it in exp_items}
-        exp_qhash = {it["item_id"]: it["question_variant_hash"] for it in exp_items}
-        exp_ans = {it["item_id"]: it["answer"] for it in exp_items}
-        for r in df.itertuples():
-            if exp_doc[r.item_id] != r.passage_id or exp_qhash[r.item_id] != r.question_variant_hash or exp_ans[r.item_id] != r.answer:
-                raise ValueError(f"{mpath.name}: row {r.item_id} metadata/hash mismatch against dataset")
-            lps = [getattr(r, f"logp_{lab}") for lab in LABELS]
-            if any(not isinstance(v, (int, float)) or not math.isfinite(v) for v in lps):
-                raise ValueError(f"{mpath.name}: non-finite logp on {r.item_id}")
-            if r.truncated:
-                raise ValueError(f"{mpath.name}: truncated item {r.item_id} detected")
-
+        validate_saved_rows(df.to_dict("records"), exp_items, meta)
         key = (str(meta["config_id"]), int(meta["seed"]), cond)
         if key in tables:
             raise ValueError(f"Duplicate completed run for {key}")
@@ -285,8 +277,8 @@ def compute_subset_statistics(
 
         # 3. Pairwise method contrasts within this condition (paired across items AND matched seeds)
         method_pairs = [
-            ("RQ3_primary", "mixed_sensitive", "mixed_random"),
-            ("RQ2_noisy_vs_clean_calib", "mixed_random", "clean_random"),
+            ("S_minus_R", "mixed_sensitive", "mixed_random"),
+            ("R_minus_C", "mixed_random", "clean_random"),
             ("sensitive_vs_clean_calib", "mixed_sensitive", "clean_random"),
         ]
         for rq_tag, m_a, m_b in method_pairs:
@@ -314,7 +306,7 @@ def compute_subset_statistics(
                 **_summarize_boot_delta(point_diff, boot_diff, per_seed_diff),
             })
 
-        # 4. RQ1 contrasts: each quantized method (mean across available seeds) minus FP16
+        # 4. Descriptive contrasts: each quantized method (mean across available seeds) minus FP16
         if fp_key in point_acc_by_key:
             for method in QUANT_METHODS:
                 present = avail_seeds_by_method.get(method, [])
@@ -329,7 +321,7 @@ def compute_subset_statistics(
                 contrasts.append({
                     "subset": subset_name,
                     "condition": cond,
-                    "contrast_id": "RQ1_vs_fp16",
+                    "contrast_id": "quant_minus_fp16",
                     "lhs": method,
                     "rhs": "fp16",
                     "seeds_used": present,
@@ -338,49 +330,23 @@ def compute_subset_statistics(
                     **_summarize_boot_delta(point_diff, boot_diff, per_seed_diff),
                 })
 
-    # 5. Cross-condition noise degradation on common_ids (noisy - clean within each method)
-    noise_drops: list[dict[str, Any]] = []
-    if shared_weights is not None:
-        n_p = len(first_pids)
-        n_i = int(len(next(iter(subset_items_by_cond.values()))))
-        for noisy_cond in ("strip_diacritics", "swap_adjacent"):
-            fp_clean = ("fp16", fp16_seed, "clean")
-            fp_noisy = ("fp16", fp16_seed, noisy_cond)
-            if fp_clean in point_acc_by_key and fp_noisy in point_acc_by_key:
-                pt = point_acc_by_key[fp_noisy] - point_acc_by_key[fp_clean]
-                bt = boot_acc_by_key[fp_noisy] - boot_acc_by_key[fp_clean]
-                noise_drops.append({
-                    "subset": subset_name,
-                    "method": "fp16",
-                    "noisy_condition": noisy_cond,
-                    "baseline_condition": "clean",
-                    "seeds_used": [fp16_seed],
-                    "n_passages": n_p,
-                    "n_items": n_i,
-                    **_summarize_boot_delta(pt, bt, {fp16_seed: pt}),
-                })
-            for method in QUANT_METHODS:
-                common_s = [
-                    s for s in target_seeds
-                    if (method, s, "clean") in point_acc_by_key and (method, s, noisy_cond) in point_acc_by_key
-                ]
-                if not common_s:
+    # Cross-error comparisons use the intersection only. D is clean minus noisy.
+    noise_drops = []
+    if subset_name == "common_3conditions" and shared_weights is not None:
+        for noisy in CONDITIONS[1:]:
+            for method in ("fp16", *QUANT_METHODS):
+                seeds = [fp16_seed] if method == "fp16" else target_seeds
+                paired = [((method, s, "clean"), (method, s, noisy)) for s in seeds
+                          if (method, s, "clean") in point_acc_by_key and (method, s, noisy) in point_acc_by_key]
+                if not paired:
                     continue
-                per_s = {s: point_acc_by_key[(method, s, noisy_cond)] - point_acc_by_key[(method, s, "clean")] for s in common_s}
-                pt = sum(per_s.values()) / len(common_s)
-                bt = sum(
-                    boot_acc_by_key[(method, s, noisy_cond)] - boot_acc_by_key[(method, s, "clean")]
-                    for s in common_s
-                ) / len(common_s)
+                drops = {a[1]: point_acc_by_key[a] - point_acc_by_key[b] for a, b in paired}
+                boot = np.mean([boot_acc_by_key[a] - boot_acc_by_key[b] for a, b in paired], axis=0)
                 noise_drops.append({
-                    "subset": subset_name,
-                    "method": method,
-                    "noisy_condition": noisy_cond,
-                    "baseline_condition": "clean",
-                    "seeds_used": common_s,
-                    "n_passages": n_p,
-                    "n_items": n_i,
-                    **_summarize_boot_delta(pt, bt, per_s),
+                    "subset": subset_name, "method": method, "noisy_condition": noisy,
+                    "baseline_condition": "clean", "seeds_used": list(drops),
+                    "n_passages": len(first_pids), "n_items": len(subset_items_by_cond[noisy]),
+                    **_summarize_boot_delta(sum(drops.values()) / len(drops), boot, drops),
                 })
 
     return {
@@ -398,8 +364,9 @@ def run_bootstrap_analysis(
     cfg: dict[str, Any],
     *,
     split: str = "dev",
-    n_boot: int = 10000,
-    boot_seed: int = 2026,
+    n_boot: int = N_BOOT,
+    boot_seed: int = BOOT_SEED,
+    paired_csv: Path | None = None,
     seeds: list[int] | None = None,
     include_smoke: bool = False,
     allow_trial: bool = False,
@@ -418,6 +385,34 @@ def run_bootstrap_analysis(
     ev = cfg["evaluation"]
     fp16_seed = int(ev["fp16_reference_seed"])
     target_seeds = list(seeds) if seeds is not None else [int(s) for s in ev["seeds"]]
+
+    if not target_seeds or len(set(target_seeds)) != len(target_seeds) or not set(target_seeds) <= set(ev["seeds"]):
+        raise ValueError("Expected distinct configured seeds")
+    expected_keys = {(m, s, c) for m in QUANT_METHODS for s in target_seeds for c in CONDITIONS}
+    expected_keys.update(("fp16", fp16_seed, c) for c in CONDITIONS)
+    trial = any(m.get("trial_run") for m in meta_map.values())
+    if not include_smoke and not trial:
+        checkpoints = {}
+        for (method, seed, _), meta in meta_map.items():
+            if method == "fp16":
+                continue
+            run_id = meta.get("quant_run_id")
+            if (not run_id or meta.get("trial_run") is not False or meta.get("calibration_seed") != seed
+                    or checkpoints.setdefault((method, seed), run_id) != run_id):
+                raise ValueError(f"Unverified or inconsistent checkpoint for {method} seed {seed}")
+        if len(set(checkpoints.values())) != len(checkpoints):
+            raise ValueError("Different methods and seeds must have distinct checkpoints")
+    tir, tir_sha = None, None
+    if split == "dev" and not include_smoke:
+        tir, tir_sha = read_dev_tir(ROOT / cfg["data"]["tv2_dir"], expected_by_cond)
+    passages = {it["passage_id"] for group in expected_by_cond.values() for it in group}
+    paired = paired_analysis(tables, expected_by_cond, draw_cluster_weights(len(passages), n_boot, boot_seed),
+                             fp16_seed, target_seeds, tir, paired_csv)
+    paired["tir_sha256"] = tir_sha
+    paired["full_seed_scope"] = set(target_seeds) == set(ev["seeds"])
+    if not paired["full_seed_scope"] or include_smoke or trial or not strict_data_sha:
+        paired["preview_G"] = paired.pop("G")
+        paired["G"] = None
 
     common_ids = set.intersection(*(set(it["item_id"] for it in expected_by_cond[c]) for c in CONDITIONS))
     common_by_cond = {
@@ -439,19 +434,21 @@ def run_bootstrap_analysis(
     )
 
     any_meta = next(iter(meta_map.values()))
-    expected_total_runs = 3 + 3 * len(target_seeds) * 1  # 3 FP16 + 3 methods * len(seeds) * 3 conditions? Wait: 3 + 3*len*3
-    expected_total_runs = 3 + len(QUANT_METHODS) * len(target_seeds) * len(CONDITIONS)
+    parquet_sha = file_digest(pq_path)
+    expected_total_runs = len(expected_keys)
     return {
-        "schema_version": 1,
+        "schema_version": 2,
+        "paired": paired,
         "protocol_version": cfg["protocol_version"],
         "split": split,
         "synthetic_run": bool(include_smoke),
         "contains_trial_runs": any(bool(m.get("trial_run")) for m in meta_map.values()),
         "tv2_data_status": any_meta.get("tv2_data_status"),
+        "analysis_data_status": expected_by_cond["clean"][0]["split_status"],
         "split_status": any_meta.get("split_status"),
         "data_sha256": any_meta.get("data_sha256"),
-        "current_parquet_sha256": file_digest(pq_path),
-        "parquet_sha_matches": any_meta.get("data_sha256") == file_digest(pq_path),
+        "current_parquet_sha256": parquet_sha,
+        "parquet_sha_matches": all(m.get("data_sha256") == parquet_sha for m in meta_map.values()),
         "historical_subset_filtered": any("historical_filtered_from" in m for m in meta_map.values()),
         "prompt_hash": compute_prompt_hash(cfg),
         "model_revision": cfg["model"]["revision"],
@@ -462,10 +459,11 @@ def run_bootstrap_analysis(
             "confidence_level": 0.95,
             "ci_type": "percentile_2.5_97.5",
         },
+        "fp16_reference_seed": fp16_seed,
         "target_seeds": target_seeds,
         "n_runs_loaded": len(tables),
         "expected_full_matrix_runs": expected_total_runs,
-        "matrix_complete": len(tables) == expected_total_runs,
+        "matrix_complete": expected_keys == set(tables),
         "common_3condition_items": len(common_ids),
         "runs_included": [
             {
@@ -525,6 +523,17 @@ def write_bootstrap_csv(path: Path, report: dict[str, Any]) -> None:
                 "ci95_low": round(c["ci95_low"], 6),
                 "ci95_high": round(c["ci95_high"], 6),
             })
+    paired = report["paired"]
+    for kind, section in [*paired["by_error"].items(), ("both", {"G": paired["G"]})]:
+        for name, estimate in section.items():
+            if not isinstance(estimate, dict) or "point" not in estimate:
+                continue
+            seeds = estimate.get("per_seed") or [str(report["fp16_reference_seed"])]
+            rows.append(dict(record_type="paired", subset="error_specific_pairs", condition=kind,
+                             name=name, n_seeds=len(seeds), seeds=",".join(seeds),
+                             n_passages=paired["n_passages"], n_items=section.get("n_pairs", ""),
+                             estimate=estimate["point"], std_across_seeds=estimate.get("sample_sd"),
+                             ci95_low=estimate["ci95_low"], ci95_high=estimate["ci95_high"]))
     fields = [
         "record_type", "subset", "condition", "name", "lhs", "rhs",
         "n_seeds", "seeds", "n_passages", "n_items",
@@ -596,8 +605,8 @@ def render_bootstrap_markdown(report: dict[str, Any]) -> str:
             lines.append("\n")
 
     if report["common_3conditions"]["noise_drops"]:
-        lines.append("## 3. Mức suy giảm do nhiễu trên tập giao 3 điều kiện (`Acc_noisy - Acc_clean`, pp)\n\n")
-        lines.append("| Cấu hình | Điều kiện nhiễu | Seeds | Δ so với `clean` (pp) | CI 95% (pp) |\n")
+        lines.append("## 3. Mức suy giảm do nhiễu trên tập giao 3 điều kiện (`Acc_clean - Acc_noisy`, pp)\n\n")
+        lines.append("| Cấu hình | Điều kiện nhiễu | Seeds | D (pp) | CI 95% (pp) |\n")
         lines.append("| --- | --- | --- | ---: | --- |\n")
         for nd in report["common_3conditions"]["noise_drops"]:
             lines.append(
@@ -620,8 +629,8 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     ap.add_argument("--results-dir", default=None)
     ap.add_argument("--split", default="dev", choices=["dev", "test"])
     ap.add_argument("--allow-test", action="store_true")
-    ap.add_argument("--n-boot", type=int, default=10000)
-    ap.add_argument("--boot-seed", type=int, default=2026)
+    ap.add_argument("--n-boot", type=int, default=N_BOOT)
+    ap.add_argument("--boot-seed", type=int, default=BOOT_SEED)
     ap.add_argument("--seeds", type=int, nargs="+", default=None)
     ap.add_argument("--include-smoke", action="store_true")
     ap.add_argument("--allow-trial", action="store_true")
@@ -647,12 +656,17 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     else:
         res_dir = default_res
 
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    suffix = f"__{args.split}" + ("__smoke" if args.include_smoke else "")
+    stem = f"bootstrap{suffix}"
     report = run_bootstrap_analysis(
         res_dir,
         args.dataset or ROOT / cfg["data"]["parquet"],
         cfg,
         split=args.split,
         n_boot=args.n_boot,
+        paired_csv=out_dir / f"pairs{suffix}.csv",
         boot_seed=args.boot_seed,
         seeds=args.seeds,
         include_smoke=args.include_smoke,
@@ -660,9 +674,6 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         strict_data_sha=not args.allow_historical_parquet,
     )
 
-    out_dir = Path(args.out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    stem = f"bootstrap__{args.split}" + ("__smoke" if args.include_smoke else "")
     json_path = out_dir / f"{stem}.json"
     csv_path = out_dir / f"{stem}.csv"
     md_path = out_dir / f"{stem}.md"

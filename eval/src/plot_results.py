@@ -133,18 +133,23 @@ def plot_fig1_accuracy(bootstrap_rep: dict[str, Any], out_path: Path) -> None:
 def plot_fig2_contrasts(bootstrap_rep: dict[str, Any], out_path: Path) -> None:
     contrasts = bootstrap_rep["per_condition_all"]["contrasts"]
     wanted = [
-        ("RQ3_primary", "mixed_sensitive − mixed_random (RQ3: chọn theo độ nhạy)", "#009e73", -0.10),
-        ("RQ2_noisy_vs_clean_calib", "mixed_random − clean_random (RQ2: pha dữ liệu lỗi)", "#e69f00", +0.10),
+        ("S_minus_R", "S − R (chọn theo độ nhạy)", "#009e73", -0.10),
+        ("R_minus_C", "R − C (pha dữ liệu lỗi)", "#e69f00", +0.10),
     ]
-    by_id_cond = {(c["contrast_id"], c["condition"]): c for c in contrasts}
+    legacy = {"RQ3_primary": "S_minus_R", "RQ2_noisy_vs_clean_calib": "R_minus_C"}
+    by_id_cond = {(legacy.get(c["contrast_id"], c["contrast_id"]), c["condition"]): c for c in contrasts}
+    gain = bootstrap_rep.get("paired", {}).get("G")
+    if gain:
+        by_id_cond["S_minus_R", "G"] = gain
+    categories = [*CONDITIONS, "G"] if gain else CONDITIONS
 
     fig, ax = plt.subplots(figsize=(8.8, 5.0), dpi=160)
-    x = np.arange(len(CONDITIONS))
+    x = np.arange(len(categories))
     plotted_any = False
 
     for cid, label, color, dx in wanted:
         pts, low_err, high_err, xs = [], [], [], []
-        for idx, cond in enumerate(CONDITIONS):
+        for idx, cond in enumerate(categories):
             rec = by_id_cond.get((cid, cond))
             if not rec:
                 continue
@@ -179,7 +184,7 @@ def plot_fig2_contrasts(bootstrap_rep: dict[str, Any], out_path: Path) -> None:
 
     ax.axhline(0.0, color="black", linestyle="--", linewidth=1.0)
     ax.set_xticks(x)
-    ax.set_xticklabels([CONDITION_LABELS[c] for c in CONDITIONS], fontsize=10)
+    ax.set_xticklabels([CONDITION_LABELS.get(c, "G\n(hai lỗi)") for c in categories], fontsize=10)
     ax.set_ylabel("Chênh lệch Accuracy Δ (điểm phần trăm, CI 95%)", fontsize=10)
     ax.grid(axis="y", linestyle=":", alpha=0.55)
     if not plotted_any:

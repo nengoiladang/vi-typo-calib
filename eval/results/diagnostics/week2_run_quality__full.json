@@ -4,6 +4,7 @@
   "split": "dev",
   "synthetic_run": false,
   "parquet_sha256": "63288639177f4af93507b3b9e2790621ca258ac03c14f8050c308b88f187c8d6",
+  "frozen_release_verified": false,
   "prompt_hash": "2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d",
   "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
   "expected_runs": 30,
@@ -11,6 +12,7 @@
   "valid_runs": 0,
   "all_runs_valid": false,
   "distinct_quant_checkpoints": 0,
+  "matched_tv3_manifests": 0,
   "reload_verification": {
     "checked": 0,
     "all_ok": false,

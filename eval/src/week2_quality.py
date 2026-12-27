@@ -5,20 +5,20 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import math
 import sys
 from pathlib import Path
 from typing import Any
 
-import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from eval.src.data_belebele import CONDITIONS, label_status, load_source, load_split  # noqa: E402
+from eval.src.data_belebele import CONDITIONS, check_dataset, label_status, load_source, load_split  # noqa: E402
 from eval.src.prompt import LABELS, compute_prompt_hash, load_config  # noqa: E402
-from eval.src.run_eval import run_key  # noqa: E402
+from eval.src.paired_metrics import BOOT_SEED, N_BOOT
+from eval.src.tv2_integrity import check as check_integrity
+from eval.src.run_eval import run_key, validate_saved_rows  # noqa: E402
 from vi_typo_calib.data import file_digest, read_jsonl, write_json  # noqa: E402
 from vi_typo_calib.review import review_status  # noqa: E402
 
@@ -38,28 +38,47 @@ def expected_matrix(cfg: dict[str, Any], stage: str = "full") -> list[tuple[str,
     return slots
 
 
-def _load_tv3_quant_index(quant_dir: Path | None) -> dict[tuple[str, int], dict[str, Any]]:
-    if quant_dir is None or not quant_dir.exists():
+def tv3_handoffs(quant_dir: Path | None, seeds: list[int]):
+    """Resolve TV3 runs locally, even when Kaggle has moved the original working directory."""
+    if quant_dir is None:
         return {}
-    index: dict[tuple[str, int], dict[str, Any]] = {}
-    prog_path = quant_dir / "progress_manifest.json"
-    if prog_path.is_file():
-        prog = json.loads(prog_path.read_text(encoding="utf-8"))
-        for entry in prog.get("runs", []):
-            mpath = Path(entry.get("meta_path", ""))
-            if not mpath.is_file() and entry.get("run_name"):
-                cand = quant_dir / entry["run_name"] / "run_meta.json"
-                if cand.is_file():
-                    mpath = cand
-            if mpath.is_file():
-                meta = json.loads(mpath.read_text(encoding="utf-8"))
-                index[(str(meta["method"]), int(meta["seed"]))] = meta
-    else:
-        for mpath in sorted(quant_dir.glob("*/run_meta.json")):
-            meta = json.loads(mpath.read_text(encoding="utf-8"))
-            if "method" in meta and "seed" in meta:
-                index[(str(meta["method"]), int(meta["seed"]))] = meta
-    return index
+    refs = json.loads((ROOT / "data/tv2/week2_manifest_refs.json").read_text(encoding="utf-8"))["runs"]
+    found = {}
+    progress = quant_dir / "progress_manifest.json"
+    entries = {}
+    if progress.is_file():
+        entries = {e["run_name"]: e for e in json.loads(progress.read_text(encoding="utf-8"))["runs"]}
+    for name, ref in refs.items():
+        if ref["seed"] not in seeds:
+            continue
+        entry = entries.get(name)
+        if entry and entry["status"] != "complete":
+            continue
+        folder = quant_dir / name
+        attempts = sorted(folder.glob("attempt-*/run_meta.json"),
+                          key=lambda p: int(p.parent.name.split("-")[-1]), reverse=True)
+        candidates = [*attempts, folder / "run_meta.json"]
+        if entry and entry.get("meta_path"):
+            path = Path(entry["meta_path"])
+            if not path.is_absolute():
+                path = quant_dir / path
+            if path.is_file() and path.resolve().is_relative_to(quant_dir.resolve()):
+                candidates = [path]
+        for path in candidates:
+            if not path.is_file():
+                continue
+            meta = json.loads(path.read_text(encoding="utf-8"))
+            if meta.get("status") != "complete":
+                continue
+            if (any(meta.get(k) != ref[k] for k in ("method", "seed", "manifest_sha256"))
+                    or not meta.get("checkpoint_files_sha256") or not meta.get("run_id")
+                    or not (meta.get("reload_verification") or {}).get("reload_verified")
+                    or meta.get("audit", {}).get("trial_run") is not False
+                    or meta.get("audit", {}).get("synthetic_run")):
+                raise ValueError(f"Invalid production handoff or manifest mismatch: {path}")
+            found[meta["method"], meta["seed"]] = (path.parent / "checkpoint", meta)
+            break
+    return found
 
 
 def inspect_run_slot(
@@ -114,6 +133,9 @@ def inspect_run_slot(
     base["elapsed_s"] = meta.get("elapsed_seconds")
 
     issues: list[str] = []
+    if (meta.get("config_id"), meta.get("seed"), meta.get("condition"), meta.get("split")) != (
+            config_id, seed, condition, split):
+        issues.append("run_identity_mismatch")
     if meta.get("status") != "complete":
         issues.append(f"status={meta.get('status')}")
     if bool(meta.get("synthetic_run")) != bool(include_smoke):
@@ -142,12 +164,14 @@ def inspect_run_slot(
         if include_smoke:
             base["quant_handoff_ok"] = True
         else:
-            q_ok = bool(meta.get("quant_run_id")) and meta.get("calibration_seed") == seed
+            q_ok = (bool(meta.get("quant_run_id")) and meta.get("calibration_seed") == seed
+                    and meta.get("trial_run") is False and bool(meta.get("checkpoint_files_sha256")))
             if (config_id, seed) in tv3_index:
                 tv3_meta = tv3_index[(config_id, seed)]
                 reload_ok = bool((tv3_meta.get("reload_verification") or {}).get("reload_verified"))
                 q_ok = (
                     q_ok
+                    and tv3_meta.get("model_revision") == expected_revision
                     and tv3_meta.get("status") == "complete"
                     and reload_ok
                     and meta.get("quant_run_id") == tv3_meta.get("run_id")
@@ -160,43 +184,16 @@ def inspect_run_slot(
     if jsonl_path.is_file():
         rows = [json.loads(line) for line in jsonl_path.read_text(encoding="utf-8").splitlines() if line.strip()]
         base["n_items"] = len(rows)
-        if rows:
-            df = pd.DataFrame(rows)
-            exp_map = {it["item_id"]: it for it in expected_items}
-            ids_ok = (
-                len(df) == len(expected_items)
-                and df["item_id"].is_unique
-                and set(df["item_id"]) == set(exp_map)
-            )
-            row_ok = ids_ok
-            n_trunc = 0
-            if ids_ok:
-                for r in df.itertuples():
-                    ref = exp_map[r.item_id]
-                    lps = [getattr(r, f"logp_{lab}") for lab in LABELS]
-                    if any(not isinstance(v, (int, float)) or not math.isfinite(v) for v in lps):
-                        row_ok = False
-                        break
-                    argmax = LABELS[max(range(4), key=lambda idx: lps[idx])]
-                    if (
-                        r.passage_id != ref["passage_id"]
-                        or r.answer != ref["answer"]
-                        or r.question_variant_hash != ref["question_variant_hash"]
-                        or r.prompt_hash != expected_prompt_hash
-                        or r.pred != argmax
-                        or bool(r.correct) != (r.pred == r.answer)
-                    ):
-                        row_ok = False
-                        break
-                    if r.truncated:
-                        n_trunc += 1
-            base["n_truncated"] = n_trunc
-            if n_trunc > 0:
-                issues.append(f"truncated={n_trunc}")
-            base["ids_and_hashes_ok"] = bool(row_ok and n_trunc == 0)
-            if not row_ok:
-                issues.append("item_or_prediction_integrity_failed")
-            base["accuracy"] = float(df["correct"].mean()) if "correct" in df.columns else None
+        base["n_truncated"] = sum(bool(row.get("truncated")) for row in rows)
+        try:
+            validate_saved_rows(rows, expected_items, meta)
+            if not rows or len(rows) != len(expected_items) or len(rows) != meta.get("n_items"):
+                raise ValueError("Incomplete dev predictions")
+        except (KeyError, ValueError):
+            issues.append("item_or_prediction_integrity_failed")
+        else:
+            base["ids_and_hashes_ok"] = True
+            base["accuracy"] = sum(row["correct"] for row in rows) / len(rows)
 
     base["issues"] = issues
     base["valid"] = len(issues) == 0
@@ -241,11 +238,20 @@ def verify_reload_runs(
             if rmeta.get(k) != fmeta.get(k):
                 issues.append(f"{k}_mismatch")
 
+        if (not rjsonl_path.is_file() or file_digest(rjsonl_path) != rmeta.get("jsonl_sha256")
+                or file_digest(full_jsonl_path) != fmeta.get("jsonl_sha256")):
+            records.append({"run_key": full_key, "ok": False, "issues": ["reload_checksum_mismatch"]})
+            continue
         r_rows = [json.loads(l) for l in rjsonl_path.read_text(encoding="utf-8").splitlines() if l.strip()]
         f_rows = {
             row["item_id"]: row
             for row in (json.loads(l) for l in full_jsonl_path.read_text(encoding="utf-8").splitlines() if l.strip())
         }
+        try:
+            validate_saved_rows(r_rows, list(f_rows.values()), fmeta)
+        except (KeyError, ValueError):
+            records.append({"run_key": full_key, "ok": False, "issues": ["invalid_reload_predictions"]})
+            continue
         if len(r_rows) < min_items:
             issues.append(f"too_few_items({len(r_rows)}<{min_items})")
 
@@ -310,8 +316,13 @@ def build_quality_report(
     parquet_sha = file_digest(parquet_path)
     phash = compute_prompt_hash(cfg)
     rev = cfg["model"]["revision"]
-    tv3_index = _load_tv3_quant_index(quant_dir)
+    seeds = [17] if stage == "seed17" else cfg["evaluation"]["seeds"]
+    tv3_index = {k: meta for k, (_, meta) in tv3_handoffs(quant_dir, seeds).items()}
 
+    release_verified = False
+    if parquet_path.with_name("split_summary.json").is_file():
+        summary = check_dataset(parquet_path, ROOT / cfg["data"]["tv2_dir"])
+        release_verified = summary["tv2_version_status"] == "frozen"
     slots = expected_matrix(cfg, stage=stage)
     rows = [
         inspect_run_slot(
@@ -334,6 +345,12 @@ def build_quality_report(
         split=split, include_smoke=include_smoke, min_items=min_reload_items,
     )
 
+    for row in rows:
+        key = (row["config_id"], row["seed"])
+        if (quant_dir is not None and not include_smoke and row["present"]
+                and key[0] != "fp16" and key not in tv3_index):
+            row["valid"] = row["quant_handoff_ok"] = False
+            row["issues"].append("missing_tv3_metadata")
     n_valid = sum(1 for r in rows if r["valid"])
     n_present = sum(1 for r in rows if r["present"])
     quant_ids = {
@@ -347,6 +364,7 @@ def build_quality_report(
         "split": split,
         "synthetic_run": bool(include_smoke),
         "parquet_sha256": parquet_sha,
+        "frozen_release_verified": release_verified,
         "prompt_hash": phash,
         "model_revision": rev,
         "expected_runs": len(rows),
@@ -354,6 +372,8 @@ def build_quality_report(
         "valid_runs": n_valid,
         "all_runs_valid": n_valid == len(rows),
         "distinct_quant_checkpoints": len(set(quant_ids.values())),
+        "matched_tv3_manifests": sum(key in tv3_index and tv3_index[key]["run_id"] == run_id
+                                     for key, run_id in quant_ids.items()),
         "reload_verification": reload_rep,
         "rows": rows,
     }
@@ -382,8 +402,7 @@ def evaluate_day14_gate(
         cand_stat = label_status(raw_src, label_check_csv, decisions, active_ids)
         if cand_stat["sample_valid"]:
             expected_sha = version.get("label_records_sha256")
-            is_canon = label_check_csv.resolve() == (ROOT / "eval" / "qa" / "label_check_20.csv").resolve()
-            checksum_ok = (not is_canon) or (not expected_sha) or (cand_stat["records_sha256"] == expected_sha)
+            checksum_ok = bool(expected_sha and cand_stat["records_sha256"] == expected_sha)
             cand_stat["checksum_ok"] = checksum_ok
             cand_stat["accepted"] = bool(cand_stat["accepted"] and checksum_ok)
             lstat = cand_stat
@@ -395,18 +414,8 @@ def evaluate_day14_gate(
             f"unresolved={lstat['unresolved_items']}, checksum_ok={lstat['checksum_ok']}, doc={adjudication_md.is_file()}"
         )
     else:
-        with label_check_csv.open(encoding="utf-8-sig", newline="") as f:
-            labels = list(csv.DictReader(f))
-        verdicts = [r["kết luận người kiểm (đúng/sai)"].strip().lower() for r in labels]
-        reviewed_n = sum(v in ("đúng", "sai") for v in verdicts)
-        flagged = [r["item_id"] for r, v in zip(labels, verdicts) if v == "sai"]
-        notes_filled = all(
-            bool((r.get("ghi chú") or "").strip())
-            for r, v in zip(labels, verdicts)
-            if v == "sai"
-        )
-        gate2_ok = len(labels) == 20 and reviewed_n == 20 and (len(flagged) == 0 or (notes_filled and adjudication_md.is_file()))
-        gate2_detail = f"reviewed={reviewed_n}/20, flagged={flagged}, notes_filled={notes_filled}, doc={adjudication_md.is_file()}"
+        gate2_ok = False
+        gate2_detail = "Missing or invalid reviewed label sample"
 
     scan_dirs = [results_dir]
     legacy_dir = ROOT / "eval" / "results" / "per_item"
@@ -419,10 +428,13 @@ def evaluate_day14_gate(
         for p in d.glob("*.meta.json")
     )
 
+    frozen = version.get("status") == "frozen" and bool(sem_review.get("review_complete"))
+    if frozen:
+        frozen = check_integrity(tv2_dir)["all_ok"] and quality_report["frozen_release_verified"]
     gates = [
         {
             "gate": "1_tv2_data_frozen_and_reviewed",
-            "ok": version.get("status") == "frozen" and bool(sem_review.get("review_complete")),
+            "ok": frozen,
             "detail": f"tv2_status={version.get('status')}, unresolved_pairs={sem_review.get('unresolved_pairs')}",
         },
         {
@@ -442,8 +454,9 @@ def evaluate_day14_gate(
         },
         {
             "gate": "4_nine_distinct_awq_checkpoints",
-            "ok": not quality_report["synthetic_run"] and quality_report["distinct_quant_checkpoints"] == 9,
-            "detail": f"distinct_quant_run_ids={quality_report['distinct_quant_checkpoints']}/9",
+            "ok": not quality_report["synthetic_run"] and quality_report["distinct_quant_checkpoints"] == 9
+                  and quality_report["matched_tv3_manifests"] == 9,
+            "detail": f"distinct_quant_run_ids={quality_report['distinct_quant_checkpoints']}/9, manifests={quality_report['matched_tv3_manifests']}/9",
         },
         {
             "gate": "5_partial_reload_reproducibility",
@@ -459,6 +472,7 @@ def evaluate_day14_gate(
 
     return {
         "gate_passed": all(g["ok"] for g in gates),
+        "requires_team_approval": True,
         "gates": gates,
         "frozen_protocol_spec": {
             "protocol_version": cfg["protocol_version"],
@@ -469,7 +483,17 @@ def evaluate_day14_gate(
             "tv2_test_jsonl_sha256": file_digest(tv2_dir / "test.jsonl"),
             "tv2_test_manifest_sha256": file_digest(tv2_dir / "test_manifest.jsonl"),
             "tv2_active_manifest_sha256": file_digest(act_path) if act_path.is_file() else None,
-            "bootstrap": {"method": "paired_cluster_bootstrap_by_passage_id", "n_boot": 10000, "seed": 2026},
+            "prompt_version": cfg["prompt"]["prompt_version"],
+            "scoring": cfg["scoring"],
+            "manifest_refs_sha256": file_digest(tv2_dir / "week2_manifest_refs.json"),
+            "tie_break": "first maximum in A, B, C, D order",
+            "invalid_scores_or_truncation": "reject run",
+            "pairing": "clean and noisy on each error's active IDs, common IDs for cross-error comparisons",
+            "primary": "G = equal mean over errors and seeds of A_S_noisy - A_R_noisy",
+            "secondary": ["mean gold margin drop", "Spearman(TIR, margin drop)", "D_C-D_F", "D_C-D_R", "B_T=D_R-D_S"],
+            "bootstrap": {"method": "paired_cluster_bootstrap_by_passage_id", "n_boot": N_BOOT, "seed": BOOT_SEED},
+            "behavioral": "Separate INV/DIR, F and C/R/S seed 17, excluded from G",
+            "figures": ["accuracy", "paired contrasts and G with 95% CI", "resource costs"],
             "config_ids": cfg["evaluation"]["config_ids"],
             "seeds": cfg["evaluation"]["seeds"],
             "conditions": cfg["evaluation"]["conditions"],
@@ -521,7 +545,7 @@ def render_quality_markdown(rep: dict[str, Any]) -> str:
 
 def render_day14_markdown(gate_rep: dict[str, Any]) -> str:
     spec = gate_rep["frozen_protocol_spec"]
-    status_banner = "**ĐẠT — ĐỦ ĐIỀU KIỆN ĐÓNG BĂNG ĐỂ SANG TUẦN 3**" if gate_rep["gate_passed"] else "**CHƯA ĐẠT — GIỮ KHÓA TẬP TEST (`allow_test_eval: false`)**"
+    status_banner = "**ĐẠT KIỂM TRA TỰ ĐỘNG — CHỜ NHÓM CHỐT GIAO THỨC, QUOTA VÀ NGƯỜI VẬN HÀNH**" if gate_rep["gate_passed"] else "**CHƯA ĐẠT — GIỮ KHÓA TẬP TEST (`allow_test_eval: false`)**"
     lines = [
         "# Biên bản kiểm tra Cổng Ngày 14 (Protocol Freeze trước khi mở `test`)\n\n",
         f"- **Trạng thái cổng ngày 14**: {status_banner}\n\n",

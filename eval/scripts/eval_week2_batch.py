@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
 from eval.src import plot_results, qa_checks, run_eval, stats_bootstrap, week2_quality  # noqa: E402
 from eval.src.data_belebele import CONDITIONS  # noqa: E402
 from eval.src.prompt import load_config  # noqa: E402
-from vi_typo_calib.data import file_digest  # noqa: E402
+from vi_typo_calib.data import file_digest, write_json  # noqa: E402
 
 QUANT_METHODS = ("clean_random", "mixed_random", "mixed_sensitive")
 
@@ -31,26 +31,18 @@ def discover_tv3_checkpoints(quant_dir: Path, seeds: list[int]) -> list[dict[str
     if not quant_dir.exists():
         raise FileNotFoundError(f"TV3 quantization directory not found: {quant_dir}")
 
-    by_name: dict[str, str] = {}
-    prog_path = quant_dir / "progress_manifest.json"
-    if prog_path.is_file():
-        prog = json.loads(prog_path.read_text(encoding="utf-8"))
-        for r in prog.get("runs", []):
-            if r.get("status") == "complete" and r.get("checkpoint_dir"):
-                by_name[str(r["run_name"])] = str(r["checkpoint_dir"])
-
-    found: list[dict[str, Any]] = []
+    handoffs = week2_quality.tv3_handoffs(quant_dir, seeds)
+    found = []
     for seed in seeds:
         for method in QUANT_METHODS:
-            name = f"{method}.seed-{seed}"
-            ckpt_str = by_name.get(name)
-            ckpt = Path(ckpt_str) if ckpt_str else (quant_dir / name / "checkpoint")
-            if not ckpt.is_dir() and (quant_dir / name).is_dir():
-                attempts = sorted((quant_dir / name).glob("attempt-*/checkpoint"))
-                if attempts:
-                    ckpt = attempts[-1]
-            if ckpt.is_dir():
-                found.append({"run_name": name, "method": method, "seed": seed, "checkpoint": str(ckpt)})
+            if (method, seed) in handoffs:
+                checkpoint, _ = handoffs[method, seed]
+                if not checkpoint.is_dir():
+                    raise FileNotFoundError(checkpoint)
+                found.append({"run_name": f"{method}.seed-{seed}", "method": method,
+                              "seed": seed, "checkpoint": str(checkpoint)})
+    if not found:
+        raise ValueError(f"No complete production checkpoints for {seeds} under {quant_dir}")
     return found
 
 
@@ -89,7 +81,8 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
 
     cfg = load_config(args.config)
     parquet_path = Path(args.dataset or ROOT / cfg["data"]["parquet"])
-    results_dir = Path(args.results_dir or ROOT / cfg["paths"]["per_item"])
+    default_results = ROOT / cfg["paths"]["per_item"]
+    results_dir = Path(args.results_dir or (default_results / "smoke" if args.smoke else default_results))
     reload_dir = Path(args.reload_dir)
     results_dir.mkdir(parents=True, exist_ok=True)
 
@@ -103,6 +96,17 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         common_flags += ["--batch_size", str(args.batch_size)]
     if args.smoke:
         common_flags.append("--smoke")
+
+    # Check TV3 manifests before spending GPU time on the FP16 reference.
+    checkpoints: list[dict[str, Any]] = []
+    if args.smoke:
+        checkpoints = [
+            {"run_name": f"{m}.seed-{s}", "method": m, "seed": s, "checkpoint": None}
+            for s in target_seeds
+            for m in QUANT_METHODS
+        ]
+    elif args.quant_dir:
+        checkpoints = discover_tv3_checkpoints(Path(args.quant_dir), target_seeds)
 
     # 1. Ensure FP16 dev reference is present and synced with current parquet
     if _fp16_needs_refresh(results_dir, parquet_path, fp_seed, args.smoke):
@@ -118,18 +122,15 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         for cond in CONDITIONS:
             run_eval.main(["--config_id", "fp16", "--condition", cond, "--split", "dev", "--resume", *common_flags])
 
-    # 2. Evaluate available 4-bit checkpoints on DEV
-    checkpoints: list[dict[str, Any]] = []
-    if args.smoke:
-        checkpoints = [
-            {"run_name": f"{m}.seed-{s}", "method": m, "seed": s, "checkpoint": None}
-            for s in target_seeds
-            for m in QUANT_METHODS
-        ]
-    elif args.quant_dir:
-        checkpoints = discover_tv3_checkpoints(Path(args.quant_dir), target_seeds)
-
+    seed17_checked = False
     for job in checkpoints:
+        if job["seed"] != 17 and not seed17_checked:
+            first = week2_quality.build_quality_report(
+                results_dir, parquet_path, cfg, stage="seed17", include_smoke=args.smoke,
+                quant_dir=Path(args.quant_dir) if args.quant_dir else None)
+            if not first["all_runs_valid"]:
+                raise ValueError("Complete and verify F/C17/R17/S17 on dev before running other seeds")
+            seed17_checked = True
         for cond in CONDITIONS:
             cli = [
                 "--config_id", job["method"],
@@ -170,6 +171,10 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
 
     # 4. Run QA, Week 2 quality report, paired cluster bootstrap, and trial figures
     qa_rep = qa_checks.run(results_dir, parquet_path, cfg, "dev", include_smoke=args.smoke)
+    qa_name = "qa_checks__smoke.json" if args.smoke else "qa_checks.json"
+    write_json(ROOT / "eval/results/diagnostics" / qa_name, qa_rep)
+    if not qa_rep["ok"]:
+        raise ValueError(f"Dev prediction QA failed, see {qa_name}")
     q_args = [
         "--config", str(args.config),
         "--dataset", str(parquet_path),
@@ -183,6 +188,11 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         q_args.append("--include-smoke")
     qual = week2_quality.main(q_args)
 
+    quality = qual["quality"]
+    if quality["present_runs"] != quality["valid_runs"]:
+        raise ValueError("Invalid dev runs. Check the week2_run_quality diagnostics.")
+    if reload_job and not quality["reload_verification"]["all_ok"]:
+        raise ValueError("Reload verification failed. Inspect reload_verification diagnostics.")
     b_args = [
         "--config", str(args.config),
         "--dataset", str(parquet_path),
