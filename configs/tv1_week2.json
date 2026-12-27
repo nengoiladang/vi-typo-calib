@@ -1,0 +1,40 @@
+{
+  "protocol_version": "tv1-week2-v1",
+  "date": "2026-12-27",
+  "scope": "TV1 pre-test methods, pending team sign-off",
+  "baseline_commit": "bf65290ca88134a521b6f3c8748948ccb006456e",
+  "calibration": {
+    "score_run_id": "3a6a2173a69c6d1dd5ac3101feb5349d7b52c33ac52be9cbeacadb5c15d75a7e",
+    "scores_sha256": "3eaa6a327f2becbab3b7a0493573adcc6d46840e9b2b4089c0f6530b9b368776",
+    "awq_config_digest": "62113808ffeea3ee4b985192b1534d59e4e91c5a01b8c4e7c03628fda7de6624",
+    "noise_seed": 17,
+    "stratum": "viwiki",
+    "candidates": 1000
+  },
+  "behavioral_groups_digest": "ede34eb810043507b8cac4902b97d953d4bea7848ddafbcfe7624f6bcdf46a44",
+  "ct08": {
+    "model": "fp16",
+    "module": "model.layers.{layer}.self_attn.q_proj",
+    "input_layers_zero_based": [0, 14, 27],
+    "seeds_in_priority_order": [17, 42, 2026],
+    "calibration_mask": "all retained non-padding tokens",
+    "dev_mask": "noisy question span in full prompt",
+    "pilot_sequences": 32,
+    "estimated_setup_seconds": 60,
+    "assumed_time_multipliers": [1, 2],
+    "reserve_fraction": 0.25
+  },
+  "hypotheses": {
+    "H1a": "mean(clean gold margin - noisy gold margin) > 0 for FP16 strip_diacritics",
+    "H1b": "Spearman(question TIR, clean gold margin - noisy gold margin) > 0 for FP16 per noise",
+    "H2": "mean_seed(D_C - D_F) > 0 per noise",
+    "H3": "G = mean_seed(mean_noise(noisy accuracy S - noisy accuracy R)) > 0"
+  },
+  "primary_metric": "G",
+  "paired_bootstrap": {
+    "cluster": "passage_id",
+    "replicates": 5000,
+    "percentiles": [2.5, 97.5],
+    "seed_pending_tv4": true
+  }
+}
