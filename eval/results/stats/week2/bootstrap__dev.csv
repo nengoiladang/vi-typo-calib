@@ -1,0 +1,11 @@
+﻿record_type,subset,condition,name,lhs,rhs,n_seeds,seeds,n_passages,n_items,estimate,std_across_seeds,boot_se,ci95_low,ci95_high
+descriptive,per_condition_all,clean,fp16,fp16,,1,0,98,177,0.717514,0.0,,0.651163,0.780899
+descriptive,per_condition_all,strip_diacritics,fp16,fp16,,1,0,98,177,0.689266,0.0,,0.625,0.752809
+descriptive,per_condition_all,swap_adjacent,fp16,fp16,,1,0,97,175,0.725714,0.0,,0.661017,0.788244
+descriptive,common_3conditions,clean,fp16,fp16,,1,0,97,175,0.72,0.0,,0.655367,0.783333
+descriptive,common_3conditions,strip_diacritics,fp16,fp16,,1,0,97,175,0.691429,0.0,,0.627907,0.752874
+descriptive,common_3conditions,swap_adjacent,fp16,fp16,,1,0,97,175,0.725714,0.0,,0.661017,0.788244
+paired,error_specific_pairs,strip_diacritics,H1a_margin_drop,,,1,0,98,177,0.4103106981596808,,,0.19902316859446362,0.654389387601788
+paired,error_specific_pairs,strip_diacritics,H1b_spearman,,,1,0,98,177,0.0041357798806339295,,,-0.1414164075706296,0.1460400903720997
+paired,error_specific_pairs,swap_adjacent,H1a_margin_drop,,,1,0,98,175,0.28901783596271086,,,0.015422005011890606,0.5904335378816906
+paired,error_specific_pairs,swap_adjacent,H1b_spearman,,,1,0,98,175,0.022995539668847438,,,-0.11590130463628948,0.16128601703212014

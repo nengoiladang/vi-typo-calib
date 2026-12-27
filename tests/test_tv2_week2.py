@@ -11,6 +11,8 @@ class WeekTwoTests(unittest.TestCase):
     def test_groups_and_prompt(self):
         plan = read_json(ROOT / "configs/tv1_week2.json")
         inputs, report = behavioral(ROOT / "data", 17, plan["behavioral_groups_digest"])
+        self.assertEqual(inputs, read_jsonl(TV2 / "week2/behavioral_inputs.jsonl"))
+        self.assertEqual(report, read_json(TV2 / "week2/audit.json")["behavioral"])
         self.assertEqual(len(inputs), 4 * report["groups"])
         self.assertEqual(len({r["item_id"] for r in inputs}), len(inputs))
         config = load_config()

@@ -90,13 +90,13 @@
     "inputs": 80,
     "missing_members": [],
     "labels": {
-      "A": 20,
-      "C": 20,
+      "D": 20,
       "B": 20,
-      "D": 20
+      "A": 20,
+      "C": 20
     },
     "balanced": true,
-    "groups_digest": "0d6df7edb008f428c6aae9dbce88d0b5d75b88e004fb220d6944bf1896d76fdb"
+    "groups_digest": "7dc118789e564c815830af2d4e2a14995e035344873af60341c8c85e5617a9fc"
   },
   "dev": {
     "strip_diacritics": {
@@ -413,6 +413,6 @@
   },
   "sha256": {
     "dev_tir.csv": "e6b5e7aa561aae83b2ce04c547cabbcce8d566220bbc82114b37a2ec31ba5c28",
-    "behavioral_inputs.jsonl": "8e4fb9c78531302d9e9ce1364f0f6eaba784472482b35ecc81376733a847195e"
+    "behavioral_inputs.jsonl": "6e92e997c167af0fbb12adb325c6ed411a45aa63940ea980168956f00e3138d2"
   }
 }

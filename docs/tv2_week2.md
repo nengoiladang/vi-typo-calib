@@ -39,22 +39,34 @@ Nguồn [Wikipedia tiếng Việt](https://huggingface.co/datasets/wikimedia/wik
 
 ## CT02 · Câu hỏi bổ sung
 
-[5 nhóm TV2](../data/tv2/behavioral.jsonl) kiểm tra vai trò người tham gia, mốc giờ, quan hệ giữa đồ vật và thuộc tính, lịch hoạt động và thứ hạng. Đối chiếu đáp án theo đoạn đọc cho 5 nhóm TV1 và 5 nhóm TV2. Ba bản chuẩn, bỏ dấu và đảo ký tự dùng chung nhãn. Câu đổi nghĩa có nhãn khác.
+[Bảng ghép](../data/tv2/week2/behavioral_inputs.jsonl) có 80 đầu vào từ 20 nhóm, mỗi thành viên đóng góp 5 nhóm. Nguồn gồm [TV1](../data/tv1/behavioral.jsonl), [TV2](../data/tv2/behavioral.jsonl), [TV3](../data/tv3/behavioral.jsonl) và [TV4](../data/tv4/behavioral.jsonl). Năm nhóm do TV4 bàn giao thay thế bản dự thảo cùng ID trên nhánh TV3.
+
+Bảng dưới ghi nhãn **sau khi cân bằng thứ tự lựa chọn** bằng seed 17. Chữ cái có thể khác file nguồn, nội dung đáp án được giữ nguyên. Bốn phiên bản của mỗi nhóm dùng chung thứ tự lựa chọn. Ở từng điều kiện, mỗi nhãn A/B/C/D xuất hiện đúng 5 lần.
 
 | Nhóm | Chuẩn và hai bản lỗi | Đổi nghĩa |
 | --- | --- | --- |
-| tv1-01 | A · bến Bắc | C · bến Tây |
-| tv1-02 | B · tổ Hai | D · tổ Một |
-| tv1-03 | C · phòng 3 | B · phòng 4 |
-| tv1-04 | D · nhà thi đấu | B · sân cỏ |
-| tv1-05 | A · Lan | D · Hoa |
-| tv2-01 | C · bác tài nhặt khăn | B · nhân viên trực bến trả khăn |
-| tv2-02 | B · 10 giờ | D · 11 giờ |
-| tv2-03 | D · bình vàng | A · bình trắng |
-| tv2-04 | A · thứ tư | D · thứ năm |
-| tv2-05 | C · đội Xanh | B · đội Tím |
+| tv1-01 | D · Bến Bắc | B · Bến Tây |
+| tv1-02 | A · Tổ Hai | D · Tổ Một |
+| tv1-03 | C · Phòng 3 | D · Phòng 4 |
+| tv1-04 | B · Trong nhà thi đấu | D · Trên sân cỏ |
+| tv1-05 | B · Lan | A · Hoa |
+| tv2-01 | A · Bác tài | C · Nhân viên trực bến |
+| tv2-02 | B · 10 giờ | C · 11 giờ |
+| tv2-03 | A · Bình vàng | B · Bình trắng |
+| tv2-04 | C · Thứ tư | B · Thứ năm |
+| tv2-05 | B · Đội Xanh | D · Đội Tím |
+| tv3-01 | C · Cầu thang bộ | A · Thang nâng |
+| tv3-02 | A · Thứ sáu | C · Thứ tư |
+| tv3-03 | B · Ba luống | C · Bốn luống |
+| tv3-04 | C · Sách | A · Máy đọc |
+| tv3-05 | D · Bệnh viện | A · Bưu điện |
+| tv4-01 | C · Quầy số 4 | D · Quầy số 1 |
+| tv4-02 | D · Thứ ba | B · Thứ tư |
+| tv4-03 | D · Lớp 6A | A · Lớp 6C |
+| tv4-04 | D · Đậu | C · Cà chua |
+| tv4-05 | A · Hội trường | B · Sân trường |
 
-[Bảng ghép](../data/tv2/week2/behavioral_inputs.jsonl) có 80 đầu vào từ 20 nhóm, mỗi nhãn A/B/C/D xuất hiện 5 lần cho từng điều kiện. Bổ sung [5 nhóm TV3](../data/tv3/behavioral.jsonl) và [5 nhóm dự thảo TV4](../data/tv4/behavioral.jsonl) do Codex soạn để đủ bộ. Các tiền tố ID chỉ phần phân công. TV4 chưa xác nhận riêng bản dự thảo. Mỗi nhóm dùng chung thứ tự đáp án, hai lỗi được tái tạo bằng seed 17. Đã kiểm tra nhãn và câu đổi nghĩa trên bản ghép. Chỉ đưa đoạn văn, câu hỏi và lựa chọn vào prompt. Tách INV/DIR khỏi phép so sánh chính, chốt việc sử dụng trong biên bản ngày 14.
+Hai lỗi được tái tạo bằng seed 17. Chỉ đưa đoạn văn, câu hỏi và lựa chọn vào prompt. Tách INV/DIR khỏi phép so sánh chính, chốt việc sử dụng trong biên bản ngày 14.
 
 ## CT03 · TIR của câu hỏi dev
 

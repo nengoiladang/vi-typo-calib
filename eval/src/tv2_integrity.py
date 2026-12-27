@@ -31,7 +31,10 @@ def check(tv2_dir: Path) -> dict:
             rows.append({"file": name, "expected": expected, "actual": None, "ok": False, "lines": None})
             continue
         actual = file_digest(path)
-        lines = sum(1 for _ in path.open("rb")) if name.endswith(".jsonl") else None
+        lines = None
+        if name.endswith(".jsonl"):
+            with path.open("rb") as stream:
+                lines = sum(1 for _ in stream)
         rows.append({"file": name, "expected": expected, "actual": actual, "ok": actual == expected, "lines": lines})
     return {"status": version.get("status"), "seed": version.get("seed"),
             "questions": version.get("questions"), "active": version.get("active_counts"), "rows": rows,

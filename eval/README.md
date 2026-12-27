@@ -28,10 +28,15 @@ eval/
     qa_checks.py                        # Kiểm tra toàn vẹn tự động (số câu, trùng ID, variant/prompt hash, NaN, rò rỉ đoạn văn)
     bench.py                            # Đo VRAM đỉnh, TTFT, decode tok/s, số token sinh thực tế (>=20 prompt cố định, 3 lượt)
     report_week1.py                     # Tái tạo qa/*.md trực tiếp từ file kết quả trong eval/results/
+    stats_bootstrap.py                  # Tuần 2+: thống kê mean/SD qua seed & paired cluster bootstrap theo passage_id (CI 95%)
+    week2_quality.py                    # Tuần 2: bảng kiểm ma trận 12/30 lượt dev, kiểm chứng reload & Cổng ngày 14
+    plot_results.py                     # Tuần 2+: vẽ 3 biểu đồ thử/chính kèm figure_manifest.json truy vết SHA-256
   scripts/
     build_tv4_bundle.py                 # Đóng gói dist/vi-typo-calib-tv4.zip để upload Kaggle
+    eval_week2_batch.py                 # Tuần 2: chạy batch FP16 + 9 checkpoint AWQ của TV3 trên dev + reload check
   notebooks/
-    tv4_week1_kaggle.ipynb              # Notebook chạy GPU Kaggle (T4/P100 ~16 GB VRAM, fp16)
+    tv4_week1_kaggle.ipynb              # Notebook chạy GPU Kaggle Tuần 1 (T4/P100 ~16 GB VRAM, fp16)
+    tv4_week2_kaggle.ipynb              # Notebook chạy GPU Kaggle Tuần 2 (seed17 / full 9 checkpoints trên dev)
   data/
     belebele_vie.parquet                # Dữ liệu chuẩn hóa (giữ nguyên question_id & document_id của TV2)
     belebele_vie.csv
@@ -67,9 +72,9 @@ eval/
 ## 3. Quy tắc chấm & ánh xạ dữ liệu
 
 - **Ánh xạ TV2 $\to$ TV4**: `item_id = question_id`, `passage_id = document_id` (không tự sinh ID khác), `passage = flores_passage`, `choice_A..D = mc_answer1..4`, `answer = {"1":"A","2":"B","3":"C","4":"D"}[correct_answer_num]`.
-- **Số câu trong [bản khóa tạm](../docs/week1_review.md)** theo thứ tự chuẩn, bỏ dấu, đảo ký tự
-  - Dev có 98 đoạn và 179 / 179 / 177 câu.
-  - Test có 390 đoạn và 718 / 717 / 710 câu. Chưa mở khóa chấm test.
+- **Số câu sau [phân xử tuần 2](../docs/tv2_week2.md)** theo thứ tự chuẩn, bỏ dấu, đảo ký tự
+  - Dev có 98 đoạn và 177 / 177 / 175 câu.
+  - Test có 389 đoạn và 711 / 709 / 703 câu. Chưa mở khóa chấm test.
 - **Chấm log-prob**:
   - Prompt cố định trong `eval/config/eval.yaml` (`prompt_hash`: `2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d`).
   - Tính `log_softmax(logits.float(), dim=-1)` tại vị trí ngay sau `<|im_start|>assistant\n`.
@@ -138,4 +143,18 @@ python eval/src/bench.py --config_id clean_random --checkpoint /path/to/tv3_tria
 # Kiểm tra QA và cập nhật báo cáo
 python eval/src/qa_checks.py --split dev
 python eval/src/report_week1.py
+```
+
+### D. Lệnh chạy Tuần 2 (Ngày 8–14: kiểm tra 9 checkpoint trên `dev`, Bootstrap & 3 biểu đồ thử)
+
+```bash
+# Trên Kaggle GPU (khi đã có thư mục checkpoint của TV3):
+python eval/scripts/eval_week2_batch.py --quant-dir /kaggle/input/tv3-week2-runs --stage seed17 --refresh-fp16
+python eval/scripts/eval_week2_batch.py --quant-dir /kaggle/input/tv3-week2-runs --stage full --refresh-fp16
+
+# Trên máy cục bộ (CPU — kiểm tra chất lượng, Cổng ngày 14, bootstrap CI 95% và vẽ 3 biểu đồ thử):
+python eval/src/week2_quality.py --stage full
+# Dùng các dự đoán FP16 lịch sử, lọc theo ID hiện hành. Bỏ --allow-historical-parquet khi đã chấm lại.
+python eval/src/stats_bootstrap.py --split dev --allow-historical-parquet --qa-md eval/qa/week2_dev_bootstrap.md
+python eval/src/plot_results.py
 ```

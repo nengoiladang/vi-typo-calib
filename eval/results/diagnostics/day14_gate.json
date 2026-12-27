@@ -1,0 +1,99 @@
+{
+  "gate_passed": false,
+  "requires_team_approval": true,
+  "gates": [
+    {
+      "gate": "1_tv2_data_frozen_and_reviewed",
+      "ok": true,
+      "detail": "tv2_status=frozen, unresolved_pairs=0"
+    },
+    {
+      "gate": "2_label_check_20_adjudicated",
+      "ok": true,
+      "detail": "reviewed=20/20, excluded=['bele-e4963e8206d39259-2'], unresolved=[], checksum_ok=True, doc=True"
+    },
+    {
+      "gate": "3_all_30_dev_runs_valid",
+      "ok": false,
+      "detail": "valid=0/30 (synthetic=False)"
+    },
+    {
+      "gate": "4_nine_distinct_awq_checkpoints",
+      "ok": false,
+      "detail": "distinct_quant_run_ids=0/9, manifests=0/9"
+    },
+    {
+      "gate": "5_partial_reload_reproducibility",
+      "ok": false,
+      "detail": "quant_reload_verified=0"
+    },
+    {
+      "gate": "6_test_split_untouched_before_freeze",
+      "ok": true,
+      "detail": "allow_test_eval=False, test_outputs_present=False"
+    }
+  ],
+  "frozen_protocol_spec": {
+    "protocol_version": "tv4-week1-v1",
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "prompt_hash": "2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d",
+    "parquet_sha256": "1a4acbe69b3dfe3f38840d056b52666804d5ea49353c664835148424d333d267",
+    "tv2_test_jsonl_sha256": "1811fac343057686d99680f91447a38ae17ddf537fb3637b56bdd8cfe4df92ae",
+    "tv2_test_manifest_sha256": "9f4d20bbc195bf02874388ae82cacbb633493222e0890ec8ddf55b7a43496025",
+    "tv2_active_manifest_sha256": "9d9654e4467b73c0a858a2a636ec174e1dcb7306c564fa4e9001e71aab620bde",
+    "prompt_version": "belebele-vi-mc-v1",
+    "scoring": {
+      "labels": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "label_prefix": "",
+      "multi_token_rule": "sum_log_prob",
+      "logprob_dtype": "float32",
+      "batch_size": 8,
+      "deterministic": true
+    },
+    "manifest_refs_sha256": "7cd29ed5a1f8eed0fad41b52896153ac973c5b632d6435defb54d9baec6679b6",
+    "tie_break": "first maximum in A, B, C, D order",
+    "invalid_scores_or_truncation": "reject run",
+    "pairing": "clean and noisy on each error's active IDs, common IDs for cross-error comparisons",
+    "primary": "G = equal mean over errors and seeds of A_S_noisy - A_R_noisy",
+    "secondary": [
+      "mean gold margin drop",
+      "Spearman(TIR, margin drop)",
+      "D_C-D_F",
+      "D_C-D_R",
+      "B_T=D_R-D_S"
+    ],
+    "bootstrap": {
+      "method": "paired_cluster_bootstrap_by_passage_id",
+      "n_boot": 5000,
+      "seed": 2026
+    },
+    "behavioral": "Separate INV/DIR, F and C/R/S seed 17, excluded from G",
+    "figures": [
+      "accuracy",
+      "paired contrasts and G with 95% CI",
+      "resource costs"
+    ],
+    "config_ids": [
+      "fp16",
+      "clean_random",
+      "mixed_random",
+      "mixed_sensitive"
+    ],
+    "seeds": [
+      17,
+      42,
+      2026
+    ],
+    "conditions": [
+      "clean",
+      "strip_diacritics",
+      "swap_adjacent"
+    ]
+  }
+}

@@ -45,11 +45,12 @@ Belebele có 180 câu dev và 720 câu test gốc. Sau lọc tuần 2 còn 177 c
 - [Cấu hình lượng tử hóa](quant/config/awq_w4a16.json)
 - [Bàn giao và nghiệm thu chung trên Kaggle](docs/week1_kaggle.md)
 
-## TV4 — tuần 1
+## TV4 — tuần 1 & tuần 2
 
 - [Bàn giao tuần 1, kết quả FP16 trên dev và benchmark](docs/tv4_week1.md)
+- [Bàn giao tuần 2: kiểm tra 30 lượt chạy, cluster bootstrap, biểu đồ thử và cổng ngày 14](docs/tv4_week2.md)
 - [Hướng dẫn chạy và cấu trúc bộ chấm](eval/README.md)
-- [Checklist nghiệm thu ngày 7](eval/qa/week1_acceptance.md) và [nhật ký kiểm tra chéo](eval/qa/cross_check_log.md)
+- [Checklist nghiệm thu ngày 7](eval/qa/week1_acceptance.md), [bảng kiểm tuần 2](eval/qa/week2_run_quality.md), [cổng ngày 14](eval/qa/day14_protocol_freeze.md) và [nhật ký kiểm tra chéo](eval/qa/cross_check_log.md)
 
 ## Chạy trên Kaggle
 

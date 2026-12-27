@@ -8,14 +8,13 @@ import torch
 
 
 def make_smoke_backend(items: list[dict], cfg: dict):
-    chars = set("ABCD \n<|im_start|>assistantsystemuserim_end")
-    chars.update(cfg["prompt"]["system_prompt"])
-    chars.update(cfg["prompt"]["user_template"])
-    for it in items:
-        for key in ("passage", "question", "choice_A", "choice_B", "choice_C", "choice_D"):
-            chars.update(str(it[key]))
-    vocab = {c: i + 1 for i, c in enumerate(sorted(chars))}
+    # Fixed Latin, Vietnamese and punctuation vocabulary. Sampling fewer rows
+    # must not change the token IDs or the size of the toy model on reload.
+    chars = [chr(i) for block in (range(0x200), range(0x1EA0, 0x1EFA), range(0x2000, 0x2070))
+             for i in block]
+    vocab = {c: i + 2 for i, c in enumerate(chars)}
     inverse = {i: c for c, i in vocab.items()}
+    inverse[1] = "<unk>"
     template = "SMOKE-CHATML"
 
     class ToyTokenizer:
@@ -33,7 +32,7 @@ def make_smoke_backend(items: list[dict], cfg: dict):
         def encode(self, text, add_special_tokens=False):
             if add_special_tokens:
                 raise ValueError("toy tokenizer adds no special tokens")
-            return [vocab[c] for c in text]
+            return [vocab.get(c, 1) for c in text]
 
         def convert_ids_to_tokens(self, ids):
             return [inverse.get(i, "<pad>") for i in ids]
@@ -60,9 +59,9 @@ def make_smoke_backend(items: list[dict], cfg: dict):
 
     with torch.random.fork_rng():
         torch.manual_seed(2026)
-        model = ToyLM(len(vocab) + 1).eval()
+        model = ToyLM(len(vocab) + 2).eval()
     model.requires_grad_(False)
-    meta = {"model_id": "SYNTHETIC-smoke-toy", "model_revision": "toy-v1", "checkpoint_path": "SYNTHETIC",
+    meta = {"model_id": "SYNTHETIC-smoke-toy", "model_revision": "toy-v2", "checkpoint_path": "SYNTHETIC",
             "backend": "toy_cpu", "dtype": "float32", "quantization_config": None, "synthetic_run": True,
             "chat_template_sha256": None, "tokenizer_class": "ToyTokenizer"}
     return ToyTokenizer(), model, meta
