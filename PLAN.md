@@ -8,7 +8,7 @@ Khi câu hỏi tiếng Việt bị mất dấu hoặc đảo ký tự, liệu m�
 
 > **Cập nhật ngày 28/12/2026** · [TV3](docs/tv3_week2.md) đã chạy 9 checkpoint và CT08. [TV4](docs/tv4_week2.md) đã hoàn tất 30 lượt dev, ghép cặp, bootstrap và kiểm chứng S17. [Cổng ngày 14](eval/qa/day14_protocol_freeze.md) đạt 6/6 kiểm tra kỹ thuật. [Giao thức chung](eval/qa/day14_team_decision.md) đã chốt, gồm INV/DIR. Nhóm dùng [kết quả phân xử ngày 27/12](docs/tv2_week2.md). **[TV3 tuần 3](docs/tv3_week3.md) đã hoàn tất 30 lượt test, 320 dự đoán INV/DIR và benchmark 4 bản trên T4.** [TV4 đã kiểm chứng lại S17](eval/results/week3/summary.json) trên cả ba điều kiện test, khớp toàn bộ đáp án và điểm log-xác suất.
 
-**Đã hoàn tất phần kỹ thuật ngày 20.** [Bảng kiểm cuối](eval/qa/week3_checks.json) và [nhật ký đối chiếu](eval/qa/cross_check_log.md) truy từ kết luận về dự đoán và log. [Mục 7.3](#73-danh-sách-bàn-giao-ngày-20) ghi cách tái lập bằng CPU. Việc nghiệm thu slide và báo cáo nằm ngoài lần kiểm tra này.
+**Đã hoàn tất phần kỹ thuật ngày 20.** [Bảng kiểm cuối](eval/qa/week3_checks.json) và [nhật ký đối chiếu](eval/qa/cross_check_log.md) giúp truy từ kết luận về dự đoán và log. [Mục 7.3](#73-danh-sách-bàn-giao-ngày-20) liệt kê các hạng mục bàn giao. [Mục 7.4](#74-kết-quả-đối-chiếu-và-cách-tái-lập) hướng dẫn tái lập trên CPU. Việc nghiệm thu slide và báo cáo nằm ngoài lần kiểm tra này.
 
 Mục 1 lưu số liệu lịch sử tại thời điểm bàn giao tuần 1. Dùng [thống kê hiện hành](eval/data/split_summary.json) cho các lượt tuần 2–3.
 
@@ -78,7 +78,8 @@ F là mô hình ngôn ngữ lớn (LLM) gốc. C, R và S là các bản lượn
 | S | `mixed_sensitive` | Giữ đúng phần chuẩn và hạn ngạch của R. Với mỗi loại lỗi, lấy ngẫu nhiên trong 25% đoạn có điểm nhạy cao nhất của từng nhóm nguồn. | 3 |
 
 - **Mô hình.** `Qwen/Qwen2.5-1.5B-Instruct`, revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` cho mô hình và tokenizer. F chạy FP16 với SDPA. TV3 dùng AWQ W4A16 qua `llmcompressor`, BF16 khi tìm tỷ lệ, SDPA, nhóm 128, đối xứng, `duo_scaling=both`, bỏ qua `lm_head`. Ghi dtype thực khi nạp lại từng checkpoint.
-- **Chọn mẫu.** Các seed 17, 42, 2026 chỉ thay đổi lựa chọn dữ liệu. Seed dữ liệu 17 kết hợp ID và loại lỗi giữ cố định biến thể. Trong nguồn `viwiki`, S có 250 ứng viên cho mỗi lỗi. Xếp giảm dần, phân xử hòa bằng ID, lấy không hoàn lại trong từng loại. Kiểm tra mức trùng giữa các seed và phân bố độ dài, số lần sửa của R và S.
+- **Seed.** [Bộ tạo lỗi](vi_typo_calib/noise.py) kết hợp seed cố định 17 với ID mẫu và loại lỗi để giữ nguyên biến thể giữa các lượt. [Bộ chọn mẫu](vi_typo_calib/selection.py) dùng ba seed 17, 42 và 2026 để chọn dữ liệu hiệu chuẩn. Trong mỗi lượt, [bộ chạy AWQ](quant/awq_runner.py) cũng truyền seed của manifest cho `torch.manual_seed` và giữ nguyên thứ tự mẫu khi hiệu chuẩn.
+- **Chọn mẫu.** Trong nguồn `viwiki`, S có 250 ứng viên cho mỗi loại lỗi. Xếp theo điểm nhạy giảm dần, dùng ID khi bằng điểm rồi lấy mẫu không hoàn lại trong từng loại. Kiểm tra mức trùng giữa các seed và phân bố độ dài, số lần sửa của R và S.
 - **Ngân sách.** Tỷ lệ 50/25/25 tính theo token của các đoạn thuộc mỗi điều kiện. Đếm sau cắt, loại padding, tối đa 512 token/chuỗi. [Bộ chọn mẫu](vi_typo_calib/selection.py) chỉ cắt đuôi phần tiếp nối nếu cần, giữ nguyên phần đầu và ít nhất một token đích. TV3 dùng trực tiếp `token_ids` theo [hợp đồng dữ liệu](docs/data_contract.md).
 
 ### 2.2. Giả thuyết và phép đo
@@ -104,12 +105,20 @@ Các nhãn CT01–CT10 là ký hiệu của nhóm. Phần **theo nguồn** nêu 
 
 **Giữ quy tắc tuần 1** theo [mã tạo lỗi](vi_typo_calib/noise.py). Văn bản ở dạng NFC. Đơn vị sửa là chuỗi chữ cái viết thường, có thể chỉ là một tiếng của từ đa tiếng [2]. Bỏ qua số, chuỗi chứa chữ hoa và vùng tên riêng được bảo vệ. Lưu số vị trí đủ điều kiện, vị trí đã sửa và tỷ lệ thực trong `noise_metadata`.
 
-| Biến thể | Điều kiện và thao tác |
-|---|---|
-| `strip_diacritics` | Bỏ dấu thanh và dấu chữ, gồm chuyển đ thành d, ở khoảng 10% đơn vị có dấu. Phân tích trường hợp có nhiều cách phục hồi dấu [3]. |
-| `swap_adjacent` | Đảo hai ký tự kề nhau khác nhau ở khoảng 5% đơn vị dài từ bốn ký tự và có thể đảo. |
+| Biến thể | Tỷ lệ mục tiêu $p$ | Điều kiện và thao tác |
+|---|---:|---|
+| `strip_diacritics` | 10% | Chọn đơn vị có dấu. Bỏ dấu thanh và dấu chữ, gồm chuyển đ thành d. Phân tích trường hợp có nhiều cách phục hồi dấu [3]. |
+| `swap_adjacent` | 5% | Chọn đơn vị dài ít nhất bốn ký tự và có ít nhất hai ký tự khác nhau. Đổi chỗ một cặp ký tự khác nhau đứng liền nhau. |
 
-Với $k$ đơn vị đủ điều kiện và tỷ lệ $p$, số lần sửa là $\max(1,\lfloor kp+0{,}5\rfloor)$ khi $k>0$. Khi $k=0$, đánh dấu thiếu biến thể. Quy tắc đã tránh làm tròn về 0 trên câu ngắn. Báo mật độ thực riêng cho kho hiệu chuẩn và câu hỏi, giữ nguyên biến thể đã sinh. Trên Belebele chỉ sửa câu hỏi, giữ đoạn đọc, lựa chọn và nhãn.
+Với từng đoạn hoặc câu hỏi và từng loại lỗi, gọi $k$ là số đơn vị đủ điều kiện. Nếu $k>0$, số đơn vị được sửa là $\max(1,\lfloor kp+0{,}5\rfloor)$. Khi $k=0$, đánh dấu thiếu biến thể. Trên Belebele, nhóm chỉ sửa câu hỏi và giữ nguyên đoạn đọc, lựa chọn cùng nhãn.
+
+**Tỷ lệ thực tế** bằng tổng số đơn vị đã sửa chia cho tổng số đơn vị đủ điều kiện của từng loại lỗi. [Thống kê](data/tv2/week3/test_summary.json) dùng toàn bộ kho hiệu chuẩn và các câu hỏi Belebele trước khi lọc. Trên câu hỏi ngắn, quy tắc sửa ít nhất một lần có thể làm tỷ lệ thực tế vượt xa mức mục tiêu. Chẳng hạn, nếu chỉ có bốn đơn vị đủ điều kiện đảo ký tự, sửa một đơn vị tương ứng với 25%.
+
+| Dữ liệu | Mất dấu | Đảo ký tự |
+|---|---:|---:|
+| Kho hiệu chuẩn (1.000 đoạn) | 16.556/164.965 (10,04%) | 4.029/79.897 (5,04%) |
+| Dev (180 câu hỏi) | 228/2.207 (10,33%) | 178/1.022 (17,42%) |
+| Test (720 câu hỏi) | 968/9.102 (10,64%) | 712/4.141 (17,19%) |
 
 ### CT02 · Bảo toàn nghĩa và kiểm thử hành vi · TV2, TV4
 
@@ -362,13 +371,8 @@ Các lượt AWQ chỉ dùng kho hiệu chuẩn đã kiểm tra, có thể chạ
 | 17 | 2,5 | Đối chiếu ba seed, kiểm tra đánh đổi trên câu chuẩn, tổng hợp CT08 nếu có. | Rà ví dụ đổi nghĩa phát hiện muộn, ghi hạn chế và giữ tập chính đã khóa. | Vận hành C2026, R2026, S2026. Hoàn tất benchmark. | Chấm ba bản cuối, kiểm đủ ID, tính $G$, $B_T$, độ lệch chuẩn và khoảng tin cậy. |
 | 18 | 2 | Đối chiếu bằng chứng với H1a, H1b, H2 và H3, kể cả kết quả âm. | Kiểm mẫu số từng cột, hoàn tất phần dữ liệu. | Đối chiếu log, bảng chi phí, cung cấp cấu hình tái lập. | Chạy lại đánh giá một checkpoint độc lập với TV3. Chốt bảng và ba biểu đồ. |
 | 19 | 2 | Giao lý thuyết, phương pháp, thảo luận và đối chiếu trích dẫn. | Giao ví dụ có nguồn, kiểm nghĩa và tái lập một bước tiền xử lý. | Giao cấu hình, hướng dẫn chạy, bảng checkpoint và log. | Ghép báo cáo, viết kết quả, hạn chế và nhật ký tái lập. |
-
-
-### Chuẩn bị thuyết trình
-| TV1 · Phương pháp | TV2 · Dữ liệu | TV3 · AWQ và GPU | TV4 · Đánh giá |
-|---|---|---|---|
-| Hoàn tất slide 1–3. Kiểm phát biểu về tính mới và KL. | Hoàn tất slide 4–5. Rà nguồn và gói dữ liệu. | Hoàn tất slide 6–7. Thử demo và chuẩn bị kết quả dự phòng. | Hoàn tất slide 8–11. Kiểm số liệu giữa báo cáo và slide, đóng gói. |
-| Giải thích quan hệ giữa điểm nhạy và AWQ. | Trình bày các trường hợp nhập nhằng tiếng Việt. | Minh họa chạy mô hình và chi phí thực. | Trình bày độ bất định, kiểm tệp nộp và cùng nhóm diễn tập. |
+| 20 | 2 | Hoàn tất slide 1–3. Kiểm phát biểu về tính mới và KL. | Hoàn tất slide 4–5. Rà nguồn và gói dữ liệu. | Hoàn tất slide 6–7. Thử demo và chuẩn bị kết quả dự phòng. | Hoàn tất slide 8–11. Kiểm số liệu giữa báo cáo và slide, đóng gói. |
+| 21 | 1,5 | Giải thích quan hệ giữa điểm nhạy và AWQ. | Trình bày các trường hợp nhập nhằng tiếng Việt. | Minh họa chạy mô hình và chi phí thực. | Trình bày độ bất định, kiểm tệp nộp và cùng nhóm diễn tập. |
 
 ## 7. Tài nguyên, dự phòng và nghiệm thu
 
@@ -418,7 +422,7 @@ Các gói riêng tư trong `dist/` gồm `tv1_week3_dev.zip` cho dev, `tv1_week3
 
 ## 8. Tài liệu và khóa trích dẫn
 
-Số trong ngoặc vuông dẫn đến danh mục dưới đây. Khóa cuối mỗi mục dùng khi lập thư mục BibTeX cho báo cáo. TV1 đối chiếu vị trí công thức với đúng phiên bản tài liệu và chỉ trích dẫn các nguồn thực sự sử dụng.
+Số trong ngoặc vuông dẫn đến danh mục dưới đây. Khóa cuối mỗi mục tương ứng với một bản ghi trong [tệp BibTeX](data/tv1/references.bib). TV1 đối chiếu vị trí công thức với đúng phiên bản tài liệu và chỉ trích dẫn các nguồn thực sự sử dụng.
 
 1. **Kernighan và cs. (1990).** [A Spelling Correction Program Based on a Noisy Channel Model](https://aclanthology.org/C90-2036/). Tóm tắt và §1, PDF tr. 1. `kernighan1990`
 
