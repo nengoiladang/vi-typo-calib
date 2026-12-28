@@ -1,0 +1,13 @@
+code,metric,condition,n_groups,both_correct,rate
+F,INV,strip_diacritics,20,15,0.75
+F,INV,swap_adjacent,20,15,0.75
+F,DIR,directional,20,13,0.65
+C17,INV,strip_diacritics,20,13,0.65
+C17,INV,swap_adjacent,20,12,0.6
+C17,DIR,directional,20,12,0.6
+R17,INV,strip_diacritics,20,12,0.6
+R17,INV,swap_adjacent,20,13,0.65
+R17,DIR,directional,20,11,0.55
+S17,INV,strip_diacritics,20,12,0.6
+S17,INV,swap_adjacent,20,12,0.6
+S17,DIR,directional,20,12,0.6

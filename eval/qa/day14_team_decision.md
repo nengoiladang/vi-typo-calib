@@ -1,6 +1,6 @@
 # Quyết định ngày 14 · Giao thức đánh giá
 
-**Ngày 28/12/2026, nhóm đã chốt phương pháp. Test vẫn khóa.** Nhóm dùng kết quả phân xử ngày 27/12 và hủy lượt đọc độc lập bổ sung. Nhóm xác nhận đủ quota. TV3 điều phối GPU theo [phân công](../../PLAN.md#5-phân-công-và-bàn-giao).
+**Ngày 28/12/2026, nhóm đã chốt phương pháp. Đã cho phép chấm test trong phiên Kaggle tuần 3.** Nhóm dùng kết quả phân xử ngày 27/12 và hủy lượt đọc độc lập bổ sung. Nhóm xác nhận đủ quota. TV3 điều phối GPU theo [phân công](../../PLAN.md#5-phân-công-và-bàn-giao).
 
 [Bản cấu hình chung](../../configs/day14_protocol.json) ghi các lựa chọn đã chốt. [Biên bản kỹ thuật](day14_protocol_freeze.md) đạt 6/6 và [bản chi tiết](../results/diagnostics/day14_gate.json) lưu mã kiểm tra. Sáu mục này xác nhận tính toàn vẹn của dữ liệu và lượt chạy. Chúng không xác minh tính độc lập của người đọc.
 
@@ -31,6 +31,6 @@ Với bản hiện hành, mỗi mô hình có 711 câu chuẩn, 709 cặp mất 
 
 - [x] Đã chốt phương pháp, mô hình và phạm vi INV/DIR. Quota đủ theo xác nhận của nhóm.
 - [x] Chấp nhận kết quả kiểm nghĩa, phiên bản dữ liệu và mẫu số ngày 27/12. Đã ghi giới hạn của hai phiếu.
-- [ ] Ghi người vận hành phiên đầu, người xác nhận mở test và thời điểm.
+- [x] Người yêu cầu xác nhận mở test và trực tiếp vận hành phiên đầu trên Kaggle. Ghi theo bí danh Git cục bộ `nengoiladang`, lúc 17 giờ 18 ngày 28/12/2026 (UTC+7). Đây là một người đảm nhiệm hai vai trò.
 
-Giữ `active_split: dev` và `allow_test_eval: false`. Chỉ sử dụng cấu hình cho phép test và cờ `--allow_test` sau khi nhóm ghi quyết định mở test.
+Áp dụng [quyết định tuần 3](../../configs/week3_test.json) trên bản giao thức ngày 14. Gói test dùng `active_split: test`, `allow_test_eval: true` và cờ `--allow_test`. Bản cấu hình dev và metadata TV2 tại thời điểm khóa được bảo toàn để tái lập các lượt trước. [Notebook TV3](../../notebooks/tv3_week3_test_kaggle.ipynb) đã chạy đến S2026. [Biên bản nghiệm thu](../../docs/tv3_week3.md) ghi lại cả lần chạy tiếp sau khi gián đoạn.

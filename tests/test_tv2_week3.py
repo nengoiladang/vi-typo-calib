@@ -22,7 +22,7 @@ class Week3Test(unittest.TestCase):
         self.assertNotIn("2026", forms)
 
     def test_lock_precedes_loading_runs(self):
-        with patch.object(w, "read", return_value={"test_authorized": False}), \
+        with patch("eval.src.week3_protocol.DECISION", w.ROOT / "configs/day14_protocol.json"), \
                 patch.object(w, "discover_completed_runs") as discover:
             for flag in (False, True):
                 with self.assertRaises(PermissionError):

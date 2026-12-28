@@ -28,7 +28,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eval.src.data_belebele import CONDITIONS, load_split  # noqa: E402
-from eval.src.paired_metrics import BOOT_SEED, N_BOOT, paired_analysis, read_dev_tir
+from eval.src.paired_metrics import BOOT_SEED, N_BOOT, paired_analysis, read_dev_tir, tokenize_questions
 from eval.src.run_eval import validate_saved_rows
 from eval.src.prompt import compute_prompt_hash, load_config  # noqa: E402
 from vi_typo_calib.data import file_digest, write_json  # noqa: E402
@@ -405,6 +405,10 @@ def run_bootstrap_analysis(
     tir, tir_sha = None, None
     if split == "dev" and not include_smoke:
         tir, tir_sha = read_dev_tir(ROOT / cfg["data"]["tv2_dir"], expected_by_cond)
+    elif split == "test" and not include_smoke:
+        bundled = ROOT / "week3_inputs/tokenizer.json"
+        features, tir_sha = tokenize_questions(expected_by_cond, bundled if bundled.exists() else None)
+        tir = features.tir
     passages = {it["passage_id"] for group in expected_by_cond.values() for it in group}
     paired = paired_analysis(tables, expected_by_cond, draw_cluster_weights(len(passages), n_boot, boot_seed),
                              fp16_seed, target_seeds, tir, paired_csv)

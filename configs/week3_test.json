@@ -1,0 +1,15 @@
+{
+  "decision": "week3-test-v1",
+  "test_authorized": true,
+  "operator": "nengoiladang",
+  "confirmed_by": "nengoiladang",
+  "identity_source": "Người yêu cầu tự vận hành trên Kaggle, ghi theo bí danh Git cục bộ.",
+  "recorded_at": "2026-12-28T17:18:12+07:00",
+  "base_commit": "ff05190076f7bbf3b178f00bb01a9a2b94e86514",
+  "day14_protocol_digest": "6af874d1583b4a52c11f3b3ad208c1e9ee08ba7d32fd5396dd090b24121cef5e",
+  "base_eval_digest": "a4f9441662e99edf5ec4549a1ebe28a1101379b349fdf728188dd06c70d4ce23",
+  "evaluation": {
+    "active_split": "test",
+    "allow_test_eval": true
+  }
+}

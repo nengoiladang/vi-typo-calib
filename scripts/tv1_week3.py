@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from eval.src.paired_metrics import C, F, R, S, margins, paired_analysis, read_dev_tir, seed_summary
+from eval.src.paired_metrics import C, F, R, S, margins, paired_analysis, read_dev_tir, seed_summary, tokenize_questions
 from eval.src.prompt import LABELS, compute_prompt_hash, load_config
 from eval.src.stats_bootstrap import discover_completed_runs, draw_cluster_weights
 from eval.src.week2_quality import tv3_handoffs
@@ -68,27 +68,6 @@ def verify_inputs(policy, cfg, parquet):
             and policy["bootstrap"] == {**spec["bootstrap"], "percentiles": [2.5, 97.5]}):
         raise ValueError("Data, model, prompt or protocol differs from the day 14 record")
     return spec
-
-
-def tokenize_questions(items):
-    """Encode the question alone. Also exercised on dev against TV2's saved counts."""
-    from vi_typo_calib.week1 import FILES, Qwen
-
-    path = ROOT / ".cache/raw/tokenizer.json"
-    if file_digest(path) != FILES["tokenizer.json"][1]:
-        raise ValueError("Tokenizer checksum mismatch")
-    tok = Qwen(path)
-    lengths = {r["item_id"]: len(tok.encode(r["question"])) for r in items["clean"]}
-    counts = []
-    for kind in NOISE_TYPES:
-        for row in items[kind]:
-            key = row["item_id"]
-            counts.append((kind, key, lengths[key], len(tok.encode(row["question"]))))
-    frame = pd.DataFrame(counts, columns=["condition", "item_id", "clean_tokens", "noisy_tokens"])
-    if (frame[["clean_tokens", "noisy_tokens"]] <= 0).any().any():
-        raise ValueError("Empty question")
-    frame["tir"] = (frame.noisy_tokens - frame.clean_tokens) / frame.clean_tokens
-    return frame.set_index(["condition", "item_id"], verify_integrity=True), FILES["tokenizer.json"][1]
 
 
 def question_features(split, items):
@@ -345,6 +324,9 @@ def calibration_rows(comparison, ct08, refs):
 def analyze(results, output, *, split="dev", preview=False, through_seed42=False, allow_test=False):
     policy = read(ROOT / "configs/day14_protocol.json")
     cfg = load_config()
+    if split == "test":
+        from eval.src.week3_protocol import settings
+        policy, cfg = settings(allow_test)
     check_scope(split, allow_test, cfg, policy)
     parquet = ROOT / cfg["data"]["parquet"]
     spec = verify_inputs(policy, cfg, parquet)

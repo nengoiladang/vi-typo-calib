@@ -30,7 +30,8 @@ class TV1ScopeTests(unittest.TestCase):
                                 {"test_authorized": team})
         with self.assertRaises(ValueError):
             tv1.check_scope("dev", True, {}, {})
-        with patch.object(tv1, "discover_completed_runs") as discover, patch.object(tv1, "verify_inputs") as verify:
+        with patch("eval.src.week3_protocol.DECISION", tv1.ROOT / "configs/day14_protocol.json"), \
+                patch.object(tv1, "discover_completed_runs") as discover, patch.object(tv1, "verify_inputs") as verify:
             with self.assertRaises(PermissionError):
                 tv1.analyze(None, None, split="test", allow_test=True)
             verify.assert_not_called()

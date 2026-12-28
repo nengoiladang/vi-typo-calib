@@ -14,6 +14,27 @@ BOOT_SEED = 2026
 F, C, R, S = "fp16", "clean_random", "mixed_random", "mixed_sensitive"
 
 
+def tokenize_questions(items, path=None):
+    """Encode the question alone. Also exercised on dev against TV2's saved counts."""
+    from vi_typo_calib.week1 import FILES, Qwen
+
+    path = path or Path(__file__).resolve().parents[2] / ".cache/raw/tokenizer.json"
+    if file_digest(path) != FILES["tokenizer.json"][1]:
+        raise ValueError("Tokenizer checksum mismatch")
+    tok = Qwen(path)
+    lengths = {r["item_id"]: len(tok.encode(r["question"])) for r in items["clean"]}
+    counts = []
+    for kind in NOISE_TYPES:
+        for row in items[kind]:
+            key = row["item_id"]
+            counts.append((kind, key, lengths[key], len(tok.encode(row["question"]))))
+    frame = pd.DataFrame(counts, columns=["condition", "item_id", "clean_tokens", "noisy_tokens"])
+    if (frame[["clean_tokens", "noisy_tokens"]] <= 0).any().any():
+        raise ValueError("Empty question")
+    frame["tir"] = (frame.noisy_tokens - frame.clean_tokens) / frame.clean_tokens
+    return frame.set_index(["condition", "item_id"], verify_integrity=True), FILES["tokenizer.json"][1]
+
+
 def read_dev_tir(tv2_dir, items):
     """Use TV2's question token counts only. Recompute model-dependent fields from predictions."""
     root = Path(tv2_dir)

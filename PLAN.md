@@ -6,7 +6,7 @@
 
 Khi câu hỏi tiếng Việt bị mất dấu hoặc đảo ký tự, liệu mô hình 4-bit có trả lời đúng nhiều hơn nếu ưu tiên hiệu chuẩn bằng những đoạn mà mô hình FP16 nhạy với lỗi? Nhóm kiểm chứng bằng cách so sánh **chọn theo độ nhạy (S)** với **chọn ngẫu nhiên (R)** trên cùng ngân sách, nguồn, tỷ lệ nhiễu và seed. Phân tích riêng mức thay đổi so với câu chuẩn để đánh giá khả năng chống chịu lỗi.
 
-> **Cập nhật ngày 28/12/2026** · [TV3](docs/tv3_week2.md) đã chạy 9 checkpoint và CT08. [TV4](docs/tv4_week2.md) đã hoàn tất 30 lượt dev, ghép cặp, bootstrap và kiểm chứng S17. [Cổng ngày 14](eval/qa/day14_protocol_freeze.md) đạt 6/6 kiểm tra kỹ thuật. [Giao thức chung](eval/qa/day14_team_decision.md) đã chốt, gồm INV/DIR. Nhóm có đủ quota. Nhóm dùng [kết quả phân xử ngày 27/12](docs/tv2_week2.md). **Test vẫn khóa** cho đến khi ghi người vận hành và quyết định mở test.
+> **Cập nhật ngày 28/12/2026** · [TV3](docs/tv3_week2.md) đã chạy 9 checkpoint và CT08. [TV4](docs/tv4_week2.md) đã hoàn tất 30 lượt dev, ghép cặp, bootstrap và kiểm chứng S17. [Cổng ngày 14](eval/qa/day14_protocol_freeze.md) đạt 6/6 kiểm tra kỹ thuật. [Giao thức chung](eval/qa/day14_team_decision.md) đã chốt, gồm INV/DIR. Nhóm dùng [kết quả phân xử ngày 27/12](docs/tv2_week2.md). **[TV3 tuần 3](docs/tv3_week3.md) đã hoàn tất 30 lượt test, 320 dự đoán INV/DIR và benchmark 4 bản trên T4.** TV4 còn bước nạp lại độc lập một checkpoint tuần 3.
 
 Mục 1 lưu số liệu lịch sử tại thời điểm bàn giao tuần 1. Dùng [thống kê hiện hành](eval/data/split_summary.json) cho các lượt tuần 2–3.
 
@@ -349,7 +349,7 @@ Các lượt AWQ chỉ dùng kho hiệu chuẩn đã kiểm tra, có thể chạ
 - [x] Đã cố định model revision, tokenizer, tham số AWQ, seed, nguồn, tỷ lệ và cách chọn mẫu, biến thể, danh sách ID và quy tắc loại theo [bản kỹ thuật](eval/qa/day14_protocol_freeze.md).
 - [x] Đã chốt [giao thức chung](eval/qa/day14_team_decision.md), gồm prompt, chấm điểm, xử lý hòa, ghép cặp, H1a–H3, $G$, $B_T$, TIR, biên nhãn đúng, CT08, bootstrap và INV/DIR.
 - [x] Nhóm xác nhận đủ quota. TV3 điều phối GPU theo phân công.
-- [ ] Ghi tên người vận hành phiên đầu và quyết định cho phép mở test kèm người xác nhận và thời điểm. [Bộ chấm](eval/src/run_eval.py) yêu cầu dữ liệu đã khóa, cấu hình cho phép test và cờ `--allow_test`. Hiện giữ `allow_test_eval: false`.
+- [x] [Quyết định mở test](configs/week3_test.json) ghi lúc 17 giờ 18 ngày 28/12/2026 (UTC+7). Người yêu cầu trực tiếp xác nhận và vận hành phiên đầu, ghi theo bí danh Git cục bộ `nengoiladang`. [Bộ chấm](eval/src/run_eval.py) dùng dữ liệu đã khóa, cấu hình test riêng và cờ `--allow_test`.
 
 ### Tuần 3 · Đánh giá, phân tích và bảo vệ
 
@@ -390,7 +390,7 @@ Các lượt AWQ chỉ dùng kho hiệu chuẩn đã kiểm tra, có thể chạ
 
 - [ ] **TV1** bàn giao câu hỏi, lý thuyết có nguồn, mã chấm và chọn mẫu, bảng điểm, manifest và kết luận theo từng giả thuyết. Trình bày CT08 hoặc ghi rõ lý do chưa chạy.
 - [ ] **TV2** bàn giao nguồn, giấy phép, quy tắc chia và tạo nhiễu, các phiếu, nhật ký phân xử, phiên bản chốt, số cặp hợp lệ và ví dụ tiếng Việt.
-- [ ] **TV3** bàn giao môi trường, lệnh chạy, checkpoint, mã kiểm tra, log tài nguyên, hướng dẫn khôi phục và minh họa một câu chuẩn cùng biến thể.
+- [x] **TV3** đã đóng gói [môi trường, lệnh chạy, log tài nguyên, hướng dẫn khôi phục và minh họa](docs/tv3_week3.md). [Bảng 9 checkpoint](data/tv3/week3/checkpoints.csv) ghi đường dẫn trong Output Kaggle tuần 2 và mã kiểm tra trọng số.
 - [ ] **TV4** bàn giao dự đoán từng câu, mã phân tích, bảng chuyển đáp án, kết quả ghép cặp và ba biểu đồ về độ chính xác theo lỗi, chênh lệch kèm khoảng tin cậy và chi phí.
 - [ ] **Cả nhóm** kiểm tra có thể truy từ từng kết luận về dự đoán hoặc log, xác nhận thành viên khác đã tái lập đánh giá một checkpoint. Báo cáo và 11 slide thống nhất về đơn vị, phạm vi và giới hạn.
 

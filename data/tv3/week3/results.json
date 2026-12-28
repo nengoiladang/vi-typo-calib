@@ -1,0 +1,68 @@
+{
+  "sha256": {
+    "vi-typo-calib-tv3-week3-test.zip": "f16939ccd0a78019455981e8c8eaa63b1677aff9f3ed36bfae4980afd27a4cd9",
+    "tv3_week3_test.zip": "52aa44ffe911a666c7147363da9a2648536023b3df38fa65d91eb82c4cac8ec4",
+    "tv3_week3_benchmark.zip": "1ae6aa2bd1925ab327e67a47a2b09f56bc5e9916aee3210ef762937172498496"
+  },
+  "test": {
+    "runs": 30,
+    "predictions": 21230,
+    "behavioral_predictions": 320,
+    "qa_checks": 732,
+    "common_ids": 701,
+    "stage": "S2026",
+    "archive_sha256": "52aa44ffe911a666c7147363da9a2648536023b3df38fa65d91eb82c4cac8ec4"
+  },
+  "pairs": 14120,
+  "bootstrap": {
+    "method": "paired_cluster_bootstrap_by_passage_id",
+    "n_boot": 5000,
+    "seed": 2026,
+    "confidence_level": 0.95,
+    "ci_type": "percentile_2.5_97.5"
+  },
+  "G": {
+    "point": 0.000496227799323327,
+    "ci95_low": -0.009126021883296384,
+    "ci95_high": 0.010049472771831058,
+    "undefined_draws": 0,
+    "per_seed": {
+      "17": 0.009246088193456625,
+      "42": -0.012018811179972222,
+      "2026": 0.004261406384485578
+    },
+    "sample_sd": 0.011121214577290421
+  },
+  "gpu": "Tesla T4",
+  "cuda": "13.0",
+  "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.1",
+    "tokenizers": "0.22.2",
+    "safetensors": "0.8.0",
+    "accelerate": "1.13.0",
+    "autoawq": null,
+    "llmcompressor": "0.11.0",
+    "compressed-tensors": "0.16.0",
+    "pandas": "2.2.3",
+    "pyarrow": "26.0.1",
+    "PyYAML": "6.0.3"
+  },
+  "test_sessions": 2,
+  "inference": {
+    "timed_predictions": 20558,
+    "resumed_predictions_by_run": {
+      "F.clean": 672
+    },
+    "timing_complete": false,
+    "recorded_scoring_seconds": 9309.842
+  },
+  "behavioral_seconds": 63.856806,
+  "successful_test_processes": 34,
+  "successful_test_process_wall_seconds": 9949.118826,
+  "benchmark_timed_seconds": {
+    "natural": 81.614108,
+    "forced": 1009.159989
+  },
+  "demo_predictions_matched": 12
+}

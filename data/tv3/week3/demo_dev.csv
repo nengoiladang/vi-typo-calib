@@ -1,0 +1,4 @@
+item_id,condition,question,answer,F,C17,R17,S17,source
+bele-06c09c461e5cb423-1,clean,"Theo đoạn văn, hình phễu trở thành lốc xoáy khi nào?",D,D,C,C,C,https://en.wikivoyage.org/wiki/Tornado_safety
+bele-06c09c461e5cb423-1,strip_diacritics,"Theo đoạn văn, hình phễu tro thành lốc xoáy khi nào?",D,C,C,C,C,https://en.wikivoyage.org/wiki/Tornado_safety
+bele-06c09c461e5cb423-1,swap_adjacent,"Theo đoạn văn, hình phễu trở thành lốc oxáy khi nào?",D,D,C,C,C,https://en.wikivoyage.org/wiki/Tornado_safety

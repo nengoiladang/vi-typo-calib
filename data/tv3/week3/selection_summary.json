@@ -1,0 +1,15 @@
+{
+  "score_run_id": "3a6a2173a69c6d1dd5ac3101feb5349d7b52c33ac52be9cbeacadb5c15d75a7e",
+  "synthetic_run": false,
+  "manifest_count": 9,
+  "selection_seconds": 0.5993725499999982,
+  "token_budget": 65536,
+  "seeds": [
+    17,
+    42,
+    2026
+  ],
+  "candidate_count_by_stratum": {
+    "viwiki": 1000
+  }
+}

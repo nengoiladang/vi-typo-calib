@@ -3,7 +3,17 @@ Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho l�
 
 ## Giao thức ngày 14
 
-[Nhóm đã chốt phương pháp](eval/qa/day14_team_decision.md) và [cấu hình chung](configs/day14_protocol.json), gồm INV/DIR trên F, C17, R17 và S17. Nhóm dùng [kết quả phân xử ngày 27/12](docs/tv2_week2.md), giữ nguyên dữ liệu và 30 lượt dev. **Test vẫn khóa** đến khi nhóm ghi người vận hành và quyết định mở test.
+[Nhóm đã chốt phương pháp](eval/qa/day14_team_decision.md) và [cấu hình chung](configs/day14_protocol.json), gồm INV/DIR trên F, C17, R17 và S17. **Đã mở test cho phiên Kaggle tuần 3** theo [quyết định riêng](configs/week3_test.json). Dữ liệu sau phân xử và 30 lượt dev giữ nguyên.
+
+## TV3 — tuần 3
+
+[Notebook test và benchmark](notebooks/tv3_week3_test_kaggle.ipynb) · [Cách chạy và kiểm tra kết quả](docs/tv3_week3.md) · [Chín checkpoint](data/tv3/week3/checkpoints.csv)
+
+**Đã nghiệm thu 30 lượt test, 21.230 dự đoán chính và 320 dự đoán INV/DIR.** [Kết quả kiểm tra](data/tv3/week3/results.json) đạt 732/732 mục. G = +0,05 điểm phần trăm, khoảng tin cậy 95% từ −0,91 đến +1,00. [Benchmark trên T4](data/tv3/week3/benchmark.csv) cho thấy AWQ giảm 62,74% bộ nhớ sau nạp, đỉnh khi sinh tăng nhẹ và thời gian tới token đầu dài hơn.
+
+Chạy `python -X utf8 scripts/build_tv3_handoff.py` để kiểm lại hai ZIP gốc và tạo `dist/tv3_week3_handoff.zip`. Giữ gói riêng tư. Trọng số của 9 checkpoint vẫn nằm trong **Output TV3 tuần 2 trên Kaggle**. Khi cần tạo lại đầu vào Kaggle, chạy `python -X utf8 scripts/build_tv3_test.py`.
+
+[Notebook chỉ đo dev](notebooks/tv3_week3_kaggle.ipynb) dùng ZIP riêng do `python -X utf8 scripts/build_tv3_week3.py` tạo. Có thể bỏ qua nếu đã chạy cả hai phần trong notebook test.
 
 ## TV2 — tuần 3
 
@@ -15,7 +25,7 @@ FP16 đổi đáp án ở 12/177 cặp mất dấu và 13/175 cặp đảo ký t
 
 [Notebook Kaggle](notebooks/tv3_week2_kaggle.ipynb) · [Hướng dẫn và tiêu chí nghiệm thu](docs/tv3_week2.md)
 
-TV3 đã chạy 9 checkpoint chính trên Tesla T4, nạp lại từng bản và đo CT08. TV4 xác minh [30 lượt dev](eval/qa/week2_run_quality.md) và [5.290 dự đoán](eval/results/current/per_item/). [Phân tích ghép cặp](docs/tv4_week2.md) cho G = +0,19 điểm phần trăm, CI 95% [−1,94, +2,32]. **Test vẫn khóa.**
+TV3 đã chạy 9 checkpoint chính trên Tesla T4, nạp lại từng bản và đo CT08. TV4 xác minh [30 lượt dev](eval/qa/week2_run_quality.md) và [5.290 dự đoán](eval/results/current/per_item/). [Phân tích ghép cặp](docs/tv4_week2.md) cho G = +0,19 điểm phần trăm, CI 95% [−1,94, +2,32]. Test được giữ khóa trong tuần 2.
 
 **TV4 đã hoàn thành tuần 2.** [Kiểm chứng độc lập S17](docs/tv4_week2.md#kiem-chung) khớp 56/56 đáp án và 224/224 điểm log-xác suất. [Biên bản kỹ thuật](eval/qa/day14_protocol_freeze.md) đạt 6/6 mục. Có thể chuẩn bị tuần 3.
 

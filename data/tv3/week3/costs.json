@@ -1,0 +1,33 @@
+{
+  "scope": "week1_week2_logs_only",
+  "test_evaluation": "locked",
+  "week3_benchmark": "pending_gpu",
+  "score_run_id": "3a6a2173a69c6d1dd5ac3101feb5349d7b52c33ac52be9cbeacadb5c15d75a7e",
+  "scoring_seconds": 344.31355680400003,
+  "selection_seconds": 0.5993725499999982,
+  "ct08_dev_seconds": 104.89,
+  "ct08_peak_mib": 3013.2,
+  "awq_seconds": 21926.627,
+  "other_seconds": 314.441,
+  "awq_dev_seconds": 2233.863,
+  "awq_dev_predictions": 4761,
+  "reused_fp16_dev_predictions": 529,
+  "checkpoints": 9,
+  "total_tokens": 589824,
+  "checkpoint_gib": 13.623310546875,
+  "forecast": {
+    "test_predictions": 21230,
+    "behavioral_predictions": 320,
+    "seconds_per_awq_dev_row": 0.4692003780718336,
+    "test_hours": 2.7669788962402855,
+    "behavioral_hours": 0.04170670027305187,
+    "benchmark_hours": 0.3365444930725001,
+    "hours_with_25pct": 3.9315376119822965,
+    "excludes": [
+      "installation",
+      "model_loads",
+      "independent_replay",
+      "retries"
+    ]
+  }
+}

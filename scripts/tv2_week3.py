@@ -165,9 +165,12 @@ def describe_fp16(fp, edits, paired):
     return summary
 
 
-def analyze(output, split="dev", allow_test=False, results=CURRENT / "per_item"):
+def analyze(output, split="dev", allow_test=False, results=CURRENT / "per_item", stats=None):
     policy = read(ROOT / "configs/day14_protocol.json")
     cfg = load_config()
+    if split == "test":
+        from eval.src.week3_protocol import settings
+        policy, cfg = settings(allow_test)
     check_scope(split, allow_test, cfg, policy)
     parquet = ROOT / cfg["data"]["parquet"]
     spec = verify_inputs(policy, cfg, parquet)
@@ -193,8 +196,9 @@ def analyze(output, split="dev", allow_test=False, results=CURRENT / "per_item")
     paired = paired_analysis({k: tables[k] for k in sorted(keys)}, items, weights, fp_seed,
                              seeds, features.tir, csv_path=out / "pairs.csv")
     pairs = pd.read_csv(out / "pairs.csv")
-    check_pairs(pairs, pd.read_csv(ROOT / f"eval/results/stats/pairs__{split}.csv"))
-    reference = pd.read_csv(ROOT / f"eval/results/stats/bootstrap__{split}.csv")
+    stats = stats or ROOT / "eval/results/stats"
+    check_pairs(pairs, pd.read_csv(stats / f"pairs__{split}.csv"))
+    reference = pd.read_csv(stats / f"bootstrap__{split}.csv")
     for kind in NOISE_TYPES:
         for name in ("H1a_margin_drop", "H1b_spearman"):
             ref = reference[(reference.condition == kind) & (reference.name == name)]
@@ -231,6 +235,7 @@ if __name__ == "__main__":
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--allow_test", action="store_true")
     parser.add_argument("--results", type=Path, default=CURRENT / "per_item")
+    parser.add_argument("--stats", type=Path, help="Directory with the matching pairs and bootstrap CSVs")
     args = parser.parse_args()
-    result = analyze(OUT, args.split, args.allow_test, args.results)
+    result = analyze(OUT, args.split, args.allow_test, args.results, args.stats)
     print(f"{args.split}: {result['runs']} lượt, {result['pairs']} cặp. Xem {OUT / args.split}")
