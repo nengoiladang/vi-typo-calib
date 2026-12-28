@@ -1,15 +1,18 @@
 """TV1: enforce the day 14 lock and reproduce the frozen dev results on CPU."""
 
+import hashlib
 import tempfile
 import unittest
 from itertools import product
 from pathlib import Path
 from unittest.mock import patch
+from zipfile import ZipFile
 
 import numpy as np
 import pandas as pd
 
-from scripts import tv1_week3 as tv1
+from scripts import build_tv1_week3 as bundle, tv1_week3 as tv1
+from eval.src.data_belebele import load_split
 from eval.src.paired_metrics import C, F, R, S
 from vi_typo_calib.data import VARIANTS
 
@@ -65,6 +68,38 @@ class TV1ScopeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unpaired"):
             tv1.clean_contrast(tables, [17], np.array([[0, 2], [2, 0]]))
 
+    def test_hypotheses_keep_negative_and_undefined_evidence(self):
+        for point, low, high, expected in [
+            (-.02, -.04, -.01, "opposes"), (.03, 0, .04, "inconclusive"),
+            (None, None, None, "undefined"), (.01, .005, .03, "supports"),
+        ]:
+            stats = dict(point=point, ci95_low=low, ci95_high=high, undefined_draws=0)
+            rows = list(tv1.evidence_rows({"by_error": {}, "G": stats}, stats, "dev", 10))
+            self.assertEqual(rows[-1]["evidence"], expected)
+            self.assertEqual(rows[0]["evidence"], "")
+
+    def test_incomplete_cross_seed_item_rejected(self):
+        cases = pd.DataFrame(dict(
+            split=["dev"] * 3, condition=["swap_adjacent"] * 3, passage_id=["p"] * 3,
+            item_id=["a", "b", "a"], seed=[17, 17, 42], answer=["B"] * 3,
+            clean_state=["both_correct"] * 3, noisy_state=["only_R", "both_wrong", "only_S"]))
+        with self.assertRaisesRegex(ValueError, "Incomplete pairing"):
+            tv1.across_seeds(cases, [17, 42])
+
+    def test_zip_has_verifiable_checksums_and_no_partial_replacement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, archive = root / "a", root / "handoff.zip"
+            source.write_bytes(b"dev")
+            bundle.write_archive(archive, {"a": source})
+            original = archive.read_bytes()
+            with self.assertRaises(FileNotFoundError):
+                bundle.write_archive(archive, {"a": source, "b": root / "missing"})
+            self.assertEqual(archive.read_bytes(), original)
+            self.assertFalse(list(root.glob("*.tmp")))
+            with ZipFile(archive) as z:
+                self.assertEqual(z.read("SHA256SUMS").decode(), hashlib.sha256(z.read("a")).hexdigest() + "  a\n")
+
 
 @unittest.skipUnless(REFERENCE.is_file() and RESULTS.is_dir(), "Frozen dev runs not in this bundle")
 class DevAnalysisTests(unittest.TestCase):
@@ -89,12 +124,30 @@ class DevAnalysisTests(unittest.TestCase):
             self.assertEqual(diffs.outcome.value_counts().to_dict(), {"only_S": 12, "only_R": 16})
             self.assertEqual((diffs.outcome_clean == diffs.outcome).sum(), 15)
             self.assertEqual((diffs.outcome_clean == "same").sum(), 13)
+            self.assertEqual(diffs.clean_state.value_counts().to_dict(),
+                             {"only_R": 9, "only_S": 6, "both_correct": 7, "both_wrong": 6})
+            self.assertTrue((diffs.F_transition == "same").all())
+            self.assertEqual((diffs.R_gamma.eq(0) | diffs.S_gamma.eq(0)).sum(), 2)
             tie = diffs[(diffs.item_id == "bele-86b2fe3fdd187b1c-2") & (diffs.condition == "swap_adjacent")].iloc[0]
             self.assertEqual((tie.R_pred, tie.S_pred, tie.answer), ("B", "D", "D"))
             self.assertEqual((tie.R_gamma, tie.R_margin, tie.S_margin), (0, 0, .125))
             self.assertEqual(tie.R_logp_B, tie.R_logp_D)
+            self.assertEqual((tie.edits, tie.R_rival, tie.S_transition), ("trong→trnog", "B", "wrong_to_correct"))
+            for name in "FRS":
+                np.testing.assert_allclose(pairs[name + "_margin_drop"],
+                                           pairs[name + "_gold_logp_drop"] - pairs[name + "_rival_logp_drop"],
+                                           atol=1e-12)
+            np.testing.assert_allclose(pairs.S_minus_R_margin, pairs.S_minus_R_gold_logp - pairs.S_minus_R_rival_logp,
+                                       atol=1e-12)
+            stability = pd.read_csv(path / "rs_by_item.csv")
+            self.assertEqual(stability.groupby("condition").size().tolist(), [177, 175])
+            self.assertEqual(stability.groupby("condition").winner_reversed.sum().tolist(), [5, 6])
+            transitions = pd.read_csv(path / "rs_transitions.csv")
+            counts = transitions.groupby(["seed", "condition"])[["n", "B_sum"]].sum()
             table = pd.read_csv(path / "rs_comparison.csv")
             self.assertEqual(len(table), 6)
+            np.testing.assert_array_equal(counts.n, table.n)
+            np.testing.assert_allclose(counts.B_sum / counts.n, table.B_T)
             np.testing.assert_allclose(table.B_T, table.G_T - table.clean_delta)
             self.assertTrue((table.only_S_correct + table.only_R_correct == table.same_winner_clean
                              + table.same_prediction_clean + table.both_wrong_different_clean
@@ -112,6 +165,55 @@ class DevAnalysisTests(unittest.TestCase):
             self.assertTrue(pd.isna(g.n_items))
             self.assertAlmostEqual(g.point, 100 * report["paired"]["G"]["point"])
             self.assertEqual(g.ci_sign, "includes_zero")
+            self.assertEqual(g.evidence, "inconclusive")
+            self.assertEqual(effects.loc[effects.hypothesis == "H1a", "evidence"].item(), "supports")
+            self.assertTrue((effects.scope == "dev").all())
+
+    @unittest.skipUnless((tv1.ROOT / ".cache/raw/tokenizer.json").is_file(), "Requires the pinned tokenizer")
+    def test_question_only_tokenizer_reproduces_tv2_on_dev(self):
+        parquet = tv1.ROOT / tv1.load_config()["data"]["parquet"]
+        items = {k: load_split(parquet, "dev", k) for k in VARIANTS}
+        measured, _ = tv1.tokenize_questions(items)
+        saved, _ = tv1.question_features("dev", items)
+        pd.testing.assert_frame_equal(measured.sort_index(), saved.sort_index(), check_exact=True)
+
+    def test_second_stage_excludes_final_seed_and_aggregate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = tv1.analyze(RESULTS, Path(tmp), through_seed42=True)
+            path = Path(tmp) / "dev_through42"
+            self.assertEqual((report["n_runs"], report["n_predictions"]), (21, 3703))
+            self.assertEqual(report["seeds"], [17, 42])
+            self.assertIsNone(report["paired"]["G"])
+            effects = pd.read_csv(path / "effects.csv")
+            self.assertFalse(effects.primary.any())
+            self.assertTrue(effects.evidence.isna().all())
+            self.assertTrue((effects.scope == "preview").all())
+            self.assertNotIn("noisy_state_2026", pd.read_csv(path / "rs_by_item.csv").columns)
+            self.assertFalse((Path(tmp) / "dev").exists())
+
+    @unittest.skipUnless((tv1.ROOT / "outputs/week1/quant_trial/checkpoint/tokenizer.json").is_file(),
+                         "Full week 1 archive required")
+    def test_bundle_replays_calibration_and_includes_only_named_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output, archive = Path(tmp) / "results", Path(tmp) / "tv1.zip"
+            (output / "dev").mkdir(parents=True)
+            (output / "dev/unrelated.csv").write_bytes(b"unrelated")
+            bundle.build(archive, output=output)
+            with ZipFile(archive) as z:
+                lines = z.read("SHA256SUMS").decode().splitlines()
+                checks = {line[66:]: line[:64] for line in lines}
+                self.assertEqual(set(z.namelist()), {*checks, "SHA256SUMS"})
+                for name, checksum in checks.items():
+                    self.assertEqual(hashlib.sha256(z.read(name)).hexdigest(), checksum)
+                self.assertEqual({Path(n).name for n in checks if n.startswith("outputs/week3/tv1/dev/")},
+                                 set(bundle.DEV_FILES))
+                self.assertFalse(any("__test" in name or "/test/" in name or name.endswith(".parquet")
+                                     for name in checks))
+                self.assertEqual(sum(name.startswith("outputs/week1/selections/") and ".seed-" in name
+                                     for name in checks), 9)
+            costs = tv1.read(output / "calibration/costs.json")
+            self.assertEqual((costs["candidates"], costs["manifests"]), (1000, 9))
+            self.assertTrue(0 < costs["selection_seconds"] < costs["scoring_seconds"])
 
     def test_preview_does_not_publish_a_primary_effect(self):
         with tempfile.TemporaryDirectory() as tmp:
