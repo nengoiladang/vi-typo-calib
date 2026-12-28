@@ -1,0 +1,26 @@
+condition,item_id,edit,clean_tokens,noisy_tokens,tir,answer,clean_pred,noisy_pred,transition,margin_drop,link
+strip_diacritics,bele-06c09c461e5cb423-1,25: trở→tro,19,19,0.0,D,D,C,correct_to_wrong,9.718750125000952,https://en.wikivoyage.org/wiki/Tornado_safety
+strip_diacritics,bele-1056f6b76569672f-1,33: lây→lay,15,14,-0.06666666666666667,A,A,B,correct_to_wrong,1.0000000298023224,https://en.wikivoyage.org/wiki/Infectious_diseases
+strip_diacritics,bele-591d5128433f4fe3-1,41: đề→de | 95: núi→nui,30,31,0.03333333333333333,A,D,B,wrong_to_other_wrong,1.4218748435378077,https://en.wikivoyage.org/wiki/Winter_driving
+strip_diacritics,bele-5b69a8d577ed29a7-1,46: điều→dieu | 105: số→so | 139: là→la,44,45,0.022727272727272728,B,A,B,wrong_to_correct,-1.5625000298023224,https://en.wikibooks.org/wiki/Introduction_to_Sociology/Race_and_Ethnicity
+strip_diacritics,bele-5ec6542412747715-2,13: đây→day,24,24,0.0,B,B,D,correct_to_wrong,1.5156249403953552,https://en.wikibooks.org/wiki/Wikijunior:Solar_System/Venus
+strip_diacritics,bele-906d577db305ec8c-2,35: thể→the | 60: khăn→khan,23,24,0.043478260869565216,B,B,A,correct_to_wrong,0.484375,https://en.wikivoyage.org/wiki/Culture_shock
+strip_diacritics,bele-b3bd35865d02c169-2,35: để→de,23,23,0.0,A,A,B,correct_to_wrong,8.93749999650754,https://en.wikibooks.org/wiki/Wikijunior:How_Things_Work/Time
+strip_diacritics,bele-d317123a73bc4b45-1,48: nhất→nhat,24,25,0.041666666666666664,B,B,D,correct_to_wrong,1.8437498807907104,https://en.wikivoyage.org/wiki/Deserts
+strip_diacritics,bele-dd51f8deccfbc0b2-2,29: thể→the,18,18,0.0,A,C,A,wrong_to_correct,-0.6875000298023224,https://en.wikivoyage.org/wiki/Gestures
+strip_diacritics,bele-e54260e7c4d5475e-1,49: tử→tu,18,18,0.0,B,B,C,correct_to_wrong,8.6250001284061,https://en.wikibooks.org/wiki/Wikijunior:How_Things_Work/Nuclear_Bomb
+strip_diacritics,bele-f7958a5b250231bb-2,30: của→cua | 91: giới→gioi,28,30,0.07142857142857142,D,D,B,correct_to_wrong,2.7656250298023224,https://en.wikivoyage.org/wiki/Border_crossing
+strip_diacritics,bele-fbe5bcfd40c52b90-2,78: đây→day,23,23,0.0,A,D,A,wrong_to_correct,-1.6875,https://en.wikibooks.org/wiki/Introduction_to_Paleoanthropology/Oldowan
+swap_adjacent,bele-0e3f53de0cd33ec7-1,44: quốc→qốuc,24,26,0.08333333333333333,C,C,B,correct_to_wrong,0.859375,https://en.wikinews.org/wiki/H5N1_confirmed_in_France
+swap_adjacent,bele-210a465020d6c864-2,16: rằng→rnằg,14,16,0.14285714285714285,D,A,D,wrong_to_correct,-1.2187499701976776,https://en.wikinews.org/wiki/Apple_Japan_to_replace_overheating_iPod_Nanos
+swap_adjacent,bele-30ce34a568ca4426-1,13: không→kôhng,16,19,0.1875,D,B,D,wrong_to_correct,-3.125000014901161,https://en.wikivoyage.org/wiki/Valley_of_the_Kings
+swap_adjacent,bele-39a0e5efd699bbbf-2,48: tiến→tinế,18,19,0.05555555555555555,D,D,A,correct_to_wrong,11.29687536371057,https://en.wikinews.org/wiki/Car_women%27s_rugby_7%27s_tournament
+swap_adjacent,bele-5410d267053f8a07-2,19: không→khnôg,22,25,0.13636363636363635,C,C,D,correct_to_wrong,7.062499940395355,https://en.wikibooks.org/wiki/Social_and_Cultural_Foundations_of_American_Education/Technology/Role
+swap_adjacent,bele-5b69a8d577ed29a7-1,129: khuôn→hkuôn,44,46,0.045454545454545456,B,A,B,wrong_to_correct,-0.65625,https://en.wikibooks.org/wiki/Introduction_to_Sociology/Race_and_Ethnicity
+swap_adjacent,bele-5ec6542412747715-1,48: thuyết→thuếyt,18,19,0.05555555555555555,A,B,A,wrong_to_correct,-3.1406251341104507,https://en.wikibooks.org/wiki/Wikijunior:Solar_System/Venus
+swap_adjacent,bele-906d577db305ec8c-2,27: nhập→nậhp,23,25,0.08695652173913043,B,B,D,correct_to_wrong,0.75,https://en.wikivoyage.org/wiki/Culture_shock
+swap_adjacent,bele-9dd4a815a3459488-2,21: loại→olại,12,13,0.08333333333333333,D,A,D,wrong_to_correct,-2.031250044703484,https://en.wikibooks.org/wiki/Wikijunior:Big_Book_of_Fun_Science_Experiments/Red_cabbage_indicator
+swap_adjacent,bele-bcb61618efc03395-1,51: quân→qâun,19,21,0.10526315789473684,B,B,A,correct_to_wrong,9.515625096391886,https://en.wikibooks.org/wiki/Wikijunior:World_War_II/Liberation_of_Western_Europe
+swap_adjacent,bele-bd08c68ea51ae817-1,35: hàng→àhng,16,18,0.125,C,A,C,wrong_to_correct,-1.1875000298023224,https://en.wikivoyage.org/wiki/Air_courier
+swap_adjacent,bele-dd51f8deccfbc0b2-1,43: nghĩa→nghaĩ,20,22,0.1,B,A,B,wrong_to_correct,-2.968750044703484,https://en.wikivoyage.org/wiki/Gestures
+swap_adjacent,bele-f0a8f200e6d0c611-2,3: không→khnôg,8,11,0.375,D,D,B,correct_to_wrong,10.51562484318856,https://en.wikinews.org/wiki/China_promises_cut_in_carbon_dioxide_emissions

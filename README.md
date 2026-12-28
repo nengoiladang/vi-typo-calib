@@ -5,6 +5,12 @@ Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho l�
 
 [Nhóm đã chốt phương pháp](eval/qa/day14_team_decision.md) và [cấu hình chung](configs/day14_protocol.json), gồm INV/DIR trên F, C17, R17 và S17. Nhóm dùng [kết quả phân xử ngày 27/12](docs/tv2_week2.md), giữ nguyên dữ liệu và 30 lượt dev. **Test vẫn khóa** đến khi nhóm ghi người vận hành và quyết định mở test.
 
+## TV2 — tuần 3
+
+[Phân tích lỗi tiếng Việt](docs/tv2_week3.md) · [Slide 4–5](docs/tv2_slides_4_5.pptx) · [Các cặp đổi đáp án trên dev](data/tv2/week3/changes.csv)
+
+FP16 đổi đáp án ở 12/177 cặp mất dấu và 13/175 cặp đảo ký tự. Chạy `python -X utf8 scripts/tv2_week3.py` để tạo lại lỗi, đếm token riêng cho câu hỏi và đối chiếu 3.520 dòng với TV4. Kết quả nằm trong `outputs/week3/tv2/dev/`.
+
 ## TV3 — tuần 2
 
 [Notebook Kaggle](notebooks/tv3_week2_kaggle.ipynb) · [Hướng dẫn và tiêu chí nghiệm thu](docs/tv3_week2.md)

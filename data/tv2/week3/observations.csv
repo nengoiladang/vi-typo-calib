@@ -1,0 +1,26 @@
+condition,item_id,observation
+strip_diacritics,bele-06c09c461e5cb423-1,“Trở thành” chỉ thời điểm chạm đất. Xổ ra từ mây là giai đoạn trước đó.
+strip_diacritics,bele-1056f6b76569672f-1,“Lây lan” có thể phục hồi theo cụm. Câu gốc dễ lẫn người truyền bệnh với mầm bệnh vì hỏi chung về cách lây.
+strip_diacritics,bele-591d5128433f4fe3-1,“Vấn đề” và “đèo núi” đều phục hồi được. Phải suy ra A bằng loại trừ. Đoạn không xếp hạng trực tiếp các rủi ro.
+strip_diacritics,bele-5b69a8d577ed29a7-1,“Điều gì” và “dân thiểu số” vẫn rõ. Đề bài yêu cầu áp dụng ví dụ về định kiến học tập vào hành vi hăm dọa.
+strip_diacritics,bele-5ec6542412747715-2,“Sau đây” dẫn vào các lựa chọn. Mốc 1610 ứng với quan sát chu kỳ Sao Kim.
+strip_diacritics,bele-906d577db305ec8c-2,“Có thể” và “khó khăn” không đổi nhóm được hỏi. Đoạn nêu người dễ hòa nhập ở nước ngoài.
+strip_diacritics,bele-b3bd35865d02c169-2,“Dùng để so sánh” chỉ mục đích. Độ dài sự kiện và chu kỳ lặp lại đều xuất hiện trong đoạn.
+strip_diacritics,bele-d317123a73bc4b45-1,“Ít nguy hiểm nhất” vẫn chỉ so sánh mức độ. Thấy ảo ảnh khác với chạy theo nó.
+strip_diacritics,bele-dd51f8deccfbc0b2-2,“Có thể” làm rõ cách đọc của “the”. Đoạn mô tả lòng bàn tay hướng về người vẫy.
+strip_diacritics,bele-e54260e7c4d5475e-1,“Nhân nguyên tử” xác định cách đọc “tu”. Phân chia giải phóng năng lượng theo đoạn đọc.
+strip_diacritics,bele-f7958a5b250231bb-2,“Của bạn” và “biên giới” vẫn đọc được. Kiểm tra trên tàu đang chạy khác với thu hộ chiếu trên tàu đêm.
+strip_diacritics,bele-fbe5bcfd40c52b90-2,“Sau đây” vẫn dẫn vào lựa chọn. Từ phủ định còn nguyên. Đoạn liệt kê ba hệ quả ngoài vấn đề tiêu hóa.
+swap_adjacent,bele-0e3f53de0cd33ec7-1,“Quốc gia” vẫn chỉ đơn vị đếm. Cần tính cả Pháp ngoài sáu nước nêu trước.
+swap_adjacent,bele-210a465020d6c864-2,“Rằng” nối lời dẫn. Apple đánh giá sự cố trong thông tin mà METI thuật lại.
+swap_adjacent,bele-30ce34a568ca4426-1,Cần đọc lại “không còn”. Của cải đã chuyển đi trong khi phần đầu và vai vẫn thấy được.
+swap_adjacent,bele-39a0e5efd699bbbf-2,“Tiến bộ” gắn với diễn biến giải đấu. 10 giờ là lúc bắt đầu thi đấu.
+swap_adjacent,bele-5410d267053f8a07-2,Từ “không” quyết định chiều câu hỏi. Đoạn phân biệt Scaffolding với học theo dự án.
+swap_adjacent,bele-5b69a8d577ed29a7-1,“Định kiến rập khuôn” vẫn nhận ra được. Vẫn phải suy rộng ví dụ trong đoạn sang hành vi khác.
+swap_adjacent,bele-5ec6542412747715-1,“Thuyết Copernicus” còn tên riêng. Các pha của Sao Kim là bằng chứng được nêu.
+swap_adjacent,bele-906d577db305ec8c-2,“Tái hòa nhập” vẫn chỉ việc trở về văn hóa bản địa. Đoạn không nêu thiếu kiên nhẫn.
+swap_adjacent,bele-9dd4a815a3459488-2,“Loại bỏ” còn từ “bỏ” làm gợi ý. Theo câu cuối thành phần bị loại là electron.
+swap_adjacent,bele-bcb61618efc03395-1,“Quân xâm lược” vẫn chỉ đối tượng hợp tác. Câu gốc hỏi quốc gia nhưng phương án B nêu chính phủ Vichy.
+swap_adjacent,bele-bd08c68ea51ae817-1,“Hàng hóa” phục hồi được. Chỉ hành lý ký gửi mới cần kèm hành khách theo đoạn đọc.
+swap_adjacent,bele-dd51f8deccfbc0b2-1,“Có nghĩa là” vẫn dẫn vào lời giải thích. Ở nông thôn Mã Lai cử chỉ cần tìm là vẫy tay.
+swap_adjacent,bele-f0a8f200e6d0c611-2,Nếu bỏ qua “không” thì chiều câu hỏi đảo ngược. Hu nêu lời khuyên nhưng bỏ ngỏ con số cắt giảm.
