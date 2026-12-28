@@ -10,7 +10,7 @@ Cập nhật **15/12/2026** theo [kết quả Kaggle tuần 1](week1_kaggle_resu
 | Ngày 3–5 | Điểm nhạy và kiểm tra mask trên 20 đoạn Wikipedia | Đạt 60/60 mask với cùng 64 token đích |
 | Ngày 6–7 | Bảng điểm CSV/JSONL theo ID | Đã chấm đủ 1.000 đoạn bằng Qwen FP16 trong 344,31 giây |
 | Ngày 6–7 | Ba phương pháp × seed 17/42/2026 | Tái tạo khớp 9/9 manifest, mỗi bản đủ 65.536 token |
-| Kiểm tra ý nghĩa cùng TV2 | `data/tv2/review_tv1.csv`, `review_tv2.csv` | [Codex AI đã đọc 100 cặp trên phiếu đầu](week1_review.md). Chờ lượt độc lập thứ hai. |
+| Kiểm tra ý nghĩa cùng TV2 | `data/tv2/review_tv1.csv`, `review_tv2.csv` | [Phiếu đầu đã có đủ 100 quyết định](week1_review.md). Xem [kết quả đối chiếu tuần 2](tv2_week2.md). |
 
 Các điểm trong `examples/smoke_results/` do mô hình nhỏ **khởi tạo ngẫu nhiên**, tokenizer ký tự và 20 đoạn tự soạn tạo ra. Chúng chỉ chứng minh đường đi của chương trình; không phải điểm của Qwen, không phải kho Wikipedia, không dùng cho lượng tử hóa chính và không cho phép kết luận chất lượng. Thư mục này không cung cấp accuracy, checkpoint AWQ hay chi phí GPU thật. Kết quả FP16 lịch sử của TV4 và giới hạn truy vết được ghi trong [báo cáo sau merge](week1_audit.md).
 

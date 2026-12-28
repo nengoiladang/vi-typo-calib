@@ -41,6 +41,7 @@ def _matches_source(row, sources):
 
 
 def review_status(tv2_dir):
+    """Check completeness and consistency of the two archived sheets."""
     return _review_details(tv2_dir)[0]
 
 
@@ -85,7 +86,7 @@ def _review_details(tv2_dir):
 
 
 def compare_reviews(tv2_dir):
-    """Compare original decisions by pair_id only after both independent readings."""
+    """Compare the two recorded decisions by pair_id. Agreement is descriptive only."""
     status, sheets, duplicated = _review_details(tv2_dir)
     if not status["sample_valid"]:
         raise ValueError("Expected the same 100 source pairs, 50 per noise type")
@@ -94,7 +95,7 @@ def compare_reviews(tv2_dir):
     if any(n < 100 for n in status["completed_by_member"].values()):
         return result
     if not status["distinct_reviewers"] or duplicated:
-        raise ValueError("Two distinct reviewers and independently completed sheets required")
+        raise ValueError("Use distinct reviewer IDs and verify independently that neither sheet was copied.")
 
     a, b = sheets["tv1"], sheets["tv2"]
     result["agreement"] = {}

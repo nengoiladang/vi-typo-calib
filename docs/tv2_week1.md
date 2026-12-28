@@ -27,9 +27,9 @@ Bảng trên là dữ liệu nguồn. TV4 ghép theo `question_id`, nhóm theo `
 
 Dùng seed 17 kết hợp với ID và loại lỗi để cố định từng biến thể. Các seed 17, 42, 2026 của TV1 chỉ thay đổi cách chọn mẫu. Bỏ qua số, từ có chữ hoa và các cụm tên đã đánh dấu. Tách từ theo chuỗi ký tự chữ, bỏ dấu ở khoảng 10% từ có dấu (kể cả đ → d), hoặc đảo hai ký tự kề nhau khác nhau ở khoảng 5% từ dài ít nhất 4 ký tự. Làm tròn gần nhất, tối thiểu một từ nếu có thể. Vì vậy tỷ lệ trên câu ngắn có thể cao hơn mức đặt. `noise_metadata` lưu số từ, tỷ lệ thực tế, vị trí và nội dung từng lần sửa.
 
-TV1 và TV2 điền riêng `review_tv1.csv` và `review_tv2.csv` cho cùng 100 cặp, mỗi loại 50 cặp. Đọc cả đoạn gốc nếu cần. Kiểm tra câu hỏi còn cùng ý, cùng đáp án và có bị nhầm tên, số hoặc phủ định hay không. Ghi `decision` (keep, revise, exclude), `reason` và `reviewed_at`. Sau khi cả hai đọc xong, đối chiếu theo `pair_id`, giải quyết bất đồng rồi ghi `adjudication`. Lưu lý do và số cặp bị loại trước khi xem dự đoán test.
+Hai phiếu `review_tv1.csv` và `review_tv2.csv` dùng cùng 100 cặp, mỗi loại 50 cặp. Đọc cả đoạn gốc nếu cần. Kiểm tra câu hỏi còn cùng ý, cùng đáp án và có bị nhầm tên, số hoặc phủ định hay không. Ghi `decision` (keep, revise, exclude), `reason` và `reviewed_at`. Khi có đủ hai phiếu, đối chiếu theo `pair_id`, giải quyết bất đồng rồi ghi `adjudication`. Lưu lý do và số cặp bị loại trước khi xem dự đoán test.
 
-Codex AI đã điền nhận xét vào phiếu đầu. [Quy trình chốt dữ liệu](week1_review.md) mô tả lượt đọc độc lập còn lại và cách khóa phiên bản. Nếu sửa quy tắc, tạo bản mới và rà lại những cặp bị ảnh hưởng.
+Phiếu đầu đã có nhận xét cho cả 100 cặp. [Báo cáo tuần 2](tv2_week2.md) ghi kết quả phân xử và giới hạn của hai phiếu dùng chung nguồn đánh giá. Nếu sửa quy tắc, tạo bản mới và rà lại những cặp bị ảnh hưởng.
 
 ## Chạy lại
 

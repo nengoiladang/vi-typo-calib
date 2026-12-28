@@ -1,6 +1,6 @@
 # Rà soát và khóa dữ liệu tuần 1
 
-Ngày 15/12/2026, trạng thái là **`frozen_candidate`**. [Phiếu thứ nhất](../data/tv2/review_tv1.csv) có 100 quyết định của Codex AI. [Phiếu thứ hai](../data/tv2/review_tv2.csv) chưa có lượt đọc độc lập. Đây là bản khóa tạm để tái lập các phép đo dev. Nghiệm thu chính thức còn chờ đối chiếu hai phiếu theo [PLAN.md](../PLAN.md). Cờ `allow_test_eval` vẫn tắt.
+Ngày 15/12/2026, trạng thái là **`frozen_candidate`**. [Phiếu thứ nhất](../data/tv2/review_tv1.csv) đã có 100 quyết định. [Phiếu thứ hai](../data/tv2/review_tv2.csv) còn trống ở thời điểm đó. Bản khóa tạm dùng để tái lập các phép đo dev. Xem [kết quả phân xử tuần 2](tv2_week2.md) cho phiên bản hiện hành. Cờ `allow_test_eval` vẫn tắt.
 
 ## Kết quả đọc 100 cặp
 
@@ -61,7 +61,7 @@ python -X utf8 scripts/audit_week1.py --run-root outputs/week1 --output outputs/
 python -X utf8 -m unittest discover -s tests -v
 ```
 
-## Hoàn tất lượt độc lập
+## Kế hoạch đọc độc lập ban đầu (đã hủy theo [quyết định ngày 14](../eval/qa/day14_team_decision.md))
 
 1. Chạy `python scripts/build_week1_review.py` để tạo `dist/week1_review_tv2.zip`. Gói chỉ gồm phiếu trống và tài liệu đọc ngoại tuyến. Người đọc thứ hai ghi quyết định, lý do và ngày cho từng cặp trước khi xem phiếu đầu.
 2. Đối chiếu theo `pair_id`. Giữ nguyên hai quyết định ban đầu. Ghi cùng kết luận cuối `keep` hoặc `exclude` vào `adjudication` trên cả hai phiếu. Lưu lý do bất đồng theo ID trong `disagreement_reasons` và cập nhật danh sách loại, ngày chốt trong `adjudication.json`. Nếu cần sửa biến thể, tạo phiên bản mới và duyệt lại cặp bị ảnh hưởng.

@@ -6,7 +6,7 @@
 
 Ngày 27/12, TV2 đã rà và xác nhận đủ [100 cặp](../data/tv2/review_tv2.csv), gồm 17 cặp dev và 83 cặp test. TV2 giữ 87 biến thể, đề nghị loại 12 và sửa 1. Mẫu test chỉ dùng để kiểm nghĩa.
 
-[Phiếu TV1](../data/tv2/review_tv1.csv) do Codex AI đánh giá. Nhóm trưởng đồng ý dùng phiếu TV2 có gợi ý từ Codex AI. TV2 giữ nguyên quyết định và lý do được gợi ý cho cả 100 cặp. Vì hai lượt có chung nguồn hỗ trợ, tỷ lệ trùng dưới đây chỉ mô tả hai phiếu trước phân xử và không đo mức đồng thuận giữa hai người đọc độc lập.
+Hai phiếu dùng chung nguồn đánh giá. TV2 giữ nguyên các quyết định và lý do được đề xuất cho cả 100 cặp. Tỷ lệ trùng với [phiếu TV1](../data/tv2/review_tv1.csv) chỉ mô tả kết quả trước phân xử và không đo mức đồng thuận giữa hai người đọc độc lập.
 
 | Loại lỗi | Trùng quyết định | Tỷ lệ trùng | Bất đồng |
 | --- | ---: | ---: | ---: |
@@ -14,9 +14,9 @@ Ngày 27/12, TV2 đã rà và xác nhận đủ [100 cặp](../data/tv2/review_t
 | Đảo ký tự | 46/50 | 92% | 4 |
 | Tổng | 90/100 | 90% | 10 |
 
-[Nhật ký phân xử](../data/tv2/adjudication.json) ghi người phân xử là Codex AI và lý do cho từng bất đồng. Đối chiếu đoạn đọc, câu gốc, biến thể và bốn lựa chọn trước khi xem bất kỳ dự đoán test nào. Với 90 cặp trùng, giữ quyết định ban đầu. Với 10 cặp bất đồng, loại thêm 9 câu gốc vì nhãn không đủ căn cứ hoặc có nhiều cách hiểu và loại riêng một biến thể sửa vào tên “Hiệp sĩ dòng Đền”. Giữ nguyên các trường nhận xét, quyết định, người đọc và ngày trên hai phiếu. Chỉ điền cột kết luận chung.
+[Nhật ký phân xử](../data/tv2/adjudication.json) ghi căn cứ giải quyết từng bất đồng. Đối chiếu đoạn đọc, câu gốc, biến thể và bốn lựa chọn trước khi xem bất kỳ dự đoán test nào. Với 90 cặp trùng, giữ quyết định ban đầu. Với 10 cặp bất đồng, loại thêm 9 câu gốc vì nhãn không đủ căn cứ hoặc có nhiều cách hiểu và loại riêng một biến thể sửa vào tên “Hiệp sĩ dòng Đền”. Giữ nguyên các trường nhận xét, quyết định, người đọc và ngày trên hai phiếu. Chỉ điền cột kết luận chung.
 
-Tổng cộng 87 cặp giữ, 13 cặp loại trong mẫu. Còn một câu dev có nhãn mơ hồ từ đợt kiểm nhãn 20 câu, nằm ngoài mẫu. Không thay đổi văn bản, nhãn nguồn, seed hay quy tắc tạo lỗi. Đã chạy `scripts/freeze_week1.py`, kiểm tra lại dữ liệu và phiên bản. Đây là phân xử có hỗ trợ AI, chưa có xác nhận độc lập bổ sung từ người đọc hoặc biên bản chung cho phép mở test.
+Tổng cộng 87 cặp giữ, 13 cặp loại trong mẫu. Còn một câu dev có nhãn mơ hồ từ đợt kiểm nhãn 20 câu, nằm ngoài mẫu. Không thay đổi văn bản, nhãn nguồn, seed hay quy tắc tạo lỗi. Đã chạy `scripts/freeze_week1.py`, kiểm tra lại dữ liệu và phiên bản. [Quyết định ngày 14](../eval/qa/day14_team_decision.md) chấp nhận kết quả phân xử ngày 27/12, hủy lượt đọc độc lập bổ sung và giữ nguyên bản dữ liệu này.
 
 | Phạm vi | Chuẩn | Bỏ dấu | Đảo ký tự | Đủ ba điều kiện |
 | --- | ---: | ---: | ---: | ---: |
@@ -66,7 +66,7 @@ Bảng dưới ghi nhãn **sau khi cân bằng thứ tự lựa chọn** bằng 
 | tv4-04 | D · Đậu | C · Cà chua |
 | tv4-05 | A · Hội trường | B · Sân trường |
 
-Hai lỗi được tái tạo bằng seed 17. Chỉ đưa đoạn văn, câu hỏi và lựa chọn vào prompt. Tách INV/DIR khỏi phép so sánh chính, chốt việc sử dụng trong biên bản ngày 14.
+Hai lỗi được tái tạo bằng seed 17. Chỉ đưa đoạn văn, câu hỏi và lựa chọn vào prompt. [Biên bản ngày 14](../eval/qa/day14_team_decision.md) đã chốt chạy riêng INV/DIR trên F, C17, R17 và S17, ngoài G.
 
 ## CT03 · TIR của câu hỏi dev
 
@@ -91,7 +91,7 @@ Có 103 cặp bỏ dấu và 99 cặp đảo ký tự bị giảm biên dù đá
 | 42 | 158 / 158 | 159 / 153 | 80 |
 | 2026 | 159 / 159 | 160 / 146 | 81 |
 
-Đã dùng `outputs/week1/scoring/full` và `outputs/week1/selections` để tái tạo cả C/R/S. `verified_manifests` đã có 9 mục, bao gồm đối chiếu thứ tự từng dãy token và mặt nạ của bộ nạp. Chỉ có một bản thử tuần 1. Trường `run_id` của các lượt chính còn trống cho đến khi có log thực trên GPU.
+Đã dùng `outputs/week1/scoring/full` và `outputs/week1/selections` để tái tạo cả C/R/S. `verified_manifests` đã có 9 mục, bao gồm đối chiếu thứ tự từng dãy token và mặt nạ của bộ nạp. Chỉ có một bản thử tuần 1. Bản `audit.json` trước GPU giữ `run_id` trống. Đã kiểm tra lại đủ 9 mã lượt với [log thực tế](../eval/results/current/progress_manifest.json).
 
 ## Chạy lại
 

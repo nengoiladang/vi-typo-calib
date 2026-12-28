@@ -657,7 +657,7 @@ def render_day14_markdown(gate_rep: dict[str, Any]) -> str:
         "giữ nguyên các câu cùng đoạn, các cấu hình và seed, rồi tính lại mẫu số cho từng lỗi. "
         "Tách bộ INV/DIR khỏi G.\n\n",
         "Ba biểu đồ trình bày [độ chính xác theo điều kiện, chênh lệch kèm CI và chi phí GPU](../../docs/tv4_week2.md). "
-        "Kiểm tra tự động xác nhận dữ liệu đã phân xử. Tính độc lập của hai phiếu cần nhóm xem xét riêng.\n",
+        "Kiểm tra tự động xác nhận dữ liệu đã phân xử. Hai phiếu dùng chung nguồn đánh giá. [Quyết định ngày 14](day14_team_decision.md) ghi phạm vi sử dụng kết quả.\n",
     ])
     return "".join(lines)
 

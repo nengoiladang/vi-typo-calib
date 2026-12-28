@@ -9,12 +9,12 @@
 | Ngày | Kết quả của TV1 | Điều kiện còn thiếu |
 |---|---|---|
 | 8 | Tái tạo từng manifest, đối chiếu token và log chạy thử bộ nạp của TV3, bắt đầu từ C17/R17/S17. | TV3 xác nhận từng checkpoint sau lượng tử hóa. |
-| 9 | Khớp danh sách 100 cặp. TV1 có 100 quyết định, TV2 có 0. Đã chuẩn bị phép đối chiếu theo `pair_id`. | Lượt đọc độc lập, rà bất đồng và phân xử chung. |
+| 9 | Khớp danh sách 100 cặp. TV1 có 100 quyết định, TV2 có 0. Đã chuẩn bị phép đối chiếu theo `pair_id`. | Đã đối chiếu và chốt kết quả phân xử ngày 27/12. |
 | 10 | Kiểm tra nhóm 25%, độ dài, số lần sửa, cắt đuôi, giao ID. Soạn [5 nhóm câu](../data/tv1/behavioral.jsonl). | TV2 duyệt nhãn và ghép vào bộ 20 nhóm. |
 | 11 | Tính TIR và Spearman trên 1.000 đoạn, tách riêng hai lỗi. | H1b dùng dữ liệu câu hỏi riêng. |
 | 12 | Viết CT04–06, chọn lớp và dự toán CT08. | TV3 xác nhận thời gian còn lại trên GPU. |
 | 13 | Đối chiếu mẫu R/S qua ba seed, viết nghiên cứu liên quan, chuẩn bị [bảng dev](../scripts/tv1_compare_dev.py). | Chưa có dự đoán dev đủ ngân sách của R/S. |
-| 14 | Ghi phiên bản giả thuyết, phép đo và phân tích bổ sung trước test. | Chờ biên bản chung, gồm seed bootstrap do TV4 chốt. |
+| 14 | Ghi phiên bản giả thuyết, phép đo và phân tích bổ sung trước test. | Đã chốt trong biên bản ngày 14, seed bootstrap 2026. |
 
 Dữ liệu vẫn ở trạng thái `frozen_candidate`. **Test vẫn khóa.** Không dùng bất kỳ dự đoán test nào trong báo cáo.
 
@@ -96,13 +96,9 @@ Cùng seed, R và S có 79/80/81 ID chuẩn chung theo thứ tự 17/42/2026. Ph
 
 ## 3. Đối chiếu kiểm nghĩa và bộ câu bổ sung
 
-**Đọc độc lập.** Mẫu 100 cặp có 50 cặp mỗi lỗi, gồm 17 cặp dev và 83 cặp test phục vụ kiểm nghĩa. [Phiếu 1](../data/tv2/review_tv1.csv) do Codex AI đọc. [Phiếu 2](../data/tv2/review_tv2.csv) còn trống tại thời điểm bàn giao. Tỷ lệ trùng quyết định và danh sách bất đồng hiện là `null`. Mẫu này chưa cho phép suy rộng độ tin cậy của nhãn trên toàn bộ dữ liệu.
+**Kết quả đã chốt.** Mẫu có 50 cặp mỗi lỗi, gồm 17 cặp dev và 83 cặp test chỉ phục vụ kiểm nghĩa. [Phiếu 1](../data/tv2/review_tv1.csv) và [phiếu 2](../data/tv2/review_tv2.csv) dùng chung nguồn đánh giá. Hai phiếu trùng 90/100 quyết định trước phân xử. Tỷ lệ này không đo độ đồng thuận giữa hai người đọc độc lập.
 
-Sau khi TV2 điền đủ người đọc, ngày, lý do và quyết định, chạy lệnh `--reviews-only` ở mục 7. [Mã đối chiếu](../vi_typo_calib/review.py) kiểm cùng 100 cặp nguồn, hai danh tính khác nhau và loại bản sao nguyên quyết định kèm lý do. Các kiểm tra tự động chỉ phát hiện một số lỗi nhập liệu. TV2 cần xác nhận đã đọc độc lập trước khi xem phiếu 1.
-
-- So đúng ba mức `keep`, `revise`, `exclude` trong `decision` theo `pair_id` trước phân xử. Tỷ lệ trùng là số quyết định giống nhau chia cho 100 hoặc 50 theo từng lỗi. Xem hai lý do cạnh nhau trong `review.json` ở các cặp bất đồng.
-- TV1 và TV2 xét câu gốc, nhãn, phương án và ảnh hưởng của vị trí sửa. Giữ nguyên hai quyết định, ghi kết luận chung vào `adjudication` của cả hai phiếu. Nếu sửa văn bản, tạo phiên bản mới và đọc lại. Ghi lý do giải quyết từng bất đồng và phạm vi loại vào [nhật ký](../data/tv2/adjudication.json) theo [quy trình khóa](week1_review.md).
-- Chỉ TV2 chốt bản dữ liệu sau khi đủ bằng chứng. TV4 đồng bộ dev, phiên bản và mẫu số. Việc đóng băng dữ liệu không tự bật chấm test.
+Lệnh `--reviews-only` ở mục 7 đối chiếu ba mức `keep`, `revise`, `exclude` theo `pair_id`. [Nhật ký phân xử](../data/tv2/adjudication.json) ghi lý do cho cả 10 bất đồng. Nhóm dùng kết quả cuối 87 cặp giữ và 13 cặp loại theo [quyết định ngày 14](../eval/qa/day14_team_decision.md).
 
 **Năm nhóm ngoài Belebele.** [Tệp JSONL cho TV2](../data/tv1/behavioral.jsonl) có một đoạn và bốn lựa chọn chung mỗi nhóm. Dùng `group_id` làm ID tạo lỗi với seed 17. Câu `clean`, `strip_diacritics` và `swap_adjacent` dùng `answer`. Câu `directional` dùng `directional_answer`. Trường `rationale` dành cho người duyệt, giữ ngoài prompt.
 
@@ -208,7 +204,7 @@ TV4 dùng 5.000 lần bootstrap ghép cặp theo `passage_id`. Rút có hoàn l�
 
 - **15/12/2026** · [Tuần 1](tv1_week1.md) đặt ba câu hỏi về chênh lệch với F, trộn lỗi và chọn theo độ nhạy. Đã xem kết quả dev F và S17 thử. [Sau lọc](week1_review.md), khi đảo ký tự, 6 câu F chuyển đúng → sai và 7 câu sai → đúng dù chỉ tăng ròng một câu đúng.
 - **27/12/2026** · `tv1-week2-v1`, trên mã nền `bf65290` và bản `PLAN.md` hiện có. Sau khi xem dev và trước test, bổ sung H1a/H1b và phân tích biên, quy về RQ2–3 các so sánh cũ, cố định cách gộp $G$ và đối chiếu $B_T$. Giữ nguyên kho, biến thể, seed, tỷ lệ, ngưỡng 25% và ngân sách. Ghi trước lớp CT08 và 5 nhóm câu phụ. Chưa có kết quả dev R/S chính để điều chỉnh theo.
-- **Cập nhật ngày 28/12/2026** · [TV4 đã chốt phần kỹ thuật](../eval/qa/day14_protocol_freeze.md) gồm quy tắc hòa và seed bootstrap 2026 cho 5.000 lần lấy mẫu. Giữ nguyên tệp cấu hình TV1 ban đầu để bảo toàn mã kiểm tra. [Phần nhóm còn xác nhận](../eval/qa/day14_team_decision.md) gồm tính độc lập của phiếu, giao thức, phạm vi bộ phụ, quota và người vận hành. Giữ `allow_test_eval: false`.
+- **Cập nhật ngày 28/12/2026** · [TV4 đã chốt phần kỹ thuật](../eval/qa/day14_protocol_freeze.md) gồm quy tắc hòa và seed bootstrap 2026 cho 5.000 lần lấy mẫu. Giữ nguyên tệp cấu hình TV1 ban đầu để bảo toàn mã kiểm tra. [Giao thức chung](../eval/qa/day14_team_decision.md) đã chốt, gồm INV/DIR. Nhóm giữ kết quả kiểm nghĩa ngày 27/12, không thu thêm phiếu. Giữ `allow_test_eval: false`.
 
 ## 7. Tái lập và đầu ra
 

@@ -15,7 +15,7 @@
 
 Nhật ký R42 dùng `mixed_random.seed-42/attempt-2/checkpoint`. ZIP báo cáo đặt metadata R42 ở cấp trên. Mã kiểm tra đã đối chiếu đường dẫn thực của cả ba lượt dev với log AWQ và lưu lại đúng thư mục lần chạy thứ hai. Các số đo trên chỉ cộng lượt thành công. Không suy ra tổng thời gian trừ vào quota từ bảng này.
 
-Dự toán cập nhật cho tuần 3 là 3,10 giờ để chấm 21.230 dự đoán và benchmark, tương ứng **3,88 giờ khi dự phòng 25%**. Cần cộng thời gian thiết lập, nạp lại, kiểm chứng độc lập và bộ phụ nếu chạy. Nhóm cần xác nhận quota thực tế trước khi mở test.
+Dự toán cập nhật cho tuần 3 là 3,10 giờ để chấm 21.230 dự đoán và benchmark, tương ứng **3,88 giờ khi dự phòng 25%**. Cần cộng thời gian thiết lập, nạp lại, kiểm chứng độc lập và bộ phụ nếu chạy. Nhóm đã xác nhận đủ quota và [chốt 320 dự đoán INV/DIR riêng](../eval/qa/day14_team_decision.md).
 
 ### CT08 trên dev
 
@@ -61,7 +61,7 @@ Cả 18 giá trị đều dương và nhỏ. Phép đo mô tả độ gần củ
 - **Đã đo trên lượt thử tuần 1** · T4 mất 247,19 giây cho AWQ 16 chuỗi, 1.550,03 MiB cho checkpoint, đỉnh 3.417,8 MiB khi lượng tử hóa và 4.644,4 MiB khi nạp lại. Bản thử chỉ có 6.525 token và không được tính vào S17.
 - **Dự toán trước C17** · Khoảng 6,26 giờ cho chín lượt AWQ gồm lưu/nạp. Từ lượt thử, ước tính khoảng 12,9 giờ cho phần còn lại gồm AWQ, dev, test và benchmark với 25% dự phòng. Con số này chưa tính cài đặt, nạp lại khi chấm, CT08, kiểm thử phụ và chạy lại độc lập. Có thể dành khoảng 16–20 giờ nếu quota cho phép. Sau mỗi lượt, bộ chạy ước tính lại từ giây/chuỗi, thời gian ngoài AWQ, giây/câu và số chuỗi, câu còn lại.
 - **Dev** · Tái dùng F đã lọc theo 177/177/175 ID cho chuẩn/mất dấu/đảo. F đúng lần lượt 127, 122 và 127 câu. Tổng 529 dự đoán F và 4.761 dự đoán cần chạy cho AWQ. Gói không chứa dự đoán của checkpoint thử.
-- **Tuần 3** · Dự toán theo số lượng ID được phép dùng, 10 × (711 + 709 + 703) = 21.230 dự đoán chính. Tối đa 320 dự đoán phụ nếu nhóm chốt. Notebook tuần 2 không có tùy chọn chạy test.
+- **Tuần 3** · Dự toán theo số lượng ID được phép dùng, 10 × (711 + 709 + 703) = 21.230 dự đoán chính. Thêm 320 dự đoán INV/DIR ngoài G. Notebook tuần 2 không có tùy chọn chạy test.
 
 ## CT08 nếu còn GPU
 

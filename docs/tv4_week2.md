@@ -1,6 +1,6 @@
 # TV4 · Bàn giao tuần 2 sau Kaggle
 
-**Đã hoàn thành công việc tuần 2 của TV4 ngày 28/12/2026.** Đủ 30 lượt dev, [kiểm chứng độc lập S17](#kiem-chung) đạt và [cổng kỹ thuật ngày 14](../eval/qa/day14_protocol_freeze.md) đạt 6/6. Nhóm có thể chuẩn bị tuần 3. Giữ khóa test trong khi chờ [quyết định của nhóm](../eval/qa/day14_team_decision.md) về hai phiếu kiểm nghĩa, giao thức và điều kiện vận hành.
+**Đã hoàn thành công việc tuần 2 của TV4 ngày 28/12/2026.** Đủ 30 lượt dev, [kiểm chứng độc lập S17](#kiem-chung) đạt và [cổng kỹ thuật ngày 14](../eval/qa/day14_protocol_freeze.md) đạt 6/6. Nhóm có thể chuẩn bị tuần 3. [Giao thức chung](../eval/qa/day14_team_decision.md) đã chốt. Giữ dữ liệu đã phân xử ngày 27/12. Test vẫn khóa trong khi chờ quyết định cho phép chạy.
 
 ## Kết quả chính trên dev
 
@@ -50,10 +50,10 @@ Biên nhãn đúng trung bình trên câu nhiễu của S trừ R theo seed 17, 
 
 | Mốc | Bằng chứng |
 |---|---|
-| Ngày 8–9 | Kiểm tra [phiếu 20 nhãn](../eval/qa/label_check_20.csv) và [loại câu mơ hồ](../eval/qa/label_adjudication.md). Dữ liệu TV2 đã khóa. Hai phiếu ngữ nghĩa có chung nguồn hỗ trợ AI, cần nêu giới hạn này khi báo cáo. F dùng lại 529 dự đoán tuần 1 sau lọc theo ID. |
+| Ngày 8–9 | Kiểm tra [phiếu 20 nhãn](../eval/qa/label_check_20.csv) và [loại câu mơ hồ](../eval/qa/label_adjudication.md). Dữ liệu TV2 đã khóa. Khi báo cáo, cần nêu rõ hai phiếu kiểm nghĩa dùng chung nguồn đánh giá. F dùng lại 529 dự đoán tuần 1 sau lọc theo ID. |
 | Ngày 10–12 | Đối chiếu lần lượt 300/300, 516/516 và 732/732 phép kiểm ở các mốc 12, 21 và 30 lượt. [Năm nhóm TV4](../data/tv4/behavioral.jsonl) đã ghép vào [80 đầu vào phụ](../data/tv2/week2/behavioral_inputs.jsonl). Bộ INV/DIR phân tích riêng với F, C17, R17, S17 và loại khỏi G. |
 | Ngày 13 | Chín manifest khớp TV1/TV2. Kiểm lại 27 mã thực thi, chín mã lượt AWQ, chín SHA-256 trọng số phân biệt do TV3 báo cáo và 18 phép so sánh CT08. G của TV4 khớp TV1 đến sai số làm tròn. [Biên bản nhập](../eval/results/current/review.json). |
-| Ngày 14 | [Bản kỹ thuật](../eval/results/diagnostics/day14_gate.json) ghi prompt, quy tắc xử lý hòa, mẫu số, seed bootstrap và kế hoạch biểu đồ. [Quyết định trước test](../eval/qa/day14_team_decision.md) tách phần chờ xác nhận chung của nhóm. |
+| Ngày 14 | [Bản kỹ thuật](../eval/results/diagnostics/day14_gate.json) ghi prompt, quy tắc xử lý hòa, mẫu số, seed bootstrap và kế hoạch biểu đồ. [Quyết định ngày 14](../eval/qa/day14_team_decision.md) chốt phương pháp và tách riêng quyền mở test. |
 
 **Nguồn dữ liệu.** Bản gốc `tv3_week2_reports.zip` có SHA-256 `e4ba7a43541a5e82991475bd698c79de83d9950d5563ad1147342e33c274533d`. [Mã kiểm tra](../eval/scripts/review_tv3.py) giữ nguyên byte CSV và JSONL. Bộ chấm cũ lưu mã thực thi nhưng bỏ sót seed hiệu chuẩn, mã tệp checkpoint, tên lớp và mã từ vựng tokenizer trong metadata. Chỉ bổ sung bốn trường này vào bản phân tích sau khi tái tạo đúng từng `execution_sha256`. Mỗi bản lưu cả `source_meta_sha256`. Mã nguồn [run_eval.py](../eval/src/run_eval.py) đã ghi trực tiếp các trường này cho các lần chạy mới.
 

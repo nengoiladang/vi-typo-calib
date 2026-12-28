@@ -1,17 +1,21 @@
 # Typo-aware calibration data selection for 4-bit LLM quantization, evaluated on Vietnamese reading comprehension.
 Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho lượng tử hóa LLM tiếng Việt 4-bit.
 
+## Giao thức ngày 14
+
+[Nhóm đã chốt phương pháp](eval/qa/day14_team_decision.md) và [cấu hình chung](configs/day14_protocol.json), gồm INV/DIR trên F, C17, R17 và S17. Nhóm dùng [kết quả phân xử ngày 27/12](docs/tv2_week2.md), giữ nguyên dữ liệu và 30 lượt dev. **Test vẫn khóa** đến khi nhóm ghi người vận hành và quyết định mở test.
+
 ## TV3 — tuần 2
 
 [Notebook Kaggle](notebooks/tv3_week2_kaggle.ipynb) · [Hướng dẫn và tiêu chí nghiệm thu](docs/tv3_week2.md)
 
 TV3 đã chạy 9 checkpoint chính trên Tesla T4, nạp lại từng bản và đo CT08. TV4 xác minh [30 lượt dev](eval/qa/week2_run_quality.md) và [5.290 dự đoán](eval/results/current/per_item/). [Phân tích ghép cặp](docs/tv4_week2.md) cho G = +0,19 điểm phần trăm, CI 95% [−1,94, +2,32]. **Test vẫn khóa.**
 
-**TV4 đã hoàn thành tuần 2.** [Kiểm chứng độc lập S17](docs/tv4_week2.md#kiem-chung) khớp 56/56 đáp án và 224/224 điểm log-xác suất. [Biên bản kỹ thuật](eval/qa/day14_protocol_freeze.md) đạt 6/6 mục. Có thể chuẩn bị tuần 3. [Quyết định trước test](eval/qa/day14_team_decision.md) còn chờ xử lý tính độc lập của hai phiếu, phê duyệt giao thức, xác nhận quota và người chạy.
+**TV4 đã hoàn thành tuần 2.** [Kiểm chứng độc lập S17](docs/tv4_week2.md#kiem-chung) khớp 56/56 đáp án và 224/224 điểm log-xác suất. [Biên bản kỹ thuật](eval/qa/day14_protocol_freeze.md) đạt 6/6 mục. Có thể chuẩn bị tuần 3.
 
 ## TV2 — tuần 2
 
-[Dữ liệu đã khóa](docs/tv2_week2.md) gồm 177 câu dev và 711 câu test chuẩn, [352 cặp TIR dev](data/tv2/week2/dev_tir.csv) và [80 đầu vào phụ](data/tv2/week2/behavioral_inputs.jsonl). Hai phiếu có chung nguồn hỗ trợ AI, đã phân xử 10 bất đồng bằng AI. Phiên bản `frozen` dùng để giữ cố định dữ liệu. Việc chấm test còn chờ giao thức ngày 14.
+[Dữ liệu đã khóa](docs/tv2_week2.md) gồm 177 câu dev và 711 câu test chuẩn, [352 cặp TIR dev](data/tv2/week2/dev_tir.csv) và [80 đầu vào phụ](data/tv2/week2/behavioral_inputs.jsonl). Hai phiếu dùng chung nguồn đánh giá và trùng 90/100 quyết định. Sau khi phân xử 10 bất đồng, kết quả cuối là 87 cặp giữ, 13 cặp loại.
 
 Chạy `python -X utf8 scripts/tv2_week2.py --handoff outputs/week1` để kiểm lại dữ liệu, tạo bảng dev và ghép bộ câu phụ. Kết quả ở `outputs/week2/tv2/`.
 
@@ -23,7 +27,7 @@ Sau khi giải nén kết quả Kaggle tuần 1 vào `outputs/week1/`, chạy `p
 
 ## Kết quả Kaggle tuần 1 — 15/12/2026
 
-**Vòng chạy kỹ thuật đã đạt.** Đã xác minh bảng điểm Qwen của 1.000 đoạn, 9 manifest, một checkpoint AWQ thử và 6 lượt chấm dev. [Bản khóa tạm và kết quả sau lọc](docs/week1_review.md) đã xử lý nhãn dev bị đánh dấu sai. Codex AI đã đọc 100/100 cặp trên phiếu thứ nhất. Xem [bản lưu nguyên kết quả](notebooks/archive/week1_acceptance_kaggle_20261215.ipynb) và cập nhật TV2 tuần 2 ở trên. Test vẫn khóa. Xem [lượt Kaggle gốc và chi phí GPU](docs/week1_kaggle_results.md).
+**Vòng chạy kỹ thuật đã đạt.** Đã xác minh bảng điểm Qwen của 1.000 đoạn, 9 manifest, một checkpoint AWQ thử và 6 lượt chấm dev. [Bản khóa tạm và kết quả sau lọc](docs/week1_review.md) đã xử lý nhãn dev bị đánh dấu sai. Phiếu thứ nhất đã có đủ 100 quyết định. Xem [bản lưu nguyên kết quả](notebooks/archive/week1_acceptance_kaggle_20261215.ipynb) và cập nhật TV2 tuần 2 ở trên. Test vẫn khóa. Xem [lượt Kaggle gốc và chi phí GPU](docs/week1_kaggle_results.md).
 
 Chạy phần GPU bằng [notebook nghiệm thu chung trên Kaggle](notebooks/week1_acceptance_kaggle.ipynb), theo [hướng dẫn](docs/week1_kaggle.md). Máy cá nhân chỉ chạy kiểm tra CPU.
 

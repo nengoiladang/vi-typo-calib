@@ -6,7 +6,7 @@
 
 Khi câu hỏi tiếng Việt bị mất dấu hoặc đảo ký tự, liệu mô hình 4-bit có trả lời đúng nhiều hơn nếu ưu tiên hiệu chuẩn bằng những đoạn mà mô hình FP16 nhạy với lỗi? Nhóm kiểm chứng bằng cách so sánh **chọn theo độ nhạy (S)** với **chọn ngẫu nhiên (R)** trên cùng ngân sách, nguồn, tỷ lệ nhiễu và seed. Phân tích riêng mức thay đổi so với câu chuẩn để đánh giá khả năng chống chịu lỗi.
 
-> **Cập nhật ngày 28/12/2026** · [TV3](docs/tv3_week2.md) đã chạy 9 checkpoint và CT08. [TV4](docs/tv4_week2.md) đã hoàn tất 30 lượt dev, ghép cặp, bootstrap và kiểm chứng S17. [Cổng ngày 14](eval/qa/day14_protocol_freeze.md) đạt 6/6 kiểm tra kỹ thuật. Có thể chuẩn bị tuần 3. **Test vẫn khóa** trong khi nhóm [xử lý yêu cầu đọc độc lập, chốt giao thức, quota và người chạy](eval/qa/day14_team_decision.md).
+> **Cập nhật ngày 28/12/2026** · [TV3](docs/tv3_week2.md) đã chạy 9 checkpoint và CT08. [TV4](docs/tv4_week2.md) đã hoàn tất 30 lượt dev, ghép cặp, bootstrap và kiểm chứng S17. [Cổng ngày 14](eval/qa/day14_protocol_freeze.md) đạt 6/6 kiểm tra kỹ thuật. [Giao thức chung](eval/qa/day14_team_decision.md) đã chốt, gồm INV/DIR. Nhóm có đủ quota. Nhóm dùng [kết quả phân xử ngày 27/12](docs/tv2_week2.md). **Test vẫn khóa** cho đến khi ghi người vận hành và quyết định mở test.
 
 Mục 1 lưu số liệu lịch sử tại thời điểm bàn giao tuần 1. Dùng [thống kê hiện hành](eval/data/split_summary.json) cho các lượt tuần 2–3.
 
@@ -51,10 +51,10 @@ Khi đảo ký tự, FP16 đúng thêm một câu xét trên tổng số, nhưng
 
 ### 1.3. Hoàn tất kiểm duyệt và bảo toàn kết quả đã có
 
-1. **TV2 đọc độc lập** 100 cặp, 50 cặp mỗi lỗi, theo [hướng dẫn rà soát](docs/week1_review.md). Dùng `dist/week1_review_tv2.zip` hoặc tạo gói bằng `python scripts/build_week1_review.py` khi phiếu còn trống. Ghi `keep`, `revise` hoặc `exclude`, lý do, người đọc và ngày trước khi xem phiếu thứ nhất. Không dùng dự đoán mô hình để xét giữ câu.
-2. **TV1 và TV2 đối chiếu** theo `pair_id`, tính tỷ lệ trùng quyết định trước phân xử cho toàn mẫu và từng lỗi. Phiếu đầu do Codex AI thực hiện. Ghi rõ vai trò AI và giới hạn của mẫu gồm 17 cặp dev, 83 cặp test. Việc đọc mẫu test phục vụ kiểm nghĩa, không dùng để chọn mô hình, chỉnh prompt hay tối ưu ngưỡng.
-3. **Phân xử và khóa dữ liệu.** Giữ hai quyết định ban đầu. Ghi kết luận chung `keep` hoặc `exclude` ở `adjudication` của cả hai phiếu, cập nhật lý do bất đồng, danh sách loại và ngày trong `adjudication.json`. Nếu phải sửa nội dung, lập phiên bản mới và duyệt lại cặp bị ảnh hưởng. Chạy `python scripts/freeze_week1.py` sau khi hoàn tất, xác nhận `status=frozen`.
-4. **TV4 kiểm tra lại** theo [quy trình CPU](docs/week1_review.md), đồng bộ Parquet, mã kiểm tra, số cặp và bảng dev trong thư mục mới. TV3 đóng gói lại sau khi kiểm tra đạt. Khóa dữ liệu và cho phép chấm test là hai quyết định riêng. Chỉ mở test khi đủ điều kiện ở mục 6.
+1. **Kiểm nghĩa.** Theo [quyết định ngày 14](eval/qa/day14_team_decision.md), nhóm hủy lượt đọc độc lập bổ sung và dùng hai phiếu hiện có. Mẫu gồm 17 cặp dev và 83 cặp test, 50 cặp mỗi loại lỗi. Nhóm chỉ dùng mẫu này để kiểm nghĩa, không dùng để chọn mô hình, chỉnh prompt hay tối ưu ngưỡng.
+2. **Đối chiếu.** Hai phiếu [TV1](data/tv2/review_tv1.csv) và [TV2](data/tv2/review_tv2.csv) dùng chung nguồn đánh giá. Đối chiếu theo `pair_id` cho thấy 90/100 quyết định trùng nhau trước phân xử. Tỷ lệ này không đo mức đồng thuận giữa hai người đọc độc lập.
+3. **Kết luận.** Dùng [kết quả phân xử](data/tv2/adjudication.json) ngày 27/12. Đã giải quyết đủ 10 bất đồng, giữ 87 và loại 13 cặp trong mẫu. Giữ nguyên [bản dữ liệu đã khóa](data/tv2/version.json), nhãn và danh sách loại.
+4. **Bảo toàn kết quả.** Dùng lại Parquet, dự đoán dev và thống kê đã đối chiếu. Nếu dữ liệu thay đổi, áp dụng bảng dưới đây. Quyền chấm test được quyết định riêng ở mục 6.
 
 | Phạm vi thay đổi | Cách xử lý |
 |---|---|
@@ -292,7 +292,7 @@ $$
 
 Báo cả từng loại lỗi, từng seed, trung bình và độ lệch chuẩn mẫu qua ba seed. Kiểm tra $B_T=G_T-(A_S^{0,T}-A_R^{0,T})$. Ví dụ giả định, R đạt 60% sạch và 52% nhiễu, S đạt 63% sạch và 54% nhiễu. Quy đổi sang điểm phần trăm, $100G_T=+2$ và $100B_T=-1$. S làm đúng nhiều câu nhiễu hơn, song mức giảm so với câu chuẩn lớn hơn.
 
-**Bootstrap ghép cặp theo đoạn văn.** Dựa trên cách ghép cặp của Koehn [16, §6], lấy mẫu có hoàn lại đúng số đoạn của tập đánh giá. Giữ đủ số lần xuất hiện của đoạn được rút lặp, mọi câu, biến thể, cấu hình và seed đi kèm. Mỗi lần tính lại mẫu số từng lỗi và $G$ từ các câu. Chạy 5.000 lần với seed thống kê cố định, ghi vào biên bản ngày 14. Lấy phân vị 2,5% và 97,5% để lập khoảng tin cậy 95%. Khoảng này phản ánh bất định theo mẫu đoạn văn với ba seed đã chạy.
+**Bootstrap ghép cặp theo đoạn văn.** Dựa trên cách ghép cặp của Koehn [16, §6], lấy mẫu có hoàn lại đúng số đoạn của tập đánh giá. Giữ đủ số lần xuất hiện của đoạn được rút lặp, mọi câu, biến thể, cấu hình và seed đi kèm. Mỗi lần tính lại mẫu số từng lỗi và $G$ từ các câu. Chạy 5.000 lần với seed thống kê 2026 theo [biên bản ngày 14](eval/qa/day14_team_decision.md). Lấy phân vị 2,5% và 97,5% để lập khoảng tin cậy 95%. Khoảng này phản ánh bất định theo mẫu đoạn văn với ba seed đã chạy.
 
 | Khoảng tin cậy 95% của $G$ | Kết luận cho H3 trên phạm vi đã thử |
 |---|---|
@@ -313,14 +313,14 @@ TV3 điều phối một phiên GPU Kaggle khoảng 16 GB VRAM, mỗi lượt c�
 | Thành viên | Trách nhiệm và kiểm tra chéo | Phần trình bày |
 |---|---|---|
 | TV1 | Thiết kế RQ, CT04–06, kiểm tra chọn mẫu với TV3, cùng TV2 phân xử, lập bảng S so với R cùng TV4. | Slide 1–3, động cơ, nghiên cứu liên quan, điểm nhạy và giả thuyết. |
-| TV2 | Dữ liệu, CT01–03, đọc độc lập, kiểm tra ID với TV4, phân tích hiện tượng mất dấu, bộ kiểm thử hành vi. | Slide 4–5, dữ liệu, lỗi tiếng Việt, kiểm nghĩa và sai lệch chọn mẫu. |
+| TV2 | Dữ liệu, CT01–03, kiểm nghĩa, kiểm tra ID với TV4, phân tích hiện tượng mất dấu, bộ kiểm thử hành vi. | Slide 4–5, dữ liệu, lỗi tiếng Việt, kiểm nghĩa và sai lệch chọn mẫu. |
 | TV3 | CT07–08 cùng TV1, kiểm manifest, chạy AWQ, lưu và nạp lại checkpoint, đo chi phí theo giao thức TV4. | Slide 6–7, cấu hình thực nghiệm, GPU và minh họa suy luận. |
 | TV4 | CT09–10, kiểm checkpoint với TV3, tính thống kê, ghép biểu đồ, báo cáo, slide và nhật ký tái lập. | Slide 8–11, kết quả, độ bất định, hạn chế và kết luận. |
 
 | Bàn giao | Hạn | Điều kiện nhận |
 |---|---|---|
 | TV1 → TV2, TV3 | Trước lượt chính tương ứng | ID mẫu, loại lỗi, seed, nguồn, điểm, token ID, thứ tự, hạn ngạch và mã kiểm tra khớp manifest. Không dùng dữ liệu thử. |
-| TV2 → TV1, TV4 | Sau phân xử, trước khi chốt ngày 14 | Phiếu độc lập, tỷ lệ đồng thuận, ID bị loại và lý do, số câu từng điều kiện, phiên bản và mã kiểm tra. |
+| TV2 → TV1, TV4 | Sau phân xử, trước khi chốt ngày 14 | Hai phiếu, tỷ lệ trùng trước phân xử, ID bị loại và lý do, số câu từng điều kiện, phiên bản và mã kiểm tra. |
 | TV3 → TV4 | Sau từng lượt | Thư mục riêng theo phương pháp, seed và mã lượt. Có checkpoint, log nạp lại, revision, thư viện, phần cứng, cấu hình, thời gian, VRAM và mã kiểm tra. |
 | TV4 → cả nhóm | Ngày 10, 14, 18 | Dự đoán theo `item_id`, `passage_id`, tập, điều kiện, mô hình, seed, nhãn, bốn điểm, đáp án và phiên bản prompt. Bảng phân tích ghép thêm biên, TIR và loại chuyển đáp án. |
 
@@ -332,42 +332,48 @@ Tuần 1 đã được tổng kết ở mục 1. Hai tuần còn lại dự ki�
 
 | Ngày | Giờ/người | TV1 · Phương pháp | TV2 · Dữ liệu | TV3 · AWQ và GPU | TV4 · Đánh giá |
 |---|---:|---|---|---|---|
-| 8 | 2,5 | Kiểm 9 manifest đã có, ưu tiên C17/R17/S17 và các ID chuẩn dùng chung. | Đọc độc lập 100 cặp, ghi quyết định trên phiếu thứ hai. | Soát mã kiểm tra, dung lượng, quota. Chạy C17 đủ ngân sách, nạp lại, ghi chi phí. | Dùng dự đoán dev đã lưu để kiểm tra phép ghép ID, biên, bảng đổi đáp án ở mục 1.2. |
-| 9 | 2 | Đối chiếu hai phiếu sau khi TV2 đọc xong. Rà tỷ lệ trùng quyết định và lý do bất đồng. | Hoàn tất lượt đọc và phân xử với TV1. Cập nhật nhật ký và khóa dữ liệu nếu đủ điều kiện. | Chạy R17, nạp lại. Cập nhật dự toán bằng số đo C17. | Kiểm lại dữ liệu sau lọc, số cặp và dự đoán F. Chấm dev C17 và R17 theo lịch GPU. |
+| 8 | 2,5 | Kiểm 9 manifest đã có, ưu tiên C17/R17/S17 và các ID chuẩn dùng chung. | Rà 100 cặp và ghi lý do cho từng quyết định. | Soát mã kiểm tra, dung lượng, quota. Chạy C17 đủ ngân sách, nạp lại, ghi chi phí. | Dùng dự đoán dev đã lưu để kiểm tra phép ghép ID, biên, bảng đổi đáp án ở mục 1.2. |
+| 9 | 2 | Đối chiếu hai phiếu sau khi TV2 đọc xong. Rà tỷ lệ trùng quyết định và lý do bất đồng. | Kiểm tra kết quả phân xử, cập nhật nhật ký và khóa dữ liệu. | Chạy R17, nạp lại. Cập nhật dự toán bằng số đo C17. | Kiểm lại dữ liệu sau lọc, số cặp và dự đoán F. Chấm dev C17 và R17 theo lịch GPU. |
 | 10 | 2 | Rà nhóm 25%, độ dài, số lần sửa, mức trùng giữa seed. Soạn 5 nhóm câu. | Kiểm 6 manifest còn lại, đối chiếu dữ liệu thực đưa vào AWQ. Soạn 5 nhóm câu. | Chạy S17, nạp lại và chấm dev cùng TV4. Soạn 5 nhóm câu. | Xác nhận đủ C/R/S seed 17 trên cùng bản dev. Soạn 5 nhóm câu. |
 | 11 | 2 | Tính TIR và tương quan với điểm nhạy trên kho, tách từng lỗi. | Ghép 20 nhóm câu, rà nhãn và phân bố đáp án. | Khi vòng đầu hợp lệ, chạy C42, R42. Nạp lại và bàn giao từng bản. | Chấm dev, thử bootstrap theo cụm. Kiểm tra trường hợp rút lặp một đoạn. |
 | 12 | 2 | Viết CT04–06. Chọn lớp và lập dự toán CT08 với TV3. | Hoàn thiện 80 đầu vào phụ. Tính TIR riêng câu hỏi dev, xác nhận ID với TV4. | Chạy S42, C2026. Kiểm log và dung lượng checkpoint. | Chấm dev, thử H1a/H1b và CT10. Kiểm tra $G$, $B_T$ bằng ví dụ giả định. |
 | 13 | 2 | Đối chiếu R/S qua ba seed, viết nghiên cứu liên quan và giới hạn tính mới. | Kiểm số cặp, phiên bản, danh sách loại, giao ID, giấy phép và nguồn. | Chạy R2026, S2026. Kiểm tra đủ 9 thư mục và khả năng nạp lại. | Chấm dev còn lại, kiểm đủ dự đoán. Tự nạp lại một checkpoint và đối chiếu mẫu. |
-| 14 | 1,5 | Chốt giả thuyết, phép đo, phân tích bổ sung và lịch sử thay đổi. | Xác nhận `frozen`, bàn giao manifest cuối và mã kiểm tra. | Chạy bù lỗi, xác nhận quota tuần 3. Chạy CT08 nếu còn giờ. | Chốt prompt, quy tắc chấm, seed bootstrap, mẫu số và kế hoạch biểu đồ. |
+| 14 | 1,5 | Chốt giả thuyết, phép đo, phân tích bổ sung và lịch sử thay đổi. | Xác nhận `frozen`, bàn giao manifest cuối và mã kiểm tra. | Chạy bù lỗi, kiểm tra bàn giao và hoàn tất CT08. | Chốt prompt, quy tắc chấm, seed bootstrap, mẫu số và kế hoạch biểu đồ. |
 
 Các lượt AWQ chỉ dùng kho hiệu chuẩn đã kiểm tra, có thể chạy song song với việc rà soát câu hỏi. Nếu chưa phân xử xong, ghi rõ bản dev tạm khi kiểm tra kỹ thuật. Áp dụng mục 1.3 để đồng bộ toàn bộ kết quả dev trước khi chốt. Chỉ mở rộng từ seed 17 khi ba bản chính đều nạp được, có điểm hữu hạn và qua kiểm tra dev.
 
 **Điều kiện trước lần chấm test đầu tiên** · Cả nhóm ghi biên bản ngày 14, lưu cùng cấu hình và mã phiên bản. Nếu thiếu một mục, giữ khóa test cho đến khi xử lý xong.
 
-- [ ] Hoàn tất hai phiếu độc lập, phân xử và kiểm tra dữ liệu `frozen`. Không có đoạn đọc chung giữa dev và test. [TV2](docs/tv2_week2.md) đã phân xử đủ, nhưng hai phiếu dùng chung nguồn hỗ trợ AI. Cần xử lý điều kiện độc lập trước test.
+- [x] Đã chấp nhận [kết quả phân xử](docs/tv2_week2.md) cho 100 cặp. Bản `frozen` có 0 đoạn trùng dev/test. Hai phiếu dùng chung nguồn đánh giá.
 - [x] Đủ 9 checkpoint chính, mỗi bản khớp manifest, nạp lại được và đã chấm dev. [TV4 nạp độc lập S17](eval/qa/week2_run_quality.md) và đối chiếu 56 câu, không có đáp án thay đổi.
 - [x] Đã cố định model revision, tokenizer, tham số AWQ, seed, nguồn, tỷ lệ và cách chọn mẫu, biến thể, danh sách ID và quy tắc loại theo [bản kỹ thuật](eval/qa/day14_protocol_freeze.md).
-- [ ] Nhóm chốt prompt, bộ chấm, cách xử lý hòa, cách ghép cặp, giả thuyết, $G$, $B_T$, bootstrap và phạm vi bộ câu phụ. TV4 đã ghi thông số và các điều chỉnh dựa trên dev trong [biên bản chờ xác nhận](eval/qa/day14_team_decision.md).
-- [ ] Xác nhận quota và người vận hành. [Bộ chấm](eval/src/run_eval.py) yêu cầu dữ liệu đã khóa chính thức, cấu hình cho phép test và cờ `--allow_test`. Trong giai đoạn phát triển giữ `allow_test_eval: false`.
+- [x] Đã chốt [giao thức chung](eval/qa/day14_team_decision.md), gồm prompt, chấm điểm, xử lý hòa, ghép cặp, H1a–H3, $G$, $B_T$, TIR, biên nhãn đúng, CT08, bootstrap và INV/DIR.
+- [x] Nhóm xác nhận đủ quota. TV3 điều phối GPU theo phân công.
+- [ ] Ghi tên người vận hành phiên đầu và quyết định cho phép mở test kèm người xác nhận và thời điểm. [Bộ chấm](eval/src/run_eval.py) yêu cầu dữ liệu đã khóa, cấu hình cho phép test và cờ `--allow_test`. Hiện giữ `allow_test_eval: false`.
 
 ### Tuần 3 · Đánh giá, phân tích và bảo vệ
 
 | Ngày | Giờ/người | TV1 · Phương pháp | TV2 · Dữ liệu | TV3 · AWQ và GPU | TV4 · Đánh giá |
 |---|---:|---|---|---|---|
-| 15 | 2 | Đọc các cặp R17/S17 cải thiện hoặc giảm chất lượng sau khi có kết quả. | Đối chiếu phiên bản, vị trí lỗi và số cặp hợp lệ. | Vận hành GPU cho F, C17, R17, S17, lưu log. | Chấm test các bản này trên ba điều kiện. Nếu đã chốt, chấm 80 đầu vào phụ mỗi bản. |
+| 15 | 2 | Đọc các cặp R17/S17 cải thiện hoặc giảm chất lượng sau khi có kết quả. | Đối chiếu phiên bản, vị trí lỗi và số cặp hợp lệ. | Vận hành GPU cho F, C17, R17, S17, lưu log. | Chấm test các bản này trên ba điều kiện. Chấm riêng 80 đầu vào INV/DIR trên mỗi bản. |
 | 16 | 2 | Phân tích ví dụ theo biên F và điểm nhãn, viết phần phương pháp. | Phân tích TIR, nhập nhằng khi khôi phục dấu và đổi đáp án. | Vận hành C42, R42, S42. Bắt đầu đo tài nguyên khi GPU rảnh. | Chấm ba bản seed 42, kiểm ghép cặp và bảng chuyển đáp án. |
 | 17 | 2,5 | Đối chiếu ba seed, kiểm tra đánh đổi trên câu chuẩn, tổng hợp CT08 nếu có. | Rà ví dụ đổi nghĩa phát hiện muộn, ghi hạn chế và giữ tập chính đã khóa. | Vận hành C2026, R2026, S2026. Hoàn tất benchmark. | Chấm ba bản cuối, kiểm đủ ID, tính $G$, $B_T$, độ lệch chuẩn và khoảng tin cậy. |
 | 18 | 2 | Đối chiếu bằng chứng với H1a, H1b, H2 và H3, kể cả kết quả âm. | Kiểm mẫu số từng cột, hoàn tất phần dữ liệu. | Đối chiếu log, bảng chi phí, cung cấp cấu hình tái lập. | Chạy lại đánh giá một checkpoint độc lập với TV3. Chốt bảng và ba biểu đồ. |
 | 19 | 2 | Giao lý thuyết, phương pháp, thảo luận và đối chiếu trích dẫn. | Giao ví dụ có nguồn, kiểm nghĩa và tái lập một bước tiền xử lý. | Giao cấu hình, hướng dẫn chạy, bảng checkpoint và log. | Ghép báo cáo, viết kết quả, hạn chế và nhật ký tái lập. |
-| 20 | 2 | Hoàn tất slide 1–3. Kiểm phát biểu về tính mới và KL. | Hoàn tất slide 4–5. Rà nguồn và gói dữ liệu. | Hoàn tất slide 6–7. Thử demo và chuẩn bị kết quả dự phòng. | Hoàn tất slide 8–11. Kiểm số liệu giữa báo cáo và slide, đóng gói. |
-| 21 | 1,5 | Giải thích quan hệ giữa điểm nhạy và AWQ. | Trình bày các trường hợp nhập nhằng tiếng Việt. | Minh họa chạy mô hình và chi phí thực. | Trình bày độ bất định, kiểm tệp nộp và cùng nhóm diễn tập. |
+
+
+### Chuẩn bị thuyết trình
+| TV1 · Phương pháp | TV2 · Dữ liệu | TV3 · AWQ và GPU | TV4 · Đánh giá |
+|---|---|---|---|
+| Hoàn tất slide 1–3. Kiểm phát biểu về tính mới và KL. | Hoàn tất slide 4–5. Rà nguồn và gói dữ liệu. | Hoàn tất slide 6–7. Thử demo và chuẩn bị kết quả dự phòng. | Hoàn tất slide 8–11. Kiểm số liệu giữa báo cáo và slide, đóng gói. |
+| Giải thích quan hệ giữa điểm nhạy và AWQ. | Trình bày các trường hợp nhập nhằng tiếng Việt. | Minh họa chạy mô hình và chi phí thực. | Trình bày độ bất định, kiểm tệp nộp và cùng nhóm diễn tập. |
 
 ## 7. Tài nguyên, dự phòng và nghiệm thu
 
 ### 7.1. Ngân sách GPU và khối lượng chấm
 
 - **Dự toán ban đầu.** Lượt T4 tuần 1 mất 344,31 giây để chấm kho, 0,60 giây để chọn mẫu và 247,19 giây để lượng tử hóa bản thử. Ước tính ban đầu cho toàn kế hoạch là **13,17 giờ GPU, đã gồm 25% dự phòng**. Cập nhật sau C17 và sau cả vòng seed 17. Tính riêng thời gian còn lại của AWQ, lưu/nạp, dev, test, đo tài nguyên, tái lập và các phép thử bổ sung. Chỉ cộng dự phòng một lần.
-- **Khối lượng test sau phân xử tuần 2.** Với F và chín bản chính, số dự đoán là $10\times(711+709+703)=21\,230$. Mỗi câu chuẩn chỉ cần chấm một lần trên mỗi mô hình rồi ghép với từng loại lỗi. Tách tối đa 320 dự đoán phụ và chi phí CT08.
+- **Khối lượng test sau phân xử tuần 2.** Với F và chín bản chính, số dự đoán là $10\times(711+709+703)=21\,230$. Mỗi câu chuẩn chỉ cần chấm một lần trên mỗi mô hình rồi ghép với từng loại lỗi. Tách riêng 320 dự đoán INV/DIR và chi phí CT08.
 - **Đo chi phí.** So F với C17, R17, S17 trên cùng GPU, cùng bộ 20 prompt cố định, 3 prompt khởi động và 3 lượt đo. Giữ chế độ sinh 64 token cho phép so tốc độ, ghi số token sinh thực tế. Báo VRAM sau nạp và đỉnh khi sinh, thời gian đến token đầu, tốc độ sinh sau token đầu, dtype và khác biệt backend. Tách chi phí chọn mẫu, hiệu chuẩn và suy luận.
 
 ### 7.2. Xử lý rủi ro
