@@ -153,7 +153,8 @@ def plot_fig2_contrasts(bootstrap_rep: dict[str, Any], out_path: Path) -> None:
             p, low, high = [rec[k]*100 for k in ("point", "ci95_low", "ci95_high")]
             ax.hlines(y, low, high, color=color, lw=2)
             ax.scatter([p], [y], color=color, s=45, zorder=3)
-            ax.scatter(np.array(list(rec["per_seed"].values()))*100, [y+.16]*3, s=14, color=color, alpha=.55)
+            seed_vals = np.array(list(rec["per_seed"].values())) * 100
+            ax.scatter(seed_vals, [y + .16] * len(seed_vals), s=14, color=color, alpha=.55)
             ax.text(1.02, y, f"{p:+.2f}   [{low:+.2f}, {high:+.2f}]", va="center",
                     transform=ax.get_yaxis_transform(), fontsize=9, color=color)
         ax.set_yticks(range(len(rows)), [r[0] for r in rows], fontsize=9)
@@ -285,6 +286,41 @@ def plot_fig3_cost_and_resources(
             data = json.loads(bp.read_text(encoding="utf-8"))
             bench_records[str(data["config_id"])] = data
             consumed.append(bp)
+
+    # Week 3: do not put milliseconds and tokens/second on a shared value axis.
+    if split == "test" and not include_smoke and set(bench_records) == set(METHOD_ORDER):
+        ordered = [bench_records[m] for m in METHOD_ORDER]
+        forced = [m["modes"]["forced"] for m in ordered]
+        metrics = [
+            ("VRAM sau nạp (GiB)", [m["vram_after_load_mb"] / 1024 for m in ordered]),
+            ("VRAM đỉnh (GiB)", [f["peak_allocated_mb"] / 1024 for f in forced]),
+            ("Độ trễ token đầu (ms)", [statistics.mean(r["ttft_ms_mean"] for r in f["runs"]) for f in forced]),
+            ("Tốc độ sau token đầu (token/s)",
+             [statistics.mean(r["decode_tok_per_s"] for r in f["runs"]) for f in forced]),
+        ]
+        fig, axes = plt.subplots(1, 4, sharey=True, figsize=(12, 4), dpi=160)
+        for ax, (title, values) in zip(axes, metrics):
+            bars = ax.barh(range(4), values, color=[METHOD_COLORS[m] for m in METHOD_ORDER], height=.56)
+            ax.set_yticks(range(4), ["F", "C17", "R17", "S17"])
+            ax.set_xlim(0, max(values) * 1.4)
+            ax.set_title(title, fontsize=10)
+            ax.bar_label(bars, fmt="%.2f", padding=4, fontsize=9)
+            ax.spines[["top", "right", "left"]].set_visible(False)
+        axes[0].invert_yaxis()
+        fig.suptitle(f"Chi phí suy luận trên {ordered[0]['gpu']} với 20 prompt dev cố định")
+        note = "3 lượt đo, mỗi prompt sinh 64 token."
+        if tv3_progress and tv1_score_run and tv3_progress.is_file() and tv1_score_run.is_file():
+            consumed.extend([tv3_progress, tv1_score_run])
+            runs = json.loads(tv3_progress.read_bytes())["runs"]
+            sessions = json.loads(tv1_score_run.read_bytes())["sessions"]
+            note += (f" Chấm độ nhạy một lần mất {sum(s['scoring_seconds'] for s in sessions)/60:.2f} phút."
+                     f" Tổng thời gian AWQ cho 9 checkpoint là {sum(r['quant_seconds'] for r in runs)/3600:.2f} giờ.")
+        fig.text(.5, .035, note, ha="center", fontsize=9)
+        fig.tight_layout(rect=(0, .08, 1, .97))
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(out_path)
+        plt.close(fig)
+        return consumed
 
     eval_wall_by_method: dict[str, float] = {}
     if results_dir.exists():

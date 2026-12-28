@@ -5,6 +5,12 @@ Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho l�
 
 [Nhóm đã chốt phương pháp](eval/qa/day14_team_decision.md) và [cấu hình chung](configs/day14_protocol.json), gồm INV/DIR trên F, C17, R17 và S17. Nhóm dùng [kết quả phân xử ngày 27/12](docs/tv2_week2.md), giữ nguyên dữ liệu và 30 lượt dev. **Test vẫn khóa** đến khi nhóm ghi người vận hành và quyết định mở test.
 
+## TV4 — tuần 3
+
+[Đánh giá và phân tích kết quả](docs/tv4_week3.md) · [Bản chữ slide 8–11](docs/tv4_slides_8_11.md) · [Thống kê dev](eval/results/stats/bootstrap__dev.md) · [Notebook Kaggle](eval/notebooks/tv4_week3_kaggle.ipynb)
+
+Trên dev, G đạt +0,19 điểm phần trăm với khoảng tin cậy 95% từ −1,94 đến +2,32. TV4 đã đối chiếu 3.520 cặp và 20 dòng thống kê chuyển đáp án với TV2. Chạy `python -X utf8 eval/scripts/tv4_week3.py dev` để tái lập kết quả. Xem [quy trình Kaggle](eval/README.md#tv4-week3) cho các đợt tiếp theo.
+
 ## TV2 — tuần 3
 
 [Phân tích lỗi tiếng Việt](docs/tv2_week3.md) · [Slide 4–5](docs/tv2_slides_4_5.pptx) · [Các cặp đổi đáp án trên dev](data/tv2/week3/changes.csv)

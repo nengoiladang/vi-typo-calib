@@ -1,10 +1,10 @@
 {
   "ok": true,
   "split": "dev",
-  "n_runs": 3,
-  "common_ids_across_conditions": 178,
+  "n_runs": 30,
+  "common_ids_across_conditions": 175,
   "synthetic_run": false,
-  "data_status": "official_tv2_v1_pending_review",
+  "data_status": "official_tv2_frozen",
   "checks": [
     {
       "check": "passage_id không lẫn dev/test (dữ liệu)",
@@ -19,10 +19,1110 @@
     {
       "check": "có ít nhất một lượt kết quả",
       "ok": true,
-      "detail": "3 lượt trong C:\\Môn học\\HK3-năm1\\xử lí ngôn ngữ tự nhiên\\vi-typo-calib\\eval\\results\\per_item"
+      "detail": "30 lượt trong C:\\Môn học\\HK3-năm1\\xử lí ngôn ngữ tự nhiên\\vi-typo-calib\\eval\\results\\current\\per_item"
     },
     {
       "check": "không trộn lượt thật với lượt smoke",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "clean_random|seed=17|clean: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|clean: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|strip_diacritics: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: đủ số câu (175)",
+      "ok": true,
+      "detail": "có 175"
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=17|swap_adjacent: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "clean_random|seed=2026|clean: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "clean_random|seed=2026|clean: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|clean: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|strip_diacritics: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: đủ số câu (175)",
+      "ok": true,
+      "detail": "có 175"
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=2026|swap_adjacent: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "clean_random|seed=42|clean: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "clean_random|seed=42|clean: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|clean: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|strip_diacritics: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: đủ số câu (175)",
+      "ok": true,
+      "detail": "có 175"
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "clean_random|seed=42|swap_adjacent: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "fp16|seed=0|clean: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|clean: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|clean: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|clean: unique run identity",
       "ok": true,
       "detail": ""
     },
@@ -37,9 +1137,9 @@
       "detail": ""
     },
     {
-      "check": "fp16|seed=0|clean: đủ số câu (180)",
+      "check": "fp16|seed=0|clean: đủ số câu (177)",
       "ok": true,
-      "detail": "có 180"
+      "detail": "có 177"
     },
     {
       "check": "fp16|seed=0|clean: item_id không trùng",
@@ -48,6 +1148,31 @@
     },
     {
       "check": "fp16|seed=0|clean: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|clean: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|clean: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|clean: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|clean: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|clean: row prompt_hash matches metadata",
       "ok": true,
       "detail": ""
     },
@@ -102,6 +1227,26 @@
       "detail": "0 bị cắt"
     },
     {
+      "check": "fp16|seed=0|strip_diacritics: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|strip_diacritics: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|strip_diacritics: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|strip_diacritics: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "check": "fp16|seed=0|strip_diacritics: checksum jsonl khớp meta",
       "ok": true,
       "detail": ""
@@ -112,9 +1257,9 @@
       "detail": ""
     },
     {
-      "check": "fp16|seed=0|strip_diacritics: đủ số câu (180)",
+      "check": "fp16|seed=0|strip_diacritics: đủ số câu (177)",
       "ok": true,
-      "detail": "có 180"
+      "detail": "có 177"
     },
     {
       "check": "fp16|seed=0|strip_diacritics: item_id không trùng",
@@ -123,6 +1268,31 @@
     },
     {
       "check": "fp16|seed=0|strip_diacritics: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|strip_diacritics: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|strip_diacritics: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|strip_diacritics: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|strip_diacritics: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|strip_diacritics: row prompt_hash matches metadata",
       "ok": true,
       "detail": ""
     },
@@ -177,6 +1347,26 @@
       "detail": "0 bị cắt"
     },
     {
+      "check": "fp16|seed=0|swap_adjacent: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|swap_adjacent: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|swap_adjacent: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|swap_adjacent: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "check": "fp16|seed=0|swap_adjacent: checksum jsonl khớp meta",
       "ok": true,
       "detail": ""
@@ -187,9 +1377,9 @@
       "detail": ""
     },
     {
-      "check": "fp16|seed=0|swap_adjacent: đủ số câu (178)",
+      "check": "fp16|seed=0|swap_adjacent: đủ số câu (175)",
       "ok": true,
-      "detail": "có 178"
+      "detail": "có 175"
     },
     {
       "check": "fp16|seed=0|swap_adjacent: item_id không trùng",
@@ -198,6 +1388,31 @@
     },
     {
       "check": "fp16|seed=0|swap_adjacent: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|swap_adjacent: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|swap_adjacent: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|swap_adjacent: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|swap_adjacent: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "fp16|seed=0|swap_adjacent: row prompt_hash matches metadata",
       "ok": true,
       "detail": ""
     },
@@ -252,7 +1467,2172 @@
       "detail": "0 bị cắt"
     },
     {
+      "check": "mixed_random|seed=17|clean: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "mixed_random|seed=17|clean: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|clean: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|strip_diacritics: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: đủ số câu (175)",
+      "ok": true,
+      "detail": "có 175"
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=17|swap_adjacent: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|clean: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|strip_diacritics: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: đủ số câu (175)",
+      "ok": true,
+      "detail": "có 175"
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=2026|swap_adjacent: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_random|seed=42|clean: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "mixed_random|seed=42|clean: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|clean: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|strip_diacritics: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: đủ số câu (175)",
+      "ok": true,
+      "detail": "có 175"
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_random|seed=42|swap_adjacent: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|clean: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|strip_diacritics: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: đủ số câu (175)",
+      "ok": true,
+      "detail": "có 175"
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=17|swap_adjacent: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|clean: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|strip_diacritics: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: đủ số câu (175)",
+      "ok": true,
+      "detail": "có 175"
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=2026|swap_adjacent: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|clean: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: đủ số câu (177)",
+      "ok": true,
+      "detail": "có 177"
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|strip_diacritics: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: data checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: csv checksum matches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: pinned model revision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: unique run identity",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: checksum jsonl khớp meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: đủ cột bắt buộc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: đủ số câu (175)",
+      "ok": true,
+      "detail": "có 175"
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: item_id không trùng",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: đúng tập câu của điều kiện",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: exact item to passage mapping",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: row config_id matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: row seed matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: row condition matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: row prompt_hash matches metadata",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: question_variant_hash khớp biến thể TV2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: answer khớp dữ liệu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: logp hữu hạn (không NaN/Inf)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: pred thuộc A-D",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: pred = argmax(logp)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: correct nhất quán",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: passage_id đúng split dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: split==dev",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: prompt_hash = prompt cố định",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "mixed_sensitive|seed=42|swap_adjacent: không câu nào bị cắt",
+      "ok": true,
+      "detail": "0 bị cắt"
+    },
+    {
       "check": "một prompt_hash duy nhất cho mọi lượt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "do not mix trial and production checkpoints",
       "ok": true,
       "detail": ""
     },
@@ -289,11 +3669,101 @@
   ],
   "runs": [
     {
+      "config_id": "clean_random",
+      "seed": 17,
+      "condition": "clean",
+      "n": 177,
+      "accuracy": 0.6497175141242938,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "clean_random",
+      "seed": 17,
+      "condition": "strip_diacritics",
+      "n": 177,
+      "accuracy": 0.6440677966101694,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "clean_random",
+      "seed": 17,
+      "condition": "swap_adjacent",
+      "n": 175,
+      "accuracy": 0.64,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "clean_random",
+      "seed": 2026,
+      "condition": "clean",
+      "n": 177,
+      "accuracy": 0.6497175141242938,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "clean_random",
+      "seed": 2026,
+      "condition": "strip_diacritics",
+      "n": 177,
+      "accuracy": 0.655367231638418,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "clean_random",
+      "seed": 2026,
+      "condition": "swap_adjacent",
+      "n": 175,
+      "accuracy": 0.6228571428571429,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "clean_random",
+      "seed": 42,
+      "condition": "clean",
+      "n": 177,
+      "accuracy": 0.632768361581921,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "clean_random",
+      "seed": 42,
+      "condition": "strip_diacritics",
+      "n": 177,
+      "accuracy": 0.6214689265536724,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "clean_random",
+      "seed": 42,
+      "condition": "swap_adjacent",
+      "n": 175,
+      "accuracy": 0.6285714285714286,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
       "config_id": "fp16",
       "seed": 0,
       "condition": "clean",
-      "n": 180,
-      "accuracy": 0.7166666666666667,
+      "n": 177,
+      "accuracy": 0.7175141242937854,
       "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
       "synthetic_run": false,
       "dtype": "float16"
@@ -302,8 +3772,8 @@
       "config_id": "fp16",
       "seed": 0,
       "condition": "strip_diacritics",
-      "n": 180,
-      "accuracy": 0.6888888888888889,
+      "n": 177,
+      "accuracy": 0.6892655367231638,
       "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
       "synthetic_run": false,
       "dtype": "float16"
@@ -312,12 +3782,436 @@
       "config_id": "fp16",
       "seed": 0,
       "condition": "swap_adjacent",
-      "n": 178,
-      "accuracy": 0.7247191011235955,
+      "n": 175,
+      "accuracy": 0.7257142857142858,
       "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
       "synthetic_run": false,
       "dtype": "float16"
+    },
+    {
+      "config_id": "mixed_random",
+      "seed": 17,
+      "condition": "clean",
+      "n": 177,
+      "accuracy": 0.672316384180791,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_random",
+      "seed": 17,
+      "condition": "strip_diacritics",
+      "n": 177,
+      "accuracy": 0.6271186440677966,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_random",
+      "seed": 17,
+      "condition": "swap_adjacent",
+      "n": 175,
+      "accuracy": 0.6514285714285715,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_random",
+      "seed": 2026,
+      "condition": "clean",
+      "n": 177,
+      "accuracy": 0.5988700564971752,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_random",
+      "seed": 2026,
+      "condition": "strip_diacritics",
+      "n": 177,
+      "accuracy": 0.5988700564971752,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_random",
+      "seed": 2026,
+      "condition": "swap_adjacent",
+      "n": 175,
+      "accuracy": 0.6171428571428571,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_random",
+      "seed": 42,
+      "condition": "clean",
+      "n": 177,
+      "accuracy": 0.6497175141242938,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_random",
+      "seed": 42,
+      "condition": "strip_diacritics",
+      "n": 177,
+      "accuracy": 0.672316384180791,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_random",
+      "seed": 42,
+      "condition": "swap_adjacent",
+      "n": 175,
+      "accuracy": 0.6685714285714286,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_sensitive",
+      "seed": 17,
+      "condition": "clean",
+      "n": 177,
+      "accuracy": 0.6384180790960452,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_sensitive",
+      "seed": 17,
+      "condition": "strip_diacritics",
+      "n": 177,
+      "accuracy": 0.615819209039548,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_sensitive",
+      "seed": 17,
+      "condition": "swap_adjacent",
+      "n": 175,
+      "accuracy": 0.64,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_sensitive",
+      "seed": 2026,
+      "condition": "clean",
+      "n": 177,
+      "accuracy": 0.655367231638418,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_sensitive",
+      "seed": 2026,
+      "condition": "strip_diacritics",
+      "n": 177,
+      "accuracy": 0.6440677966101694,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_sensitive",
+      "seed": 2026,
+      "condition": "swap_adjacent",
+      "n": 175,
+      "accuracy": 0.6571428571428571,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_sensitive",
+      "seed": 42,
+      "condition": "clean",
+      "n": 177,
+      "accuracy": 0.655367231638418,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_sensitive",
+      "seed": 42,
+      "condition": "strip_diacritics",
+      "n": 177,
+      "accuracy": 0.655367231638418,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
+    },
+    {
+      "config_id": "mixed_sensitive",
+      "seed": 42,
+      "condition": "swap_adjacent",
+      "n": 175,
+      "accuracy": 0.6342857142857142,
+      "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "synthetic_run": false,
+      "dtype": "bfloat16"
     }
   ],
-  "comparisons": []
+  "comparisons": [
+    {
+      "fp16": "fp16|clean",
+      "other": "clean_random|seed=17|clean",
+      "n": 177,
+      "acc_fp16": 0.7175141242937854,
+      "acc_other": 0.6497175141242938,
+      "pred_agreement": 0.7796610169491526,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|clean",
+      "other": "clean_random|seed=2026|clean",
+      "n": 177,
+      "acc_fp16": 0.7175141242937854,
+      "acc_other": 0.6497175141242938,
+      "pred_agreement": 0.7853107344632768,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|clean",
+      "other": "clean_random|seed=42|clean",
+      "n": 177,
+      "acc_fp16": 0.7175141242937854,
+      "acc_other": 0.632768361581921,
+      "pred_agreement": 0.807909604519774,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|clean",
+      "other": "mixed_random|seed=17|clean",
+      "n": 177,
+      "acc_fp16": 0.7175141242937854,
+      "acc_other": 0.672316384180791,
+      "pred_agreement": 0.7909604519774012,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|clean",
+      "other": "mixed_random|seed=2026|clean",
+      "n": 177,
+      "acc_fp16": 0.7175141242937854,
+      "acc_other": 0.5988700564971752,
+      "pred_agreement": 0.7796610169491526,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|clean",
+      "other": "mixed_random|seed=42|clean",
+      "n": 177,
+      "acc_fp16": 0.7175141242937854,
+      "acc_other": 0.6497175141242938,
+      "pred_agreement": 0.807909604519774,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|clean",
+      "other": "mixed_sensitive|seed=17|clean",
+      "n": 177,
+      "acc_fp16": 0.7175141242937854,
+      "acc_other": 0.6384180790960452,
+      "pred_agreement": 0.8022598870056498,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|clean",
+      "other": "mixed_sensitive|seed=2026|clean",
+      "n": 177,
+      "acc_fp16": 0.7175141242937854,
+      "acc_other": 0.655367231638418,
+      "pred_agreement": 0.7909604519774012,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|clean",
+      "other": "mixed_sensitive|seed=42|clean",
+      "n": 177,
+      "acc_fp16": 0.7175141242937854,
+      "acc_other": 0.655367231638418,
+      "pred_agreement": 0.768361581920904,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|strip_diacritics",
+      "other": "clean_random|seed=17|strip_diacritics",
+      "n": 177,
+      "acc_fp16": 0.6892655367231638,
+      "acc_other": 0.6440677966101694,
+      "pred_agreement": 0.7796610169491526,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|strip_diacritics",
+      "other": "clean_random|seed=2026|strip_diacritics",
+      "n": 177,
+      "acc_fp16": 0.6892655367231638,
+      "acc_other": 0.655367231638418,
+      "pred_agreement": 0.7796610169491526,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|strip_diacritics",
+      "other": "clean_random|seed=42|strip_diacritics",
+      "n": 177,
+      "acc_fp16": 0.6892655367231638,
+      "acc_other": 0.6214689265536724,
+      "pred_agreement": 0.7740112994350282,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|strip_diacritics",
+      "other": "mixed_random|seed=17|strip_diacritics",
+      "n": 177,
+      "acc_fp16": 0.6892655367231638,
+      "acc_other": 0.6271186440677966,
+      "pred_agreement": 0.7796610169491526,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|strip_diacritics",
+      "other": "mixed_random|seed=2026|strip_diacritics",
+      "n": 177,
+      "acc_fp16": 0.6892655367231638,
+      "acc_other": 0.5988700564971752,
+      "pred_agreement": 0.768361581920904,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|strip_diacritics",
+      "other": "mixed_random|seed=42|strip_diacritics",
+      "n": 177,
+      "acc_fp16": 0.6892655367231638,
+      "acc_other": 0.672316384180791,
+      "pred_agreement": 0.8022598870056498,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|strip_diacritics",
+      "other": "mixed_sensitive|seed=17|strip_diacritics",
+      "n": 177,
+      "acc_fp16": 0.6892655367231638,
+      "acc_other": 0.615819209039548,
+      "pred_agreement": 0.7909604519774012,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|strip_diacritics",
+      "other": "mixed_sensitive|seed=2026|strip_diacritics",
+      "n": 177,
+      "acc_fp16": 0.6892655367231638,
+      "acc_other": 0.6440677966101694,
+      "pred_agreement": 0.7966101694915254,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|strip_diacritics",
+      "other": "mixed_sensitive|seed=42|strip_diacritics",
+      "n": 177,
+      "acc_fp16": 0.6892655367231638,
+      "acc_other": 0.655367231638418,
+      "pred_agreement": 0.7796610169491526,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|swap_adjacent",
+      "other": "clean_random|seed=17|swap_adjacent",
+      "n": 175,
+      "acc_fp16": 0.7257142857142858,
+      "acc_other": 0.64,
+      "pred_agreement": 0.7257142857142858,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|swap_adjacent",
+      "other": "clean_random|seed=2026|swap_adjacent",
+      "n": 175,
+      "acc_fp16": 0.7257142857142858,
+      "acc_other": 0.6228571428571429,
+      "pred_agreement": 0.7428571428571429,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|swap_adjacent",
+      "other": "clean_random|seed=42|swap_adjacent",
+      "n": 175,
+      "acc_fp16": 0.7257142857142858,
+      "acc_other": 0.6285714285714286,
+      "pred_agreement": 0.7542857142857143,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|swap_adjacent",
+      "other": "mixed_random|seed=17|swap_adjacent",
+      "n": 175,
+      "acc_fp16": 0.7257142857142858,
+      "acc_other": 0.6514285714285715,
+      "pred_agreement": 0.7371428571428571,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|swap_adjacent",
+      "other": "mixed_random|seed=2026|swap_adjacent",
+      "n": 175,
+      "acc_fp16": 0.7257142857142858,
+      "acc_other": 0.6171428571428571,
+      "pred_agreement": 0.7542857142857143,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|swap_adjacent",
+      "other": "mixed_random|seed=42|swap_adjacent",
+      "n": 175,
+      "acc_fp16": 0.7257142857142858,
+      "acc_other": 0.6685714285714286,
+      "pred_agreement": 0.76,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|swap_adjacent",
+      "other": "mixed_sensitive|seed=17|swap_adjacent",
+      "n": 175,
+      "acc_fp16": 0.7257142857142858,
+      "acc_other": 0.64,
+      "pred_agreement": 0.7314285714285714,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|swap_adjacent",
+      "other": "mixed_sensitive|seed=2026|swap_adjacent",
+      "n": 175,
+      "acc_fp16": 0.7257142857142858,
+      "acc_other": 0.6571428571428571,
+      "pred_agreement": 0.7428571428571429,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    },
+    {
+      "fp16": "fp16|swap_adjacent",
+      "other": "mixed_sensitive|seed=42|swap_adjacent",
+      "n": 175,
+      "acc_fp16": 0.7257142857142858,
+      "acc_other": 0.6342857142857142,
+      "pred_agreement": 0.7257142857142858,
+      "note": "kiểm tra đường ống, KHÔNG phải kết quả khoa học"
+    }
+  ]
 }

@@ -1,5 +1,7 @@
 # Sanity Check FP16 trên tập DEV
 
+> **Bản ghi lịch sử tuần 1.** Số liệu bên dưới thuộc lượt FP16 gốc trước phân xử (`180/180/178`, `pending_independent_review`). Xem kết quả 30 lượt trên bản dữ liệu đã khóa (`177/177/175`, `frozen`) tại [week2_run_quality.md](week2_run_quality.md) và [week2_dev_bootstrap.md](week2_dev_bootstrap.md).
+
 - Model: `Qwen/Qwen2.5-1.5B-Instruct` (`989aa7980e4cf806f80c7fef2b1adb7bc71aa306`)
 - `prompt_hash`: `2b98245bfc0132df6f332873a088ed49d2c5884ee4757d9c2ba97e5d05a1975d`
 - Dữ liệu TV2: bản v1 (`pending_independent_review`, chưa khóa — sẽ chạy lại khi TV2 đóng băng)

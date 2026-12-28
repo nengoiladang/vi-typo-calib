@@ -131,7 +131,7 @@ def render_md(rep: dict) -> str:
     return "".join(md)
 
 
-def main() -> None:
+def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config_id", default="fp16")
     ap.add_argument("--checkpoint", default=None)
@@ -142,7 +142,7 @@ def main() -> None:
     ap.add_argument("--max_new_tokens", type=int, default=None, help="override forced-mode max_new_tokens")
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--out-dir", default=None)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     cfg = load_config(args.config)
     b = cfg["benchmark"]
     forced_min = b["forced_new_tokens"] if args.min_new_tokens is None else args.min_new_tokens
@@ -171,6 +171,10 @@ def main() -> None:
                           max_new=forced_max, device=device)}
     from eval.src.run_eval import library_versions
     rep = {"config_id": args.config_id, "model_id": meta["model_id"], "model_revision": meta["model_revision"],
+           "quant_run_id": meta.get("quant_run_id"), "calibration_seed": meta.get("calibration_seed"),
+           "checkpoint_files_sha256": meta.get("checkpoint_files_sha256"), "trial_run": meta.get("trial_run"),
+           "chat_template_sha256": meta.get("chat_template_sha256"),
+           "tokenizer_vocab_sha256": meta.get("tokenizer_vocab_sha256"),
            "checkpoint_path": meta["checkpoint_path"], "backend": meta["backend"], "dtype": meta["dtype"],
            "quantization_config": meta["quantization_config"], "device": device,
            "gpu": torch.cuda.get_device_name(device) if use_cuda else "CPU", "synthetic_run": meta["synthetic_run"],

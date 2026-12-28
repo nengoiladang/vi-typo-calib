@@ -55,8 +55,12 @@ def discover_completed_runs(
 ) -> tuple[dict[tuple[str, int, str], pd.DataFrame], dict[tuple[str, int, str], dict[str, Any]], dict[str, list[dict]]]:
     """Load and validate completed per-item tables for `split`, keyed by (config_id, seed, condition)."""
     ev = cfg["evaluation"]
-    if split == "test" and not ev.get("allow_test_eval", False):
-        raise PermissionError("TEST split is locked (allow_test_eval=false). Statistics run on dev until Week 3.")
+    if split == "test":
+        if ev.get("allow_test_eval") is not True or ev.get("active_split") != "test":
+            raise PermissionError("TEST split is locked in the evaluation configuration.")
+        policy = json.loads((ROOT / "configs/day14_protocol.json").read_bytes())
+        if policy.get("test_authorized") is not True:
+            raise PermissionError("Team authorization is missing.")
 
     expected_by_cond = {cond: load_split(parquet_path, split, cond) for cond in CONDITIONS}
     expected_prompt_hash = compute_prompt_hash(cfg)
@@ -405,6 +409,11 @@ def run_bootstrap_analysis(
     tir, tir_sha = None, None
     if split == "dev" and not include_smoke:
         tir, tir_sha = read_dev_tir(ROOT / cfg["data"]["tv2_dir"], expected_by_cond)
+    elif split == "test" and not include_smoke:
+        # Share TV1/TV2's pinned, question-only tokenizer. Never substitute dev counts.
+        from scripts.tv1_week3 import question_features
+        features, tir_sha = question_features(split, expected_by_cond)
+        tir = features["tir"]
     passages = {it["passage_id"] for group in expected_by_cond.values() for it in group}
     paired = paired_analysis(tables, expected_by_cond, draw_cluster_weights(len(passages), n_boot, boot_seed),
                              fp16_seed, target_seeds, tir, paired_csv)
@@ -673,7 +682,7 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     ap.add_argument("--dataset", default=None)
     ap.add_argument("--results-dir", default=None)
     ap.add_argument("--split", default="dev", choices=["dev", "test"])
-    ap.add_argument("--allow-test", action="store_true")
+    ap.add_argument("--allow-test", "--allow_test", action="store_true")
     ap.add_argument("--n-boot", type=int, default=N_BOOT)
     ap.add_argument("--boot-seed", type=int, default=BOOT_SEED)
     ap.add_argument("--seeds", type=int, nargs="+", default=None)
@@ -686,8 +695,9 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     args = ap.parse_args(argv)
 
     cfg = load_config(args.config)
-    if args.split == "test" and not (cfg["evaluation"].get("allow_test_eval", False) and args.allow_test):
-        raise PermissionError("TEST split is locked until Week 3 (requires allow_test_eval=true and --allow-test).")
+    if args.split == "test":
+        from eval.src.week3 import preflight
+        preflight(cfg, "test", args.allow_test)
 
     default_res = ROOT / cfg["paths"]["per_item"]
     if args.results_dir is not None:
