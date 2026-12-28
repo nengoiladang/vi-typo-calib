@@ -1,0 +1,15 @@
+split,condition,n_items,hypothesis,metric,scope,primary,unit,point,ci95_low,ci95_high,sample_sd,ci_sign,evidence,undefined_draws
+test,strip_diacritics,709.0,H1a,F_margin_drop,test,False,nat,0.31737041155855467,0.2019658012415577,0.43701722277716915,,positive,supports,0
+test,strip_diacritics,709.0,H1b,spearman,test,False,rho,-0.03836061664967503,-0.11227678722413566,0.03611484253606607,,includes_zero,inconclusive,0
+test,strip_diacritics,709.0,H2,D_C_minus_D_F,test,False,pp,2.0216267042783302,-3.700743415417188e-15,4.037701053523779,1.0586112129005847,includes_zero,inconclusive,0
+test,strip_diacritics,709.0,,D_C_minus_D_R,test,False,pp,1.081335213916316,-0.04701623463726443,2.215935879302215,1.131284383217291,includes_zero,,0
+test,strip_diacritics,709.0,,G_T,test,False,pp,-0.5171603196991059,-1.7520187181645497,0.7480656931186863,1.0203354214485505,includes_zero,,0
+test,strip_diacritics,709.0,,B_T,test,False,pp,-0.09402914903620108,-1.1940909699067555,1.0921177587844242,0.7237801748162102,includes_zero,,0
+test,swap_adjacent,703.0,,F_margin_drop,test,False,nat,0.38582412062725735,0.2701032828534346,0.5185661742250156,,positive,,0
+test,swap_adjacent,703.0,H1b,spearman,test,False,rho,-0.0008575825571615293,-0.07707143723779354,0.07304998290127035,,includes_zero,inconclusive,0
+test,swap_adjacent,703.0,H2,D_C_minus_D_F,test,False,pp,-0.33191085822664723,-2.2705314009661874,1.5195223754424896,0.4572617715027424,includes_zero,inconclusive,0
+test,swap_adjacent,703.0,,D_C_minus_D_R,test,False,pp,-0.09483167377904259,-1.2025446454637232,1.032900269506091,0.8088535850749997,includes_zero,,0
+test,swap_adjacent,703.0,,G_T,test,False,pp,0.6164058795637712,-0.48105276366145666,1.7241999503845185,1.2828591046437876,includes_zero,,0
+test,swap_adjacent,703.0,,B_T,test,False,pp,1.1379800853485,-0.14125294089403143,2.4460973594006146,0.6518599850577251,includes_zero,,0
+test,clean,711.0,,S_minus_R,test,False,pp,-0.5157055789967182,-1.7815283638068447,0.7438400743840075,1.630130206349152,includes_zero,,0
+test,both_noises,,H3,G,test,True,pp,0.049622779932332696,-0.9126021883296384,1.0049472771831058,1.1121214577290421,includes_zero,inconclusive,0

@@ -5,6 +5,31 @@ Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho l�
 
 [Nhóm đã chốt phương pháp](eval/qa/day14_team_decision.md) và [cấu hình chung](configs/day14_protocol.json), gồm INV/DIR trên F, C17, R17 và S17. **Đã mở test cho phiên Kaggle tuần 3** theo [quyết định riêng](configs/week3_test.json). Dữ liệu sau phân xử và 30 lượt dev giữ nguyên.
 
+## TV4 — tuần 3
+
+**Đã nghiệm thu S17 trên test ngày 28/12/2026.** [Kết quả đối chiếu](eval/results/week3/summary.json) ghi nhận phiên Tesla T4 chấm mới 711 câu chuẩn, 709 câu mất dấu và 703 câu đảo ký tự. Cả 2.123 đáp án và 8.492 điểm log-xác suất khớp chính xác với TV3. Lượt kiểm chứng được giữ riêng, không tính thêm vào 30 lượt test.
+
+[Bảng chuyển đáp án](eval/results/week3/paired_transitions.csv) · [Hiệu số và khoảng tin cậy](eval/results/week3/effects.csv) · [Độ chính xác](eval/results/week3/figures/fig1_accuracy_by_condition__test.png) · [Chênh lệch](eval/results/week3/figures/fig2_method_contrasts_ci95__test.png) · [Chi phí](eval/results/week3/figures/fig3_cost_and_resources__dev.png).
+
+### Tái lập phiên S17 trên Kaggle khi cần
+
+1. Import [notebook TV4](eval/notebooks/tv4_week3_replay.ipynb) vào **phiên mới, riêng tư**, bật Internet và GPU T4.
+2. Tạo Dataset riêng tư từ `dist/vi-typo-calib-tv4-week3.zip`, rồi **Add Input**. Notebook nhận ZIP gốc hoặc thư mục đã giải nén. Gói có nhãn test và mã chấm. Dự đoán TV3 được giữ ở máy để so sau.
+3. Gắn **Output TV3 tuần 2** chứa `mixed_sensitive.seed-17/run_meta.json` và `mixed_sensitive.seed-17/checkpoint/`, gồm tokenizer và trọng số. Chỉ cần S17. ZIP báo cáo và hai ZIP tuần 3 đều thiếu trọng số.
+4. Chọn **Save Version → Save & Run All**. Lần kiểm chứng mất 972,398 giây chấm, chưa gồm cài đặt và nạp mô hình. Tải `tv4_week3_replay.zip` từ Output. Nếu bị ngắt, bắt đầu lại trong phiên mới.
+
+### Đối chiếu trên CPU
+
+Từ thư mục gốc dự án, giữ ba ZIP gốc TV3 ở đúng vị trí trong [hướng dẫn TV3](docs/tv3_week3.md) và tokenizer tại `.cache/raw/tokenizer.json`. Dùng Python của dự án có matplotlib. Lệnh sau nhận ZIP Kaggle, kiểm lại điểm và đóng gói bằng chứng.
+
+```powershell
+python -X utf8 eval/scripts/tv4_week3.py --allow_test --replay "$HOME/Downloads/tv4_week3_replay.zip"
+```
+
+Để kiểm lại từ bản đã lưu ở `outputs/week3/tv4/tv4_week3_replay.zip`, bỏ `--replay` và đường dẫn. Trạng thái `replay.status` chỉ đạt `verified` khi kết quả đến từ lượt chấm mới, đủ ID đúng thứ tự, không đổi đáp án và sai lệch tuyệt đối lớn nhất của điểm log-xác suất không vượt 0,01.
+
+Gói riêng tư `dist/tv4_week3_handoff.zip` chứa kết quả chấm lại ở `test/tv4_week3_replay.zip` cùng hai ZIP TV3 gốc. Mở `outputs/week3/tv3/tv3_week3_test.zip` bên trong để lấy dự đoán từng câu ở `per_item/`. Bảng 14.120 cặp ở `test/pairs__test.csv`. Các cột tỷ lệ ở [bảng ghép cặp](eval/results/week3/paired_transitions.csv) dùng thang 0–1. Bảng hiệu số ghi đơn vị ở cột `unit`, trong đó `pp` là điểm phần trăm. Để tạo lại Input TV4 trong cùng bản mã, chạy `python -X utf8 eval/scripts/build_tv4_week3.py`.
+
 ## TV3 — tuần 3
 
 [Notebook test và benchmark](notebooks/tv3_week3_test_kaggle.ipynb) · [Cách chạy và kiểm tra kết quả](docs/tv3_week3.md) · [Chín checkpoint](data/tv3/week3/checkpoints.csv)
