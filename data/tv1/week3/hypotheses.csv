@@ -1,0 +1,7 @@
+hypothesis,condition,metric,evidence,interpretation
+H1a,strip_diacritics,F_margin_drop,supports,Mất dấu làm giảm biên trung bình của nhãn đúng ở F. Khoảng tin cậy nằm trên 0.
+H1b,strip_diacritics,spearman,inconclusive,Chưa xác định được tương quan thuận giữa TIR và mức giảm biên F khi mất dấu.
+H1b,swap_adjacent,spearman,inconclusive,Chưa xác định được tương quan thuận khi đảo ký tự. TIR chỉ đo số token.
+H2,strip_diacritics,D_C_minus_D_F,inconclusive,Ước lượng mức giảm ở C lớn hơn ở F nhưng cận dưới chạm 0. Khác biệt còn bao gồm BF16 so với FP16.
+H2,swap_adjacent,D_C_minus_D_F,inconclusive,Ước lượng âm và khoảng tin cậy chứa 0. Chưa có bằng chứng C giảm nhiều hơn F.
+H3,both_noises,G,inconclusive,Chưa đủ bằng chứng S tốt hơn R trên hai lỗi với ba seed. Khoảng tin cậy chứa 0 cũng chưa chứng minh tương đương.

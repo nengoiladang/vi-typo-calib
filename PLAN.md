@@ -8,6 +8,8 @@ Khi câu hỏi tiếng Việt bị mất dấu hoặc đảo ký tự, liệu m�
 
 > **Cập nhật ngày 28/12/2026** · [TV3](docs/tv3_week2.md) đã chạy 9 checkpoint và CT08. [TV4](docs/tv4_week2.md) đã hoàn tất 30 lượt dev, ghép cặp, bootstrap và kiểm chứng S17. [Cổng ngày 14](eval/qa/day14_protocol_freeze.md) đạt 6/6 kiểm tra kỹ thuật. [Giao thức chung](eval/qa/day14_team_decision.md) đã chốt, gồm INV/DIR. Nhóm dùng [kết quả phân xử ngày 27/12](docs/tv2_week2.md). **[TV3 tuần 3](docs/tv3_week3.md) đã hoàn tất 30 lượt test, 320 dự đoán INV/DIR và benchmark 4 bản trên T4.** [TV4 đã kiểm chứng lại S17](eval/results/week3/summary.json) trên cả ba điều kiện test, khớp toàn bộ đáp án và điểm log-xác suất.
 
+**Đã hoàn tất phần kỹ thuật ngày 20.** [Bảng kiểm cuối](eval/qa/week3_checks.json) và [nhật ký đối chiếu](eval/qa/cross_check_log.md) truy từ kết luận về dự đoán và log. [Mục 7.3](#73-danh-sách-bàn-giao-ngày-20) ghi cách tái lập bằng CPU. Việc nghiệm thu slide và báo cáo nằm ngoài lần kiểm tra này.
+
 Mục 1 lưu số liệu lịch sử tại thời điểm bàn giao tuần 1. Dùng [thống kê hiện hành](eval/data/split_summary.json) cho các lượt tuần 2–3.
 
 ## 1. Kết quả tuần 1 và việc cần hoàn tất
@@ -388,12 +390,31 @@ Các lượt AWQ chỉ dùng kho hiệu chuẩn đã kiểm tra, có thể chạ
 
 ### 7.3. Danh sách bàn giao ngày 20
 
-- [ ] **TV1** bàn giao câu hỏi, lý thuyết có nguồn, mã chấm và chọn mẫu, bảng điểm, manifest và kết luận theo từng giả thuyết. Trình bày CT08 hoặc ghi rõ lý do chưa chạy.
-- [ ] **TV2** bàn giao nguồn, giấy phép, quy tắc chia và tạo nhiễu, các phiếu, nhật ký phân xử, phiên bản chốt, số cặp hợp lệ và ví dụ tiếng Việt.
+- [x] **TV1** đã đối chiếu [câu hỏi và phương pháp](docs/tv1_week1.md), [nguồn](data/tv1/references.bib), [mã chấm](vi_typo_calib/scoring.py) và [bộ chọn](vi_typo_calib/selection.py). Gói riêng chứa bảng điểm 1.000 đoạn và 9 manifest đã tái tạo, mỗi bản 65.536 token. Đã ghép [kết luận H1a–H3](data/tv1/week3/hypotheses.csv) với [ước lượng và khoảng tin cậy](eval/results/week3/effects.csv), rà [ví dụ R17/S17](data/tv1/week3/rs17_examples.csv) và tính lại [18 so sánh CT08 trên dev](eval/results/week3/ct08_dev.csv).
+- [x] **TV2** đã kiểm [nguồn, giấy phép, cách chia và tạo lỗi](docs/tv2_week3.md), [phiếu TV1](data/tv2/review_tv1.csv), [phiếu TV2](data/tv2/review_tv2.csv), [phân xử](data/tv2/adjudication.json) và [dữ liệu đã khóa](data/tv2/version.json). Đã tái tạo biến thể cho 720 câu test gốc, đối chiếu [711 câu chuẩn, 709 cặp mất dấu và 703 cặp đảo](data/tv2/week3/test_summary.json). Có [96 ghi chú theo cặp](data/tv2/week3/test_observations.csv) cho 80 câu F đổi đáp án. Giữ nguyên nhãn và mẫu số.
 - [x] **TV3** đã đóng gói [môi trường, lệnh chạy, log tài nguyên, hướng dẫn khôi phục và minh họa](docs/tv3_week3.md). [Bảng 9 checkpoint](data/tv3/week3/checkpoints.csv) ghi đường dẫn trong Output Kaggle tuần 2 và mã kiểm tra trọng số.
 - [x] **TV4** đã đóng gói dự đoán từng câu, [mã phân tích](eval/scripts/tv4_week3.py), [bảng chuyển đáp án](eval/results/week3/paired_transitions.csv), [kết quả ghép cặp](eval/results/week3/effects.csv) và [ba biểu đồ](eval/results/week3/figures/) về độ chính xác theo lỗi, chênh lệch kèm khoảng tin cậy và chi phí.
 - [x] **TV4** đã nạp lại S17 trong [phiên Kaggle riêng](eval/notebooks/tv4_week3_replay.ipynb) theo kế hoạch ngày 18. [Đối chiếu trên CPU](eval/results/week3/summary.json) khớp 2.123/2.123 đáp án và 8.492/8.492 điểm log-xác suất. Sai lệch tuyệt đối lớn nhất bằng 0, dưới ngưỡng 0,01.
-- [ ] **Cả nhóm** kiểm tra có thể truy từ từng kết luận về dự đoán hoặc log, xác nhận thành viên khác đã tái lập đánh giá một checkpoint. Báo cáo và 11 slide thống nhất về đơn vị, phạm vi và giới hạn.
+- [x] **Cả nhóm** đã đối chiếu 10 bảng tuần 3, 14.120 dòng ghép cặp, 732 kiểm tra QA và lượt S17 của TV4 với TV3. [Bằng chứng](eval/results/week3/summary.json) xác nhận hai lượt chạy riêng. Nhật ký không ghi danh tính người trực tiếp vận hành lượt TV4.
+
+### 7.4. Kết quả đối chiếu và cách tái lập
+
+| Giả thuyết | Kết quả test | Diễn giải |
+|---|---|---|
+| H1a | Biên nhãn đúng của F giảm 0,317 nat khi mất dấu, CI 95% [0,202, 0,437]. | Có bằng chứng ủng hộ H1a. |
+| H1b | Spearman lần lượt −0,0384 và −0,0009 cho mất dấu và đảo ký tự. | Cả hai khoảng chứa 0. Chưa xác định được liên hệ thuận. |
+| H2 | Chênh lệch mức giảm C trừ F lần lượt +2,02 và −0,33 điểm phần trăm. | Khoảng mất dấu chạm 0, khoảng đảo ký tự chứa 0. Chưa đủ bằng chứng. F chạy FP16 và các bản AWQ chạy BF16. |
+| H3 | G = +0,05 điểm phần trăm, CI 95% [−0,91, +1,00]. Trên 711 câu chuẩn, S trừ R bằng −0,52 điểm phần trăm. | Chưa chứng minh được lợi thế của S hay sự tương đương giữa hai cách chọn. |
+
+Ở seed 17, mất dấu có 25 câu chỉ R đúng và 25 câu chỉ S đúng. Với đảo ký tự, hai số là 21 và 34. Trong 105 cặp này, 53 cặp đã có cùng bên thắng trên câu chuẩn. Khi xét cả ba seed, bên thắng đảo chiều ở 17 cặp mất dấu và 33 cặp đảo ký tự. Vì vậy cần đọc [từng seed](eval/results/week3/rs_comparison.csv) cùng với G. CT08 cho chênh lệch cosine dương ở cả 18 phép đo dev. Chỉ số mô tả này chưa giải thích được độ chính xác trên test.
+
+**Tái lập trên CPU.** Giải nén `dist/week3_handoff.zip` vào thư mục trống, giữ cả `.cache/`, rồi chạy lệnh sau trong môi trường Python của dự án. [Hướng dẫn](README.md#bàn-giao-kỹ-thuật-tuần-3) liệt kê đầu vào khi chạy từ repo.
+
+```powershell
+python -X utf8 scripts/close_week3.py --allow_test
+```
+
+Các gói riêng tư trong `dist/` gồm `tv1_week3_dev.zip` cho dev, `tv1_week3_handoff.zip` và `tv2_week3_handoff.zip` cho từng phần, `week3_handoff.zip` cho cả nhóm. Có nhãn test và dự đoán chi tiết trong gói chung. Giữ trọng số tại Output Kaggle tuần 2. Lần chạy F bị gián đoạn sau 672 câu chuẩn. [Log](data/tv3/week3/inference.csv) chỉ tính thời gian 39 câu cuối của lượt đó, đủ 711 dự đoán để tính điểm.
 
 ## 8. Tài liệu và khóa trích dẫn
 

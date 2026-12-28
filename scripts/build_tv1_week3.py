@@ -22,11 +22,11 @@ from vi_typo_calib.data import file_digest, write_json
 from vi_typo_calib.scoring import load_score_run, write_score_csv
 
 
-DEV_FILES = (
+ANALYSIS_FILES = (
     "summary.json", "effects.csv", "rs_comparison.csv", "rs_pairs.csv",
     "rs17_disagreements.csv", "rs_by_item.csv", "rs_transitions.csv",
-    "calibration_dev.csv", "ct08_dev.csv",
 )
+DEV_FILES = ANALYSIS_FILES + ("calibration_dev.csv", "ct08_dev.csv")
 SOURCE_FILES = (
     "configs/day14_protocol.json", "configs/tv1_week1.json", "configs/tv1_week2.json",
     "data/tv1/references.bib", "data/tv2/week2_manifest_refs.json", "quant/config/awq_w4a16.json",
@@ -79,7 +79,34 @@ def calibration_files(run_root, output):
     return files
 
 
-def write_archive(destination, files):
+# The accepted Kaggle inputs used a mixed Windows checkout. Only these source
+# files were CRLF. Reproduce their bytes before hashing, never normalize logs,
+# model data, prediction rows, frozen releases, or a received SHA256SUMS.
+KAGGLE_CRLF = frozenset({
+    "eval/__init__.py", "eval/config/eval.yaml", "eval/src/__init__.py",
+    "eval/src/bench.py", "eval/src/data_belebele.py", "eval/src/prompt.py",
+    "eval/src/qa_checks.py", "eval/src/run_eval.py", "eval/src/scoring.py",
+    "eval/src/stats_bootstrap.py", "quant/__init__.py", "quant/checkpoint.py",
+    "quant/config/awq_w4a16.json", "requirements-kaggle.txt", "requirements-tv3-kaggle.txt",
+    "vi_typo_calib/data.py", "vi_typo_calib/noise.py", "vi_typo_calib/review.py",
+    "vi_typo_calib/week1.py",
+})
+
+
+def archive_bytes(name, path, *, kaggle_input=False):
+    data = path.read_bytes()
+    if (name.endswith((".py", ".ipynb", ".md", ".bib"))
+            or name == "eval/qa/label_check_20.csv"
+            or name in ("requirements-kaggle.txt", "requirements-tv3-kaggle.txt", "pyproject.toml")
+            or name.startswith(("configs/", "quant/config/", "eval/config/"))
+            or name in ("data/tv1/behavioral.jsonl", "data/tv3/behavioral.jsonl", "data/tv4/behavioral.jsonl")):
+        data = data.replace(b"\r\n", b"\n")
+        if kaggle_input and name in KAGGLE_CRLF:
+            data = data.replace(b"\n", b"\r\n")
+    return data
+
+
+def write_archive(destination, files, *, kaggle_input=False):
     """Reproducible entries and per-file digests. Publish only after reading the ZIP back."""
     destination.parent.mkdir(parents=True, exist_ok=True)
     temp = destination.with_name(f"{destination.name}.{uuid4().hex}.tmp")
@@ -87,7 +114,7 @@ def write_archive(destination, files):
         sums = []
         with ZipFile(temp, "w") as z:
             for name, path in sorted(files.items()):
-                data = path.read_bytes()
+                data = archive_bytes(name, path, kaggle_input=kaggle_input)
                 sums.append(f"{hashlib.sha256(data).hexdigest()}  {name}\n")
                 z.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
             z.writestr(ZipInfo("SHA256SUMS"), "".join(sums))
@@ -113,6 +140,7 @@ def build(destination, run_root=ROOT / "outputs/week1", output=ROOT / "outputs/w
     files.update({f"outputs/week3/tv1/dev/{name}": output / "dev" / name for name in DEV_FILES})
     write_archive(destination, files)
     print(f"Verified {len(files)} files in {destination} (SHA-256 {file_digest(destination)})")
+    return files
 
 
 if __name__ == "__main__":

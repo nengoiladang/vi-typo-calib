@@ -1,0 +1,268 @@
+{
+  "split": "test",
+  "audit": {
+    "status": "frozen",
+    "active_counts": {
+      "dev": {
+        "clean": 177,
+        "strip_diacritics": 177,
+        "swap_adjacent": 175
+      },
+      "test": {
+        "clean": 711,
+        "strip_diacritics": 709,
+        "swap_adjacent": 703
+      }
+    },
+    "common_ids": {
+      "dev": 175,
+      "test": 701
+    },
+    "passage_overlap": 0,
+    "edits": {
+      "calibration": {
+        "strip_diacritics": {
+          "eligible": 164965,
+          "changed": 16556,
+          "rate": 0.10036068256902979
+        },
+        "swap_adjacent": {
+          "eligible": 79897,
+          "changed": 4029,
+          "rate": 0.05042742531008674
+        }
+      },
+      "dev_raw": {
+        "strip_diacritics": {
+          "eligible": 2207,
+          "changed": 228,
+          "rate": 0.10330765745355687
+        },
+        "swap_adjacent": {
+          "eligible": 1022,
+          "changed": 178,
+          "rate": 0.17416829745596868
+        }
+      },
+      "test_raw": {
+        "strip_diacritics": {
+          "eligible": 9102,
+          "changed": 968,
+          "rate": 0.10635025269171611
+        },
+        "swap_adjacent": {
+          "eligible": 4141,
+          "changed": 712,
+          "rate": 0.17193914513402558
+        }
+      }
+    },
+    "excluded_questions": 12,
+    "excluded_pairs": 2,
+    "missing_pairs": 10,
+    "version_sha256": "4f6fe4759c57dc193bab8dfd8b8992ac8e53195a0fe80854c191c2d0f7f8b0da",
+    "active_sha256": "9d9654e4467b73c0a858a2a636ec174e1dcb7306c564fa4e9001e71aab620bde",
+    "parquet_sha256": "1a4acbe69b3dfe3f38840d056b52666804d5ea49353c664835148424d333d267",
+    "behavioral": {
+      "groups": 20,
+      "inputs": 80,
+      "missing_members": [],
+      "labels": {
+        "D": 20,
+        "B": 20,
+        "A": 20,
+        "C": 20
+      },
+      "balanced": true,
+      "groups_digest": "7dc118789e564c815830af2d4e2a14995e035344873af60341c8c85e5617a9fc"
+    },
+    "review": {
+      "agreement": {
+        "all": {
+          "pairs": 100,
+          "same": 90,
+          "rate": 0.9
+        },
+        "strip_diacritics": {
+          "pairs": 50,
+          "same": 44,
+          "rate": 0.88
+        },
+        "swap_adjacent": {
+          "pairs": 50,
+          "same": 46,
+          "rate": 0.92
+        }
+      },
+      "adjudicated": {
+        "keep": 87,
+        "exclude": 13
+      },
+      "independent": false
+    },
+    "release_date": "2026-12-27",
+    "calibration": {
+      "strip_diacritics": {
+        "prefixes": 1000,
+        "mean_tir": 0.01780974105719526,
+        "median_tir": 0.017778128950695322
+      },
+      "swap_adjacent": {
+        "prefixes": 1000,
+        "mean_tir": 0.01885338396954095,
+        "median_tir": 0.018421052631578946
+      }
+    }
+  },
+  "replayed_questions": 720,
+  "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "runs": 30,
+  "predictions": 21230,
+  "pairs": 14120,
+  "fp16": {
+    "strip_diacritics": {
+      "pairs": 709,
+      "passages": 389,
+      "clean_correct": 513,
+      "noisy_correct": 507,
+      "same": 659,
+      "lost": 22,
+      "gained": 16,
+      "other_wrong": 12,
+      "margin_down_same": 423,
+      "edits": 952,
+      "mean_tir": 0.026155272553285654,
+      "median_tir": 0.0,
+      "margin_drop": {
+        "point": 0.31737041155855467,
+        "ci95_low": 0.2019658012415577,
+        "ci95_high": 0.43701722277716915,
+        "undefined_draws": 0
+      },
+      "spearman": {
+        "point": -0.03836061664967503,
+        "ci95_low": -0.11227678722413566,
+        "ci95_high": 0.03611484253606607,
+        "undefined_draws": 0
+      },
+      "token_count": {
+        "fewer": {
+          "pairs": 10,
+          "passages": 10,
+          "clean_correct": 8,
+          "noisy_correct": 9,
+          "same": 9,
+          "lost": 0,
+          "gained": 1,
+          "other_wrong": 0,
+          "margin_down_same": 7
+        },
+        "same": {
+          "pairs": 352,
+          "passages": 268,
+          "clean_correct": 254,
+          "noisy_correct": 252,
+          "same": 329,
+          "lost": 10,
+          "gained": 8,
+          "other_wrong": 5,
+          "margin_down_same": 218
+        },
+        "more": {
+          "pairs": 347,
+          "passages": 270,
+          "clean_correct": 251,
+          "noisy_correct": 246,
+          "same": 321,
+          "lost": 12,
+          "gained": 7,
+          "other_wrong": 7,
+          "margin_down_same": 198
+        }
+      },
+      "multiple_forms": {
+        "pairs": 571,
+        "passages": 356,
+        "clean_correct": 406,
+        "noisy_correct": 402,
+        "same": 529,
+        "lost": 17,
+        "gained": 13,
+        "other_wrong": 12,
+        "margin_down_same": 335
+      },
+      "single_form": {
+        "pairs": 138,
+        "passages": 121,
+        "clean_correct": 107,
+        "noisy_correct": 105,
+        "same": 130,
+        "lost": 5,
+        "gained": 3,
+        "other_wrong": 0,
+        "margin_down_same": 88
+      }
+    },
+    "swap_adjacent": {
+      "pairs": 703,
+      "passages": 388,
+      "clean_correct": 510,
+      "noisy_correct": 487,
+      "same": 657,
+      "lost": 26,
+      "gained": 3,
+      "other_wrong": 17,
+      "margin_down_same": 404,
+      "edits": 703,
+      "mean_tir": 0.09039223518944045,
+      "median_tir": 0.08,
+      "margin_drop": {
+        "point": 0.38582412062725735,
+        "ci95_low": 0.2701032828534346,
+        "ci95_high": 0.5185661742250156,
+        "undefined_draws": 0
+      },
+      "spearman": {
+        "point": -0.0008575825571615293,
+        "ci95_low": -0.07707143723779354,
+        "ci95_high": 0.07304998290127035,
+        "undefined_draws": 0
+      },
+      "token_count": {
+        "fewer": {
+          "pairs": 1,
+          "passages": 1,
+          "clean_correct": 0,
+          "noisy_correct": 0,
+          "same": 1,
+          "lost": 0,
+          "gained": 0,
+          "other_wrong": 0,
+          "margin_down_same": 1
+        },
+        "same": {
+          "pairs": 34,
+          "passages": 31,
+          "clean_correct": 26,
+          "noisy_correct": 26,
+          "same": 32,
+          "lost": 1,
+          "gained": 1,
+          "other_wrong": 0,
+          "margin_down_same": 22
+        },
+        "more": {
+          "pairs": 668,
+          "passages": 383,
+          "clean_correct": 484,
+          "noisy_correct": 461,
+          "same": 624,
+          "lost": 25,
+          "gained": 2,
+          "other_wrong": 17,
+          "margin_down_same": 381
+        }
+      }
+    }
+  }
+}

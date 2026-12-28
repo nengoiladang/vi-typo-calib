@@ -52,7 +52,7 @@ def build(dest=INPUT, stage=WORK / "input"):
                   replay.read(ROOT / "data/tv2/version.json")["sha256"]})
     paths["eval/config/eval_test.yaml"] = stage / "eval_test.yaml"
     paths[replay.MARKER] = stage / replay.MARKER
-    write_archive(dest, paths)
+    write_archive(dest, paths, kaggle_input=True)
     with ZipFile(dest) as z:
         print("SHA256SUMS", hashlib.sha256(z.read("SHA256SUMS")).hexdigest())
     print(dest, file_digest(dest))

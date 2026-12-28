@@ -1,0 +1,81 @@
+{
+  "protocol": "day14-v2",
+  "test": {
+    "runs": 30,
+    "predictions": 21230,
+    "behavioral_predictions": 320,
+    "qa_checks": 732,
+    "common_ids": 701,
+    "stage": "S2026",
+    "archive_sha256": "52aa44ffe911a666c7147363da9a2648536023b3df38fa65d91eb82c4cac8ec4"
+  },
+  "paired_rows": 14120,
+  "review": {
+    "rs17_disagreements": 105,
+    "rs17_examples": 4,
+    "winner_reversed": {
+      "strip_diacritics": 17,
+      "swap_adjacent": 33
+    },
+    "fp16_changes": 96,
+    "unique_questions": 80,
+    "source_caveats": 17,
+    "caveat_questions": 15,
+    "post_test_exclusions": 0
+  },
+  "bootstrap": {
+    "method": "paired_cluster_bootstrap_by_passage_id",
+    "n_boot": 5000,
+    "seed": 2026,
+    "confidence_level": 0.95,
+    "ci_type": "percentile_2.5_97.5"
+  },
+  "replay": {
+    "checkpoint": "S17",
+    "status": "verified",
+    "predictions": 2123,
+    "scores": 8492,
+    "changed": 0,
+    "max_error": 0.0
+  },
+  "sources": {
+    "vi-typo-calib-tv3-week3-test.zip": "f16939ccd0a78019455981e8c8eaa63b1677aff9f3ed36bfae4980afd27a4cd9",
+    "tv3_week3_test.zip": "52aa44ffe911a666c7147363da9a2648536023b3df38fa65d91eb82c4cac8ec4",
+    "tv3_week3_benchmark.zip": "1ae6aa2bd1925ab327e67a47a2b09f56bc5e9916aee3210ef762937172498496",
+    "vi-typo-calib-tv4-week3.zip": "85342e91cf08ff43a9c5520ec4304c704c4ea656c90a2b82552cc48e5467fbf2",
+    "tv4_week3_replay.zip": "572f8af3af5c5206bb3ebfdf25daeca4db826c5e20b1d2e339846edc3a4f9fe3"
+  },
+  "sha256": {
+    "data/tv1/week3/hypotheses.csv": "4c2c94fc0a23942c1f04a1d01749d98d0a6736863c3a58238ebd2abeabe57ce1",
+    "data/tv1/week3/rs17_examples.csv": "b310b0b91b50f47a01ffb9b78d709e59ed4a19d1eb53b1a75a62d4cd006db474",
+    "data/tv2/week3/test_observations.csv": "4b38d43ebf992682b2f98139f9ca4130840a11f6b35d7f6e5b26aa2a62bdd688",
+    "data/tv2/week3/test_summary.json": "226a47d3d6ff26ea3271196f617744c6f45333e294f3be51cafa0d0ab32a9731",
+    "data/tv3/week3/results.json": "cc40c5ebd680c3be40b9ea5f2905924d16876c859beef81a01cd913ac72e31e1",
+    "eval/results/week3/summary.json": "e68c8cd648d8f09c7076ef3e7db4b042a26e70638db212ee709cc01a09fb70df",
+    "eval/results/week3/accuracy.csv": "9361e7f6aa51c5621cf8cbbc56bd05cd57652da8eab5a6efd9864b06e2c0421e",
+    "eval/results/week3/behavioral.csv": "48f9cf106c7c49a2da2822be375bb6c487234153ad432d1572fd9fafa98acb77",
+    "eval/results/week3/benchmark.csv": "a568e889edf250e4385ddaba129c4f6b420f848b703411c5e49af4938c4723a0",
+    "eval/results/week3/bootstrap__test.csv": "543f48c739cf6def0e352424b34866ca0fd7fca42c91ff0717da1c3cf1fc1e85",
+    "eval/results/week3/by_seed.csv": "de0d91c731e7a6ba6a9295c7954a5d6ae8042a7b710a2e827a65e6ae8e0e46fc",
+    "eval/results/week3/ct08_dev.csv": "465519ecd6e5414ae94f09c9091e56f1cc5170fd8fc7f36fca91516e7be83ae0",
+    "eval/results/week3/effects.csv": "b54233d42e13e5e9aa7047f3899f881c1435ced98c944892241131285370632f",
+    "eval/results/week3/paired_transitions.csv": "fba5cd81df1fd22b54fd31ac2d77d5315d79c150cf54119565de01834265667f",
+    "eval/results/week3/rs_comparison.csv": "1cf59f75a1e911c6bee12909956afd34a7df2446980805462dbac4402201fb08",
+    "eval/results/week3/rs_diagnostics.csv": "3a7bc4e607e6ba6168e6c552b0f8477740ac665efd7e6b54f20b2507da697c31",
+    "outputs/week3/tv1/test/summary.json": "7de268c52c5989cfe26b518f0883b4529a9b3254522a070f860e01975361cd57",
+    "outputs/week3/tv1/test/effects.csv": "b54233d42e13e5e9aa7047f3899f881c1435ced98c944892241131285370632f",
+    "outputs/week3/tv1/test/rs_comparison.csv": "1cf59f75a1e911c6bee12909956afd34a7df2446980805462dbac4402201fb08",
+    "outputs/week3/tv1/test/rs_pairs.csv": "25858ead71c4d79bf9fb4308acd06b173d9a19812ba12949bc7f1158df5363ab",
+    "outputs/week3/tv1/test/rs17_disagreements.csv": "b9196b89ee648dffae024028dc8e0d1e908ddb58c59cee61e5de045788226b80",
+    "outputs/week3/tv1/test/rs_by_item.csv": "753f8a1ecb951cdca11247109b9b0c120ee12d8ba3a3378ed373e746a01d1657",
+    "outputs/week3/tv1/test/rs_transitions.csv": "e4c6383fa0ceb627a9f36d1fd6164f7233191efe1a68749b1eef22cdcd36b1d3",
+    "outputs/week3/tv1/test/examples.csv": "bf1cc7902f6c8525ec7947d5ea4bc1d6687c9d8da7af26db8e51b6c6efef0a47",
+    "outputs/week3/tv1/test/hypotheses.csv": "f4690110512f75e12cbb04b17f6127404cee0a10c56d82f133632a9487efb450",
+    "outputs/week3/tv2/test/summary.json": "226a47d3d6ff26ea3271196f617744c6f45333e294f3be51cafa0d0ab32a9731",
+    "outputs/week3/tv2/test/transitions.csv": "8a81f5e65300ee81dcb3997dab3e83a341ed10b0f3ddcb8baa19e5a94f8efc54",
+    "outputs/week3/tv2/test/changes.csv": "9f72bf1f265bdac84baa3f13790e99fc5d75f5c646255da6ba0bff16c0e5e350",
+    "outputs/week3/tv2/test/pairs.csv": "d8240f3558c4a40fa0f021b73942d8fde6b3ed6ddbe4646e594a4d2c50c28586",
+    "outputs/week3/tv2/test/edits.csv": "4811e4b2b86560afe2e4e5bcf7c0f12031ebc1cba816643574260146b903cdbb",
+    "outputs/week3/tv2/test/reviewed_changes.csv": "01ac04ec9753f08acc6b01f001811c869fe8f438cf4a426fd34b245142e6fb6f"
+  }
+}

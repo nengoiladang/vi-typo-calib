@@ -1,0 +1,5 @@
+condition,item_id,outcome,observation
+strip_diacritics,bele-1d9f54526a02c2b8-1,only_R,“Chính xac” vẫn nằm trong câu hỏi phủ định về đạo Sikh. Từ “riêng” mâu thuẫn với việc nhiều tôn giáo cùng coi trọng Guru. Biên F tăng nhưng S mất đáp án đúng.
+strip_diacritics,bele-29a656cadaf13eb4-1,only_S,“Vận động vien” vẫn hỏi người thi đấu có hướng dẫn. Đoạn nêu Krezel đi cùng Ogarzynska. R chuyển sang vận động viên khác dù biên F tăng.
+swap_adjacent,bele-b9eaf329fb3bd537-1,only_R,“Gnười” hỏi ai có công phổ biến môn trượt tuyết. S chọn nhóm đam mê du lịch thay vì những người lập câu lạc bộ. Biên F giảm và vẫn dương.
+swap_adjacent,bele-db3a777435f3f315-2,only_S,“Tu ivện” vẫn đi với yêu cầu che đầu gối. R chọn áo choàng dù đoạn nêu có thể mượn áo. Biên F thu hẹp và S vẫn giữ nhãn đúng.

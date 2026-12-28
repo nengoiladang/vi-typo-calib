@@ -170,7 +170,7 @@ def build(dest=DEST, stage=STAGE):
     files = {name: ROOT / name for name in FILES}
     for name in ("tv3_week3_input.json", "costs.json", "demo_dev.csv", "checkpoints.csv"):
         files[name] = stage / name
-    write_archive(dest, files)
+    write_archive(dest, files, kaggle_input=True)
     print(f"Verified 9 logs, 81 recorded file hashes and 30 dev runs. Test locked.\n{dest}\n{file_digest(dest)}")
 
 

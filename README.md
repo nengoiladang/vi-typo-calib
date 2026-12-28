@@ -1,6 +1,27 @@
 # Typo-aware calibration data selection for 4-bit LLM quantization, evaluated on Vietnamese reading comprehension.
 Lựa chọn dữ liệu hiệu chuẩn theo độ nhạy với lỗi gõ cho lượng tử hóa LLM tiếng Việt 4-bit.
 
+## Bàn giao kỹ thuật tuần 3
+
+[Bảng kiểm cuối](eval/qa/week3_checks.json) · [Nhật ký đối chiếu](eval/qa/cross_check_log.md) · [Kết luận theo giả thuyết](data/tv1/week3/hypotheses.csv) · [96 cặp FP16 đổi đáp án](data/tv2/week3/test_observations.csv)
+
+**Dùng `dist/week3_handoff.zip` để tái lập trên CPU.** Gói chứa nhãn test và dự đoán nên chỉ chia sẻ nội bộ. Giải nén vào thư mục trống, giữ nguyên cả `.cache/` và các ZIP con. Trong môi trường Python của dự án có PyTorch CPU và các thư viện trong `requirements-kaggle.txt`, chạy từ thư mục vừa giải nén.
+
+```powershell
+python -X utf8 scripts/close_week3.py --allow_test
+```
+
+Khi chạy từ repo, cần `.cache/raw/tokenizer.json`, thư mục `outputs/week1/` của phiên Kaggle đã nghiệm thu và ba ZIP trong `outputs/week3/` gồm `tv3/tv3_week3_test.zip`, `tv3/tv3_week3_benchmark.zip` và `tv4/tv4_week3_replay.zip`. Lệnh trên kiểm lại đầu vào, 30 lượt dev, 30 lượt test, benchmark, CT08, INV/DIR và S17 từ tệp đã lưu. Để chạy suy luận mới, cần trọng số trên Kaggle.
+
+| Tệp trong `dist/` | Phạm vi |
+|---|---|
+| `tv1_week3_dev.zip` | Điểm 1.000 đoạn, 9 manifest và phân tích dev. |
+| `tv1_week3_handoff.zip` | Bổ sung kết quả test R/S, đối chiếu giả thuyết và ví dụ hai chiều. |
+| `tv2_week3_handoff.zip` | Dữ liệu, nguồn, phiếu, phân xử, biến thể, TIR và các cặp đổi đáp án trên dev và test. |
+| `week3_handoff.zip` | Mã và bằng chứng để chạy lại bước đối chiếu của cả nhóm trong thư mục riêng. |
+
+Hai gói từng thành viên dùng kèm repo. Mỗi ZIP có `SHA256SUMS`. Khi tái tạo hai gói đầu vào Kaggle, [bộ đóng gói](scripts/build_tv1_week3.py) khôi phục CRLF cho 19 đường dẫn nguồn của phiên gốc và dùng LF cho phần mã còn lại. Dữ liệu khóa, log, dự đoán và ZIP tải về được kiểm theo byte gốc. Không cần đổi cấu hình Git toàn máy.
+
 ## Giao thức ngày 14
 
 [Nhóm đã chốt phương pháp](eval/qa/day14_team_decision.md) và [cấu hình chung](configs/day14_protocol.json), gồm INV/DIR trên F, C17, R17 và S17. **Đã mở test cho phiên Kaggle tuần 3** theo [quyết định riêng](configs/week3_test.json). Dữ liệu sau phân xử và 30 lượt dev giữ nguyên.
@@ -41,6 +62,8 @@ Chạy `python -X utf8 scripts/build_tv3_handoff.py` để kiểm lại hai ZIP 
 [Notebook chỉ đo dev](notebooks/tv3_week3_kaggle.ipynb) dùng ZIP riêng do `python -X utf8 scripts/build_tv3_week3.py` tạo. Có thể bỏ qua nếu đã chạy cả hai phần trong notebook test.
 
 ## TV2 — tuần 3
+
+**Đã đối chiếu test.** [Tổng hợp test](data/tv2/week3/test_summary.json) và [ghi chú kiểm nghĩa](data/tv2/week3/test_observations.csv) bổ sung cho bản dev bên dưới. F đổi đáp án ở 50/709 cặp mất dấu và 46/703 cặp đảo ký tự. Trong đó 23 và 2 cặp tương ứng giữ nguyên số token câu hỏi. Các ghi chú sau test không thay đổi tập đánh giá.
 
 [Phân tích lỗi tiếng Việt](docs/tv2_week3.md) · [Slide 4–5](docs/tv2_slides_4_5.pptx) · [Các cặp đổi đáp án trên dev](data/tv2/week3/changes.csv)
 

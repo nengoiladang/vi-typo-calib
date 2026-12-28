@@ -46,7 +46,7 @@ def build(dest=DEST, stage=BASE/"test_input"):
     files["week3_inputs/tokenizer.json"] = TOKENIZER
     files["week3_inputs/preflight.json"] = stage/"preflight.json"
     files["eval/config/eval_test.yaml"] = stage/"eval_test.yaml"
-    write_archive(dest, files)
+    write_archive(dest, files, kaggle_input=True)
     print(f"Private test bundle: {dest}\nSHA-256 {file_digest(dest)}\n{report}")
 
 

@@ -49,7 +49,7 @@ Với FP16, biên nhãn đúng bằng điểm log của nhãn đúng trừ đi�
 | Mất dấu | 2,371% / 0% | 0,4103 [0,1990 đến 0,6544] | 0,0041 [−0,1414 đến 0,1460] |
 | Đảo ký tự | 9,384% / 8,333% | 0,2890 [0,0154 đến 0,5904] | 0,0230 [−0,1159 đến 0,1613] |
 
-Dùng hạng trung bình khi đồng hạng. [TV4](../eval/results/stats/bootstrap__dev.csv) lấy lại mẫu 5.000 lần theo đoạn, seed 2026, lấy phân vị 2,5% và 97,5%. Tập rút mẫu gồm 98 đoạn, trong đó 98 đoạn có cặp mất dấu và 97 đoạn có cặp đảo. Trên dev, mức giảm biên khi mất dấu cùng hướng H1a. Cả hai khoảng của Spearman đều chứa 0, chưa đủ bằng chứng cho H1b. Cần chờ test để kết luận theo giao thức.
+Dùng hạng trung bình khi đồng hạng. [TV4](../eval/results/stats/bootstrap__dev.csv) lấy lại mẫu 5.000 lần theo đoạn, seed 2026, lấy phân vị 2,5% và 97,5%. Tập rút mẫu gồm 98 đoạn, trong đó 98 đoạn có cặp mất dấu và 97 đoạn có cặp đảo. Trên dev, mức giảm biên khi mất dấu cùng hướng H1a. Cả hai khoảng của Spearman đều chứa 0, chưa đủ bằng chứng cho H1b. Xem [đối chiếu test theo giao thức](../eval/results/week3/effects.csv) để tra kết quả cuối.
 
 | Lỗi | Đúng trước → sau | Giữ đáp án | Đúng → sai | Sai → đúng | Sai → sai khác | Giữ đáp án và giảm biên |
 |---|---:|---:|---:|---:|---:|---:|
@@ -82,7 +82,7 @@ Ghép hai bảng [thay đổi](../data/tv2/week3/changes.csv) và [nhận xét](
 
 [Bộ đã cân bằng](../data/tv2/week2/behavioral_inputs.jsonl) gồm 5 nhóm mỗi thành viên, tổng cộng 20 nhóm × 4 đầu vào. Từng điều kiện có 5 nhãn A, 5 B, 5 C và 5 D. Dùng thứ tự lựa chọn sau khi cân bằng. Ví dụ `tv2-01` hỏi ai nhặt khăn, đáp án A (bác tài) cho cả ba cách viết. Khi chuyển sang hỏi ai trả khăn tại quầy, nhãn chuyển sang C (nhân viên trực bến).
 
-TV4 chấm riêng F, C17, R17, S17, tối đa 320 dự đoán. Với mỗi mô hình, báo số nhóm đúng cả câu chuẩn và câu lỗi trên 20 nhóm cho từng lỗi (INV). Với DIR, yêu cầu đúng cả câu chuẩn lẫn câu đổi nghĩa theo nhãn mới. Không gộp vào G. Hiện chỉ kiểm được đầu vào.
+TV4 chấm riêng F, C17, R17, S17, tối đa 320 dự đoán. Với mỗi mô hình, báo số nhóm đúng cả câu chuẩn và câu lỗi trên 20 nhóm cho từng lỗi (INV). Với DIR, yêu cầu đúng cả câu chuẩn lẫn câu đổi nghĩa theo nhãn mới. Không gộp vào G. Đã đối chiếu [320 dự đoán](../eval/results/week3/behavioral.csv) với các nhóm đã khóa.
 
 ## Tái lập trên CPU
 
@@ -106,21 +106,14 @@ Import-Csv outputs/week3/tv2/dev/edits.csv -Encoding UTF8 |
 
 Hai dòng cần thấy là “đề” ở vị trí 41 và “để” ở vị trí 35. Cùng dạng “de”, cách phục hồi phụ thuộc vào cụm từ ở hai bên.
 
-**Khi nhóm mở test.** Chờ quyết định mở test, cấu hình đánh giá, đủ 30 lượt chính và hai bảng `pairs__test.csv`, `bootstrap__test.csv` của TV4 trong `eval/results/stats/`. Lúc đó dùng `--split test --allow_test` và `--results` trỏ đến thư mục dự đoán nếu khác `eval/results/current/per_item`. Đối chiếu 21.230 dự đoán với mẫu số từng điều kiện, rà ví dụ mới và cập nhật phần kết quả riêng. Chưa chạy bước này.
+**Đối chiếu test.** Đã xác minh [30 lượt và 21.230 dự đoán](../data/tv2/week3/test_summary.json). Bộ kiểm tra ghép [ghi chú sau test](../data/tv2/week3/test_observations.csv) với 96 cặp F đổi đáp án theo loại lỗi và ID. Cột `source_caveat` đánh dấu chỗ cần thận trọng khi diễn giải câu gốc. Không dùng cột này để lọc dữ liệu. Xem [nhật ký kiểm tra chéo](../eval/qa/cross_check_log.md) để tra phạm vi rà soát.
 
-## Bàn giao
+## Bàn giao kỹ thuật
 
-Gói TV2 gồm nguồn, giấy phép và quy tắc ở trên, toàn bộ `data/tv2/`, câu phụ của ba thành viên còn lại, biên bản, mã kiểm tra, kết quả dev cần để đối chiếu và hai slide. Dùng nội bộ theo quy định khóa test của nhóm. Từ bản commit cần bàn giao, chạy tại gốc repo để tạo lại gói.
+Chuẩn bị [đầu vào tuần 3](../README.md#bàn-giao-kỹ-thuật-tuần-3) rồi chạy từ gốc dự án.
 
 ```powershell
-New-Item -ItemType Directory -Force dist | Out-Null
-git -c core.autocrlf=false archive --format=zip --output=dist/tv2_week3.zip HEAD -- PLAN.md pyproject.toml requirements-kaggle.txt configs `
-    data/tv2 data/tv1/behavioral.jsonl data/tv3/behavioral.jsonl data/tv4/behavioral.jsonl `
-    docs/tv2_week1.md docs/tv2_week2.md docs/tv2_week3.md docs/tv2_slides_4_5.pptx `
-    eval/__init__.py eval/config eval/data eval/qa eval/results/diagnostics/day14_gate.json `
-    eval/results/current/progress_manifest.json eval/results/current/quant eval/results/current/per_item `
-    eval/results/stats/pairs__dev.csv eval/results/stats/bootstrap__dev.csv eval/src `
-    quant/__init__.py quant/config quant/manifest_adapter.py `
-    scripts/tv1_week2.py scripts/tv1_week3.py scripts/tv1_compare_dev.py `
-    scripts/tv2_week2.py scripts/tv2_week3.py tests/test_tv2_week3.py vi_typo_calib
+python -X utf8 scripts/close_week3.py --allow_test
 ```
+
+Gói riêng tư `dist/tv2_week3_handoff.zip` chứa nguồn, giấy phép, dữ liệu, phiếu, phân xử, câu phụ của bốn thành viên và bảng đối chiếu dev và test. Mở `outputs/week3/tv2/test/reviewed_changes.csv` để truy từ vị trí sửa tới đáp án, biên, TIR, đường dẫn nguồn và ghi chú. Gói `dist/week3_handoff.zip` có thêm mã và đầu vào để tính lại các bảng trong thư mục trống.

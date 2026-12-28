@@ -1,5 +1,11 @@
+*.py text eol=lf
+*.md text eol=lf
 data/tv2/** -text
 # These files carry byte-level checksums in run metadata. Preserve uploaded bytes on Windows.
 eval/results/** -text
 eval/data/** -text
 examples/smoke_results/** -text
+data/tv3/week3/** -text
+data/tv1/week3/** -text
+eval/notebooks/tv4_week3_replay.ipynb -text
+eval/qa/week3_checks.json -text

@@ -1,5 +1,25 @@
 # Nhật ký kiểm tra chéo TV4
 
+## Tuần 3 · Nghiệm thu kỹ thuật
+
+[Lệnh đối chiếu CPU](../../scripts/close_week3.py) kiểm các ZIP đầu vào và đầu ra trước khi tính lại. [Danh mục SHA-256](week3_checks.json) lưu cả đường dẫn trong gói riêng tư. Tìm dự đoán gốc trong `outputs/week3/tv3/tv3_week3_test.zip`, thư mục `per_item/`. Khóa ghép gồm `item_id`, `condition`, `config_id`, `seed`. Kiểm thêm `passage_id` và nhãn khi đối chiếu câu chuẩn.
+
+| Nội dung | Bằng chứng và phép kiểm |
+|---|---|
+| Kho hiệu chuẩn | Tạo lại token 1.000 đoạn, 9 manifest và đối chiếu [mã lượt, trọng số](../../data/tv3/week3/checkpoints.csv) với log và dữ liệu nạp lại. R và S dùng chung phần chuẩn trong từng seed. |
+| H1a, H1b | [Số token câu hỏi](../../data/tv2/week3/test_summary.json) và bốn điểm của F cho từng câu. Tính biên nhãn đúng, sau đó tính hạng lại trong từng mẫu bootstrap theo đoạn. |
+| H2, H3 | Từ [30 lượt](../results/week3/by_seed.csv) ghép 14.120 dòng. Đối chiếu [mức giảm và G](../results/week3/effects.csv) với [bảng R/S](../results/week3/rs_comparison.csv). Mỗi loại lỗi và mỗi seed nhận trọng số bằng nhau. Đơn vị `pp` là điểm phần trăm. |
+| CT08 | Tính lại 18 giá trị chênh lệch cosine từ [vector từng lớp](../results/current/ct08_all.json) cho dev. [Bảng so sánh](../results/week3/ct08_dev.csv) gồm ba seed, hai lỗi và các lớp 0, 14, 27. |
+| INV/DIR | Bốn tệp `behavioral/*.json` trong ZIP test chứa 320 dự đoán. [12 tỷ lệ](../results/week3/behavioral.csv) cùng dùng mẫu số 20 nhóm, tính riêng với G. |
+| Tài nguyên | [Benchmark dev](../results/week3/benchmark.csv) dùng 4 mô hình, 20 prompt, 3 lượt đo, 64 token khi ép độ dài. [Log test](../../data/tv3/week3/results.json) có thời gian cho 20.558/21.230 dự đoán. Thiếu thời gian và đỉnh VRAM của 672 câu F trước khi ngắt. |
+| S17 | [Phiên TV4](../results/week3/summary.json) chấm mới sau TV3 với cùng mã checkpoint và prompt. So đủ 711/709/703 câu, 8.492 điểm, không đổi đáp án, sai lệch tối đa 0. Kiểm được tính riêng biệt của hai lượt chạy. Metadata không định danh người vận hành phiên TV4. |
+
+### Rà định tính sau test
+
+**TV1.** Trong 105 cặp R17/S17 chỉ một bản đúng trên câu nhiễu, 53 cặp đã có cùng bên thắng ở câu chuẩn. [Bốn ví dụ](../../data/tv1/week3/rs17_examples.csv) lấy trong nhóm cả hai cùng đúng câu chuẩn, chọn biên F trên câu nhiễu có trị tuyệt đối nhỏ nhất cho từng loại lỗi và bên thắng. Xem `outputs/week3/tv1/test/examples.csv` để truy biên, log-xác suất nhãn đúng, lựa chọn cạnh tranh và kết quả hai seed còn lại. Ví dụ trượt tuyết `bele-b9eaf329fb3bd537-1` khi đảo ký tự có R đúng một mình ở seed 17 và 42, S đúng một mình ở seed 2026.
+
+**TV2.** [96 ghi chú](../../data/tv2/week3/test_observations.csv) do Codex rà sau khi xem kết quả, gồm cả 29 lần đổi từ sai sang đáp án sai khác. Cột `source_caveat=1` đánh dấu 17 cặp thuộc 15 câu có điểm cần thận trọng trong nguồn hoặc phép suy luận. Chẳng hạn `bele-967bb21a1ed22899-1` hỏi thời điểm nhưng phương án nêu địa điểm, còn `bele-ae746496ce6d5e6c-2` viết tên khác đoạn đọc. Chưa thấy trường hợp nào trong mẫu buộc đổi nhãn chỉ vì lỗi gõ. Mẫu chỉ xét F đổi lựa chọn, không đại diện cho mọi cặp. Các ghi chú này tách khỏi hai phiếu dùng chung nguồn đánh giá trước test. Giữ nguyên toàn bộ danh sách đã khóa.
+
 ## Tuần 2 sau Kaggle
 
 - Dùng tên C/R/S của TV1 và revision Qwen đã ghim. TV2 đã khóa phiên bản, có 177/177/175 câu dev. [Thông tin kiểm duyệt](../../docs/tv2_week2.md) nêu rõ giới hạn về tính độc lập của hai phiếu.

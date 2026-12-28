@@ -67,22 +67,22 @@ def paired_table(stats, transitions):
     return df
 
 
-def tables(out):
+def tables(out, *, work=WORK, results_dir=RESULTS):
     stats = read(out / "stats/bootstrap__test.json")
-    one = tv1_week3.analyze(out / "per_item", WORK / "tv1", split="test", allow_test=True)
-    two = tv2_week3.analyze(WORK / "tv2", split="test", allow_test=True, results=out / "per_item", stats=out / "stats")
+    one = tv1_week3.analyze(out / "per_item", work / "tv1", split="test", allow_test=True)
+    two = tv2_week3.analyze(work / "tv2", split="test", allow_test=True, results=out / "per_item", stats=out / "stats")
     if (one["preview"] or any(stats["paired"][k] != v for k, v in one["paired"].items())
             or one["tir_source_sha256"] != stats["paired"]["tir_sha256"]
             or (one["n_runs"], one["n_predictions"], two["runs"], two["predictions"], two["pairs"])
             != (30, 21230, 30, 21230, 14120)):
         raise ValueError("TV1, TV2 and TV4 analyses disagree")
-    paired = paired_table(stats, pd.read_csv(WORK / "tv2/test/transitions.csv"))
+    paired = paired_table(stats, pd.read_csv(work / "tv2/test/transitions.csv"))
     descriptive = pd.DataFrame([r for group in ("per_condition_all", "common_3conditions")
                                 for r in stats[group]["descriptive"]])
     descriptive.insert(2, "model", descriptive.method.map(METHODS))
     results = {"accuracy": descriptive.drop(columns=["seeds_present", "per_seed_accuracy"]),
                "by_seed": pd.DataFrame(stats["runs_included"]), "paired_transitions": paired}
-    cases = pd.read_csv(WORK / "tv1/test/rs_pairs.csv")
+    cases = pd.read_csv(work / "tv1/test/rs_pairs.csv")
     results["rs_diagnostics"] = cases.groupby(["condition", "outcome"], as_index=False).agg(
         seed_pairs=("item_id", "size"), unique_items=("item_id", "nunique"),
         mean_F_clean_margin=("F_clean_margin", "mean"), mean_F_margin=("F_margin", "mean"),
@@ -91,12 +91,12 @@ def tables(out):
     spec = read(ROOT / "eval/results/diagnostics/day14_gate.json")["frozen_protocol_spec"]
     refs = read(ROOT / "data/tv2/week2_manifest_refs.json")["runs"]
     results["ct08_dev"] = tv1_week3.compare_ct08(read(tv1_week3.CURRENT / "ct08_all.json"), policy, spec, refs)
-    RESULTS.mkdir(parents=True, exist_ok=True)
+    results_dir.mkdir(parents=True, exist_ok=True)
     for name, frame in results.items():
-        frame.to_csv(RESULTS / f"{name}.csv", index=False, lineterminator="\n")
-    for src in (WORK / "tv1/test/effects.csv", WORK / "tv1/test/rs_comparison.csv",
+        frame.to_csv(results_dir / f"{name}.csv", index=False, lineterminator="\n")
+    for src in (work / "tv1/test/effects.csv", work / "tv1/test/rs_comparison.csv",
                 TV3 / "benchmark.csv", TV3 / "behavioral.csv", out / "stats/bootstrap__test.csv"):
-        shutil.copyfile(src, RESULTS / src.name)
+        shutil.copyfile(src, results_dir / src.name)
     return stats
 
 
